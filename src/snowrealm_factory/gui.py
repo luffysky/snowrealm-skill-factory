@@ -83,8 +83,17 @@ def build_window(root, controller):
         paths=[Path(f) for f in files]; parent=paths[0].parent
         if any(p.parent!=parent for p in paths): raise ValueError('select same directory')
         plan=controller.snapshot(job.get())['planning'];args=['intake',job.get(),parent,*[p.name for p in paths]]
-        if plan:args+=['--revision',plan['revision']]
-        run(*args);refresh()
+        if plan:
+            revision=plan['revision']
+            code,preview=controller.run('preview-change',job.get(),parent,*[p.name for p in paths],'--revision',revision)
+            show(preview)
+            if code:
+                messagebox.showwarning('預覽失敗','請重新整理並重試。');return
+            output.update_idletasks()
+            if preview['approval_revoked_on_apply'] and not messagebox.askyesno('確認文件變更',f"{len(preview['documents'])} 份文件變更，{len(preview['tasks_to_recheck'])} 項任務需重新審查。舊批准將撤銷。確認套用？"):
+                return
+            args+=['--revision',revision,'--preview-sha256',preview['intake_sha256']]
+        if run(*args)==0:refresh()
     def review():
         if not job.get():return
         plan=controller.snapshot(job.get())['planning'];
