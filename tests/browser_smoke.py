@@ -24,6 +24,10 @@ with sync_playwright() as p:
     page.click('#clear');page.click('#text');assert plan()['documents']==[];print('PASS clear')
     page.locator('#files').set_input_files({'name':'bad.md','mimeType':'text/markdown','buffer':b'x'*1048577});page.click('#read');page.wait_for_function("document.getElementById('status').textContent.includes('1 MiB')");print('PASS size limit')
     page.locator('#files').set_input_files({'name':'empty.md','mimeType':'text/markdown','buffer':b' '});page.click('#read');page.wait_for_function("document.getElementById('status').textContent.includes('空白')");print('PASS blank file rejected')
+    page.locator('#draft').set_input_files({'name':'draft.json','mimeType':'application/json','buffer':json.dumps(data).encode()})
+    page.click('#restore');page.wait_for_function("document.getElementById('status').textContent.includes('草稿已恢復')");page.click('#text');assert plan()==data;print('PASS restore saved draft')
+    bad=dict(data,production_authorized=True)
+    page.locator('#draft').set_input_files({'name':'draft.json','mimeType':'application/json','buffer':json.dumps(bad).encode()});page.click('#restore');page.wait_for_function("document.getElementById('status').textContent.includes('權限不合法')");page.click('#text');assert plan()==data;print('PASS reject imported authority and retain draft')
     assert not errors,errors
     assert not any(u.startswith(('http:','https:')) for u in requests),requests;print('PASS no HTTP requests and no JavaScript errors')
     browser.close()
