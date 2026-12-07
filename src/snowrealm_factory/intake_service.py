@@ -41,7 +41,7 @@ class IntakeService:
             old = self._read(directory)
             if old['revision'] != expected_revision:
                 raise ValueError('stale planning revision')
-            return analyze(old, intake)
+            return {**analyze(old, intake), "intake_sha256":digest(intake), "revision":old["revision"]}
 
     def _archive_plan(self, directory, old):
         # Local historical records never participate in approval or release.
@@ -64,8 +64,10 @@ class IntakeService:
         finally:
             if os.path.exists(tmp): os.unlink(tmp)
 
-    def import_documents(self, job_id, source_root, paths, *, expected_revision=None):
+    def import_documents(self, job_id, source_root, paths, *, expected_revision=None, expected_intake_sha256=None):
         intake = ingest(source_root, paths)
+        if expected_intake_sha256 is not None and digest(intake) != expected_intake_sha256:
+            raise ValueError("documents changed since preview")
         directory = self.store.directory(job_id)
         with self.store.locked(directory):
             path = directory / 'planning.json'
