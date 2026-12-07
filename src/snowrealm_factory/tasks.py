@@ -88,3 +88,15 @@ def load(path):
     data=json.loads(Path(path).read_text(encoding='utf-8'))
     if data.get('schema_version')!=1: raise ValueError('unsupported task schema')
     return validate(data['tasks'])
+
+
+def markdown(tasks):
+    """Render the same ledger for humans; machine data remains authoritative."""
+    validate(tasks)
+    p=progress(tasks)
+    lines=['# Development checklist', '', f"Progress: {p['done']}/{p['total']} (N/A: {p['not_applicable']})", '']
+    for t in tasks:
+        title=' '.join(t['title'].splitlines())
+        mark='x' if t['status']=='PASS' else ' '
+        lines.append(f"- [{mark}] {t['id']} {title} ({t['status']})")
+    return '\n'.join(lines)+'\n'
