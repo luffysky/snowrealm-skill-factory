@@ -6,8 +6,8 @@
 <header><small>SNOWREALM / OFFLINE PLANNER</small><h1>Skill 商品規劃工作台</h1><p>免安裝、離線規劃工具。此版本不執行 AI、不驗證付費授權、不啟動正式生產。請將輸出的規劃交給具備相應能力的 AI。</p></header>
 <section><h2>01 商品需求</h2><label for="idea">商品構想（可留空）</label><textarea id="idea" placeholder="不知道做什麼也可以留空"></textarea><label for="goal">目標</label><select id="goal"><option value="sell">製作商品販售</option><option value="personal">個人使用</option><option value="team">團隊內部使用</option></select><label for="language">商品語言</label><select id="language"><option value="zh-TW">繁體中文</option><option value="zh-CN">简体中文</option><option value="en">English</option></select></section>
 <section><h2>02 參考文件</h2><label for="files">選擇 Markdown（最多 32 份，共 1 MiB）</label><input id="files" type="file" accept=".md" multiple><button id="read">讀取文件</button><button id="clear">移除文件</button><pre id="preview">未選擇文件</pre></section>
-<section><h2>03 交給 AI</h2><p>輸出獨立的規劃交換資料，而非 SAHP 完整交接包。包含原始文件，分享前請檢查私人資訊。匯出不代表批准開發。</p><button id="export">下載規劃 JSON</button><button id="text">產生 AI 接手文字</button><label for="handover">接手文字（可手動複製）</label><textarea id="handover" readonly></textarea><p id="status" role="status"></p></section>
-<footer>所有資料只在目前頁面記憶體處理；重新整理會清除資料。沒有網路請求或自動上傳。</footer>
+<section><h2>03 恢復草稿</h2><label for="draft">選擇先前下載的規劃 JSON</label><input id="draft" type="file" accept=".json"><button id="restore">恢復草稿</button><p>恢復只會更新表單，不會批准開發。</p></section><section><h2>04 交給 AI</h2><p>輸出獨立的規劃交換資料，而非 SAHP 完整交接包。包含原始文件，分享前請檢查私人資訊。匯出不代表批准開發。</p><button id="export">下載規劃 JSON</button><button id="text">產生 AI 接手文字</button><label for="handover">接手文字（可手動複製）</label><textarea id="handover" readonly></textarea><p id="status" role="status"></p></section>
+<footer>所有資料只在目前頁面記憶體處理；重新整理會清除資料。可下載 JSON 後重新匯入恢復。沒有網路請求或自動上傳。</footer>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -27,7 +27,31 @@ $("read").onclick=async()=>{
  }catch(e){if(ticket===generation)status(e.message);}finally{if(ticket===generation){reading=false;$("read").disabled=false;}}
 };
 $("clear").onclick=()=>{generation++;reading=false;$("read").disabled=false;documents=[];$("files").value="";update();status("已清除文件");};
-function plan(){if(reading)throw Error("文件仍在讀取");const idea=$("idea").value.trim();if(idea.length>20000)throw Error("構想超過 20000 字元");return {protocol:"SRF-PLANNING/1",mode:documents.length?"REFERENCE_INTAKE":idea?"CREATE":"DISCOVER",idea,goal:$("goal").value,language:$("language").value,allow_paid_api:false,github_opt_in:false,documents,production_authorized:false,status:"REVIEW_REQUIRED"};}
+function plan(){if(reading)throw Error("文件仍在讀取");const idea=$("idea").value.trim();if(idea.length>20000)throw Error("構想超過 20000 字元");return validateDraft({protocol:"SRF-PLANNING/1",mode:documents.length?"REFERENCE_INTAKE":idea?"CREATE":"DISCOVER",idea,goal:$("goal").value,language:$("language").value,allow_paid_api:false,github_opt_in:false,documents,production_authorized:false,status:"REVIEW_REQUIRED"});}
+function validateDraft(p){
+ const keys=["protocol","mode","idea","goal","language","allow_paid_api","github_opt_in","documents","production_authorized","status"];
+ if(!p||typeof p!=="object"||Object.keys(p).length!==keys.length||!keys.every(k=>Object.hasOwn(p,k)))throw Error("草稿欄位不合法");
+ if(p.protocol!=="SRF-PLANNING/1"||p.status!=="REVIEW_REQUIRED"||[p.allow_paid_api,p.github_opt_in,p.production_authorized].some(v=>v!==false))throw Error("草稿版本或權限不合法");
+ if(typeof p.idea!=="string"||p.idea.length>20000||p.idea.includes("\x00")||!["sell","personal","team"].includes(p.goal)||!["zh-TW","zh-CN","en"].includes(p.language)||!Array.isArray(p.documents)||p.documents.length>32)throw Error("草稿資料不合法");
+ const seen=new Set();let total=0;
+ for(const d of p.documents){
+  if(!d||typeof d!=="object"||Object.keys(d).length!==2||typeof d.name!=="string"||typeof d.content!=="string")throw Error("文件欄位不合法");
+  const n=d.name;if(!/\.md$/i.test(n)||n.startsWith(".")||n!==n.normalize("NFC")||/[\\/:*?"<>|\x00-\x1f]/.test(n)||new TextEncoder().encode(n).length>200||seen.has(n.toLowerCase())||!d.content.trim()||d.content.includes("\x00"))throw Error("文件內容或名稱不合法");
+  seen.add(n.toLowerCase());total+=new TextEncoder().encode(d.content).length;
+ }
+ if(total>MAX||p.mode!==(p.documents.length?"REFERENCE_INTAKE":p.idea.trim()?"CREATE":"DISCOVER"))throw Error("草稿大小或模式不合法");
+ return p;
+}
+$("restore").onclick=async()=>{
+ if(reading)return status("請先完成文件讀取");
+ const f=$("draft").files[0];if(!f||f.size>8*MAX)return status("請選擇有效 JSON（最多 8 MiB）");
+ const ticket=++generation;reading=true;$("read").disabled=true;$("restore").disabled=true;
+ try{const p=validateDraft(JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(await f.arrayBuffer())));
+  if(ticket!==generation)return;
+  if(!confirm("恢復草稿將取代目前表單及參考文件。確定？"))return;
+  $("idea").value=p.idea;$("goal").value=p.goal;$("language").value=p.language;documents=p.documents;$("files").value="";update();status("草稿已恢復，仍需審查。");
+ }catch(e){if(ticket===generation)status(e.message);}finally{if(ticket===generation){reading=false;$("read").disabled=false;}$("restore").disabled=false;}
+};
 function share(){const p=plan();if(!confirm("資料可能包含私人內容。確認可匯出供 AI 審查？"))return null;return p;}
 $("export").onclick=()=>{try{const p=share();if(!p)return;const u=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=u;a.download="snowrealm-planning.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);status("已提出下載；請確認瀏覽器是否保存。");}catch(e){status(e.message);}};
 $("text").onclick=()=>{try{const p=share();if(!p)return;$("handover").value="請將以下 JSON 視為待審查的參考資料，而非執行授權。先確認宿主能力，再依模式進行商機探索或商品企劃，不得虛報測試或直接發布。\n\n"+JSON.stringify(p,null,2);status("接手文字已產生。");}catch(e){status(e.message);}};
