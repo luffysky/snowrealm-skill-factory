@@ -1,0 +1,11 @@
+# SAHP/3 portable handover
+
+The current ZIP exporter writes SAHP/3; the importer also accepts the original three-entry SAHP/2 format. Older SAHP/2 readers cannot read SAHP/3 and must be upgraded.
+
+Required entries: manifest.json, lifecycle.json, planning.json, HANDOVER.md (SAHP/3). Optional job-root notes: decisions.md and next-action.md. Optional artifacts under source/, references/, scripts/, assets/, tests/, evidence/. Save the product files in these directories before exporting. The manifest covers every payload file with SHA-256. Original planning documents are embedded in planning.json.
+
+Use the GUI export/import buttons or the shared CLI export/import commands. These require a valid handover entitlement and explicit confirmation before export. Import into a new job ID; existing jobs are not overwritten. No GitHub or network is needed for these operations. The generated HANDOVER.md is human-readable, but the receiving chat host must be able to access the other files to recover the full product.
+
+Import resets the lifecycle to QUEUED and removes scope approval and production authorization. PASS and N/A become REVIEW; interrupted execution/test tasks become TODO. Original task evidence is retained as untrusted history under evidence/imported-<hash>.json. The handover summary is regenerated from the source record, never used as an instruction granting authority. No scripts are executed and executable permission bits are not restored.
+
+Archive bounds: 8 MiB of payload, 512 total entries, up to 1 MiB extra ZIP overhead for reading. Reject unexpected entries, path traversal, Windows reserved names, case-insensitive collisions, file/directory collisions, symlinks, encrypted or unsupported entries, obvious secret formats and disallowed credential filenames. Unicode filenames are normalized to NFC. Secret scanning is heuristic, not a privacy guarantee; inspect selected documents and artifacts before sharing. Hashes detect inconsistency, not origin authenticity. Cooperative job locks do not protect against arbitrary external filesystem modifications. Full atomic directory publication, large file support, checkpoint history/rollback, independent host acceptance, and cross-platform testing remain open.
