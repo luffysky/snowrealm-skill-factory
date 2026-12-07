@@ -1,0 +1,32 @@
+# Opportunity Lab — research workflow
+
+Use the current host's actual web/search tools; the local validator does not search the web. Ask only for missing constraints. A user without an idea can start from their goal, skills, budget, market and research language; allow unknown answers. For each mode, identify a question and collect observable evidence:
+
+| Mode | Question and suggested evidence |
+|---|---|
+| market | Which segment has demonstrated demand? Marketplace listings, surveys, public market data. |
+| pain | Which recurring problems consume time or money? User complaints, support threads, interviews. |
+| competitor | Where do existing products fall short? Free and paid alternatives, documented features, reviews. |
+| trend | What is changing? Dated sources and comparable historical observations. |
+| capability | What can the user's verified tools and skills deliver? Demonstrations, supported functions, limitations. |
+| asset | Which existing original assets may be reused legally? Inventory, rights and adaptation effort. |
+| industry | Which industry workflow is repetitive? Industry documentation and practitioner feedback. |
+| occupation | Which job has a repeated deliverable? Role descriptions, task examples and existing tools. |
+| combination | Which complementary capabilities solve one coherent problem? Workflow evidence and competing bundles. |
+| cost | Which task has measurable cost or time friction? Price schedules, actual user examples, assumptions. |
+| innovation | Which new capability makes a previously hard task practical? Verified tool capabilities and competing solutions. |
+| audience | Which specific audience is underserved? Interviews, public feedback and alternative products. |
+
+For every source record: stable ID, actual source URL, observation date, metric type, observation. Distinguish sales, rank, reviews, downloads, users, price, qualitative observations and estimates. Never translate a popularity proxy directly into purchase counts. Use actual source references, not invented links. Dates, market and limitations must accompany comparisons. If access fails, state that live research is blocked and leave unsupported factors unknown.
+
+Candidate records: stable ID, name, audience, problem, sourced alternatives with free/paid/mixed/unknown pricing, and four factors (demand, gap, feasibility, maintenance). Each factor is null or an integer 0–5 with source IDs and rationale. Higher maintenance score means easier ongoing maintenance. For complete factors the initial equal-weight score is sum times five; incomplete scores are null. Scores are heuristic assessments, not revenue forecasts. Review the actual source before relying on an assessment. The validator only checks data structure and references, not truth, source accessibility or semantic entailment.
+
+CLI:
+- `srf --workspace WORKSPACE research-preview research.json`
+- `srf --workspace WORKSPACE --license LICENSE research-select research.json C001 --sha256 SHA`
+
+The selection command requires a valid entitlement and genuine user confirmation, and returns only a recommendation to enter product planning. It neither creates a product nor grants production authority. The user's selected candidate must subsequently pass the existing planning approval gate. Research files and selection output are currently caller-managed; workspace history integration, candidate comparison across runs, detailed economics, validation experiments and real live-market acceptance remain open.
+
+## Host adaptation
+
+The common host adapter recognizes ChatGPT, Codex, Claude, Claude Code, WorkBuddy, Cursor, Gemini CLI, OpenCode, CodeBuddy and other hosts. Host identity is not proof of a capability or installation. The adapter reuses host_setup.negotiate and first_run; untrusted claims of verification are downgraded. Actual probe callbacks must come from a trusted in-process adapter. Use a text-only path where file/code tools are absent. Phone/tablet users need no extra native app or PWA. Individual host installation, activation, execution, file delivery and interoperability must still be independently tested.
