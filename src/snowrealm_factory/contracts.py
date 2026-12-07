@@ -22,6 +22,15 @@ REQUEST={'oneOf':[obj({**BASE,'operation':{'enum':['job.status','planning.status
 SCHEMAS={'task':TASK,'tasks':obj({'schema_version':VERSION,'tasks':{'type':'array','items':TASK}}),'evidence':EVIDENCE,'state':STATE,'capabilities':CAPABILITY,'product':PRODUCT,'request':REQUEST}
 
 
+STATUS_RESULT=obj({'job_id':JOB_ID,'revision':REV,'status':STATE['properties']['status']})
+PLANNING_RESULT=obj({'revision':REV,'scope_sha256':HASH,'scope_approved':{'type':'boolean'},'production_authorized':{'const':False}})
+ERROR=obj({'code':{'enum':['FORBIDDEN','NOT_FOUND','INVALID_OR_CONFLICT','IO_ERROR','INTERNAL_ERROR']}})
+OPS=['job.status','planning.status','job.pause','job.cancel','job.block']
+RESPONSE=obj({'version':VERSION,'request_id':{'anyOf':[BASE['request_id'],{'type':'null'}]},'operation':{'enum':OPS+[None]},'ok':{'type':'boolean'},'result':{'type':['object','null']},'error':{'anyOf':[ERROR,{'type':'null'}]},'audit_warning':{'const':'AUDIT_WRITE_FAILED'}},['version','request_id','operation','ok','result','error'])
+RESPONSE['allOf']=[{'if':{'properties':{'ok':{'const':True}}},'then':{'properties':{'request_id':BASE['request_id'],'operation':{'enum':OPS},'error':{'type':'null'},'result':{'type':'object'}}},'else':{'properties':{'result':{'type':'null'},'error':ERROR}}}, {'if':{'properties':{'ok':{'const':True},'operation':{'const':'planning.status'}}},'then':{'properties':{'result':PLANNING_RESULT}}}, {'if':{'properties':{'ok':{'const':True},'operation':{'enum':[x for x in OPS if x!='planning.status']}}},'then':{'properties':{'result':STATUS_RESULT}}}]
+SCHEMAS['response']=RESPONSE
+
+
 def validate_record(kind, value):
     """Structural validation only. Domain checks and authorization remain separate."""
     if kind not in SCHEMAS:
