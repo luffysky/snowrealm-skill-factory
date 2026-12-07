@@ -28,8 +28,8 @@ class AuditStore:
     def export_jsonl(self, limit=100):
         return ''.join(json.dumps(row, ensure_ascii=False)+'\n' for row in reversed(self.recent(limit)))
 
-def dispatch_logged(service, request, audit, *, authorize=None):
-    result = dispatch(service, request, authorize=authorize)
+def dispatch_logged(service, request, audit, *, authorize=None, license_path=None):
+    result = dispatch(service, request, authorize=authorize, license_path=license_path)
     try:
         audit.append(result)
     except (OSError, sqlite3.Error):
