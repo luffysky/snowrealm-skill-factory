@@ -44,6 +44,13 @@ def probe(workspace):
     shell = shutil.which('cmd.exe' if os.name == 'nt' else 'sh')
     if shell:
         caps['shell'] = 'REPORTED'
+        args = [shell, '/d', '/c', 'echo srf-probe'] if os.name == 'nt' else [shell, '-c', 'printf srf-probe']
+        try:
+            run = subprocess.run(args, capture_output=True, text=True, timeout=5, check=True)
+            if run.stdout.strip() == 'srf-probe':
+                caps['shell'] = 'VERIFIED'
+        except (OSError, subprocess.SubprocessError):
+            pass
     if shutil.which('git'):
         caps['git'] = 'REPORTED'
     return {'schema_version': 1, 'os': platform.system(),
