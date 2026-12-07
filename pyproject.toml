@@ -6,10 +6,6 @@ name = "snowrealm-skill-fac-cli"
 version = "0.2.0"
 requires-python = ">=3.10"
 dependencies = ["cryptography>=43", "jsonschema>=4.23,<5"]
-[project.scripts]
-srf = "snowrealm_factory.cli:main"
-snowrealm-skill-fac = "snowrealm_factory.cli:main"
+# CLI entry points are enabled when the complete CLI is synchronized.
 [tool.setuptools.packages.find]
 where = ["src"]
-[tool.setuptools.package-data]
-snowrealm_factory = ["issuer-public.pem"]
