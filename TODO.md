@@ -4,17 +4,19 @@ P00–P09 固定。完整商用版，不以 MVP 為交付目標。每項穩定 I
 
 已勾選證據：5d62c32（產品契約與 Repo 寫入）、4a8598b（路由實作）、d4b09fa（八項測試案例原始碼，非 CI 結果）。
 
+P00 local verification: [bootstrap evidence](docs/evidence/P00-bootstrap-local.md). T005/T008/T009 completed; remote CI and host acceptance remain pending.
+
 ## P00 | Universal Bootstrap
 
 - [x] P00-T001 建立 Repository 並確認讀寫權限
 - [x] P00-T002 建立產品契約及禁止虛報規則
 - [x] P00-T003 實作四種能力狀態及環境路由函式
 - [x] P00-T004 編寫八項環境路由測試案例（執行驗收另列）
-- [ ] P00-T005 OS、Python、Shell、檔案讀寫探測
+- [x] P00-T005 OS、Python、Shell、檔案讀寫探測
 - [ ] P00-T006 宿主工具、網路、下載、MCP、GitHub 權限探測
 - [ ] P00-T007 首次啟動及新手引導
-- [ ] P00-T008 使用者偏好與 Runtime Profile 分離保存
-- [ ] P00-T009 語言、成本、權限設定及重新探測
+- [x] P00-T008 使用者偏好與 Runtime Profile 分離保存
+- [x] P00-T009 語言、成本、權限設定及重新探測
 - [ ] P00-T010 無 GitHub、無 CLI、無 Python、純對話情境驗收
 
 ## P01 | Shared Runtime Core
