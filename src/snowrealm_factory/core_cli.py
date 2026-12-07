@@ -19,6 +19,7 @@ def main(argv=None, *, confirm=None):
     sub.add_parser('doctor')
     sub.add_parser('entitlements')
     sub.add_parser('gui')
+    q=sub.add_parser('handover-text'); q.add_argument('job')
     for name in ('checkpoint','checkpoints','compare','restore'):
         q=sub.add_parser(name); q.add_argument('job')
         if name=='compare': q.add_argument('left'); q.add_argument('right')
@@ -45,6 +46,14 @@ def main(argv=None, *, confirm=None):
         else:
             service=IntakeService(root)
             if a.cmd=='init': result=service.store.create(a.job)
+            elif a.cmd=='handover-text':
+                from .text_handover import render
+                def share_text():
+                    if confirm: return confirm('HANDOVER-TEXT') is True
+                    if not sys.stdin.isatty(): return False
+                    print('Text includes original requirements and notes. Review private information before sharing.',file=sys.stderr)
+                    return input('Type HANDOVER-TEXT to confirm: ') == 'HANDOVER-TEXT'
+                result={'text':render(service,a.job,license_path=a.license,confirm=share_text)}
             elif a.cmd in ('checkpoint','checkpoints','compare','restore'):
                 from .checkpoints import Checkpoints
                 c=Checkpoints(service,a.license)
