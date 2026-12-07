@@ -20,6 +20,8 @@ def main(argv=None, *, confirm=None):
     sub.add_parser('entitlements')
     sub.add_parser('gui')
     sub.add_parser('list')
+    q=sub.add_parser('quality-check'); q.add_argument('job'); q.add_argument('version')
+    q=sub.add_parser('task-record'); q.add_argument('job'); q.add_argument('task'); q.add_argument('version'); q.add_argument('--revision',type=int,required=True); q.add_argument('--scope',required=True); q.add_argument('--manifest',required=True); q.add_argument('--status',required=True); q.add_argument('--reason',required=True); q.add_argument('--evidence')
     for name in ('artifact-preview','artifact-write'):
         q=sub.add_parser(name); q.add_argument('job'); q.add_argument('file',type=Path); q.add_argument('--revision',type=int,required=True); q.add_argument('--scope',required=True)
         if name=='artifact-write': q.add_argument('--sha256',required=True)
@@ -72,6 +74,16 @@ def main(argv=None, *, confirm=None):
             elif a.cmd in ('list','next'):
                 from .navigation import inventory, next_action
                 result=inventory(service) if a.cmd=='list' else next_action(service,a.job)
+            elif a.cmd=='quality-check':
+                from .quality import inspect
+                result=inspect(service,a.job,a.version)
+            elif a.cmd=='task-record':
+                from .quality import record
+                def consent(proposal):
+                    if not sys.stdin.isatty(): return False
+                    print(json.dumps(proposal,ensure_ascii=False,indent=2),file=sys.stderr)
+                    return input('Type RECORD to confirm observed outcome: ')=='RECORD'
+                result=record(service,a.job,a.task,a.version,expected_revision=a.revision,expected_scope=a.scope,expected_manifest=a.manifest,status=a.status,reason=a.reason,evidence_path=a.evidence,confirm=confirm or consent,license_path=a.license)
             elif a.cmd in ('artifact-preview','artifact-write'):
                 from .product_artifacts import prepare_artifacts
                 from .product_blueprint import read_proposal
