@@ -2,9 +2,10 @@
 <html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SnowRealm Factory — Offline Planner</title>
 <style>
 :root{color-scheme:dark;font:16px system-ui,sans-serif;background:#10131d;color:#e9edf7}*{box-sizing:border-box}body{max-width:1040px;margin:auto;padding:24px}header{border-bottom:1px solid #353d50;padding-bottom:18px}h1{font-size:28px}h2{font-size:19px}section{background:#1b2130;border:1px solid #353d50;border-radius:12px;padding:20px;margin:16px 0}label{display:block;margin:12px 0 5px}input,textarea,select,button{font:inherit;color:inherit;background:#111725;border:1px solid #49536b;border-radius:7px;padding:10px}input:not([type=file]),textarea,select{width:100%}textarea{min-height:100px}button{cursor:pointer;background:#293b60;margin:8px 8px 0 0}button:disabled{opacity:.5;cursor:default}p,small{color:#bac5da;line-height:1.6}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto}#status{color:#a9ddc4}footer{font-size:13px;color:#bac5da}
+@media(max-width:600px){body{padding:12px}section{padding:14px}h1{font-size:23px}button{min-height:44px}input[type=file]{width:100%;max-width:100%}textarea{max-width:100%}} 
 </style>
 <header><small>SNOWREALM / OFFLINE PLANNER</small><h1>Skill 商品規劃工作台</h1><p>免安裝、離線規劃工具。此版本不執行 AI、不驗證付費授權、不啟動正式生產。請將輸出的規劃交給具備相應能力的 AI。</p></header>
-<section><h2>01 商品需求</h2><label for="idea">商品構想（可留空）</label><textarea id="idea" placeholder="不知道做什麼也可以留空"></textarea><label for="goal">目標</label><select id="goal"><option value="sell">製作商品販售</option><option value="personal">個人使用</option><option value="team">團隊內部使用</option></select><label for="language">商品語言</label><select id="language"><option value="zh-TW">繁體中文</option><option value="zh-CN">简体中文</option><option value="en">English</option></select></section>
+<section><h2>00 瀏覽器能力</h2><p>僅檢查這個頁面的能力，不代表 AI 宿主具備工具。沒有自動網路請求、權限詢問或持久化寫入。</p><button id="probe">檢查本頁能力</button><pre id="capabilities" aria-live="polite">尚未檢查</pre></section><section><h2>01 商品需求</h2><label for="idea">商品構想（可留空）</label><textarea id="idea" placeholder="不知道做什麼也可以留空"></textarea><label for="goal">目標</label><select id="goal"><option value="sell">製作商品販售</option><option value="personal">個人使用</option><option value="team">團隊內部使用</option></select><label for="language">商品語言</label><select id="language"><option value="zh-TW">繁體中文</option><option value="zh-CN">简体中文</option><option value="en">English</option></select></section>
 <section><h2>02 參考文件</h2><label for="files">選擇 Markdown（最多 32 份，共 1 MiB）</label><input id="files" type="file" accept=".md" multiple><button id="read">讀取文件</button><button id="clear">移除文件</button><pre id="preview">未選擇文件</pre></section>
 <section><h2>03 恢復草稿</h2><label for="draft">選擇先前下載的規劃 JSON</label><input id="draft" type="file" accept=".json"><button id="restore">恢復草稿</button><p>恢復只會更新表單，不會批准開發。</p></section><section><h2>04 交給 AI</h2><p>輸出獨立的規劃交換資料，而非 SAHP 完整交接包。包含原始文件，分享前請檢查私人資訊。匯出不代表批准開發。</p><button id="export">下載規劃 JSON</button><button id="text">產生 AI 接手文字</button><label for="handover">接手文字（可手動複製）</label><textarea id="handover" readonly></textarea><p id="status" role="status"></p></section>
 <footer>所有資料只在目前頁面記憶體處理；重新整理會清除資料。可下載 JSON 後重新匯入恢復。沒有網路請求或自動上傳。</footer>
@@ -13,6 +14,19 @@
 const $=id=>document.getElementById(id);
 let documents=[], reading=false, generation=0;
 const MAX=1048576;
+async function probeBrowser(){
+ const result={schema_version:1,scope:"browser_page",touch_points:navigator.maxTouchPoints||0,viewport_width:window.innerWidth,locale_hint:navigator.language||null,capabilities:{}};
+ const c=result.capabilities;
+ c.file_read="UNKNOWN";c.blob_url="UNKNOWN";c.download="UNKNOWN";c.clipboard="UNKNOWN";c.persistent_storage="UNKNOWN";
+ c.ai_host_tools="UNKNOWN";c.host_network="UNKNOWN";c.host_shell="UNKNOWN";c.host_python="UNKNOWN";
+ try{const b=new Blob(["srf-probe"]);c.file_read=new TextDecoder("utf-8",{fatal:true}).decode(await b.arrayBuffer())==="srf-probe"?"VERIFIED":"UNAVAILABLE";}catch(e){c.file_read="UNAVAILABLE";}
+ try{const u=URL.createObjectURL(new Blob(["srf-probe"]));URL.revokeObjectURL(u);c.blob_url="VERIFIED";}catch(e){c.blob_url="UNAVAILABLE";}
+ c.file_picker_api=typeof File!=="undefined"&&"files" in $("files")?"REPORTED":"UNAVAILABLE";
+ c.download_api="download" in document.createElement("a")?"REPORTED":"UNAVAILABLE";
+ c.clipboard_api=typeof navigator.clipboard!=="undefined"?"REPORTED":"UNKNOWN";
+ return result;
+}
+$("probe").onclick=async()=>{const r=await probeBrowser();$("capabilities").textContent=JSON.stringify(r,null,2);};
 function status(t){$("status").textContent=t;}
 function resetOutput(){$("handover").value="";}
 function update(){ $("preview").textContent=documents.length?documents.map(d=>d.name+" ("+d.content.length+" 字元)\n"+d.content.slice(0,600)).join("\n\n"):"未選擇文件";resetOutput();}
