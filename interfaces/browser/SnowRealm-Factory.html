@@ -10,6 +10,54 @@
 <section><h2>03 恢復草稿</h2><label for="draft">選擇先前下載的規劃 JSON</label><input id="draft" type="file" accept=".json"><button id="restore">恢復草稿</button><p>恢復只會更新表單，不會批准開發。</p></section><section><h2>04 交給 AI</h2><p>輸出獨立的規劃交換資料，而非 SAHP 完整交接包。包含原始文件，分享前請檢查私人資訊。匯出不代表批准開發。</p><button id="export">下載規劃 JSON</button><button id="text">產生 AI 接手文字</button><label for="handover">接手文字（可手動複製）</label><textarea id="handover" readonly></textarea><p id="status" role="status"></p></section>
 <footer>所有資料只在目前頁面記憶體處理；重新整理會清除資料。可下載 JSON 後重新匯入恢復。沒有網路請求或自動上傳。</footer>
 <script>
+/* Deterministic SRF-PLANNING/1 runtime; no AI, I/O or execution authority. */
+(function(root){
+  'use strict';
+  const MAX=1048576;
+  const KEYS=['protocol','mode','idea','goal','language','allow_paid_api','github_opt_in','documents','production_authorized','status'];
+  const encoder=new TextEncoder();
+  const blank=s=>/^[\u0009-\u000d\u001c-\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]*$/u.test(s);
+  const validText=s=>typeof s==='string'&&!s.includes('\x00')&&!/[\ud800-\udfff]/u.test(s);
+  const key=s=>s.toUpperCase().toLowerCase();
+  const mode=(idea,docs)=>docs.length?'REFERENCE_INTAKE':blank(idea)?'DISCOVER':'CREATE';
+  function validate(p){
+    if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).length!==KEYS.length||!KEYS.every(k=>Object.prototype.hasOwnProperty.call(p,k)))throw Error('草稿欄位不合法');
+    if(p.protocol!=='SRF-PLANNING/1'||p.status!=='REVIEW_REQUIRED'||[p.allow_paid_api,p.github_opt_in,p.production_authorized].some(v=>v!==false))throw Error('草稿版本或權限不合法');
+    if(!validText(p.idea)||Array.from(p.idea).length>20000||!['sell','personal','team'].includes(p.goal)||!['zh-TW','zh-CN','en'].includes(p.language)||!Array.isArray(p.documents)||p.documents.length>32)throw Error('草稿資料不合法');
+    const seen=new Set();let total=0;
+    for(const d of p.documents){
+      if(!d||typeof d!=='object'||Array.isArray(d)||Object.keys(d).length!==2||!validText(d.name)||!validText(d.content))throw Error('文件欄位不合法');
+      const n=d.name,k=key(n);
+      if(!/\.md$/i.test(n)||n.startsWith('.')||n!==n.normalize('NFC')||/[\\/:*?"<>|\x00-\x1f]/.test(n)||encoder.encode(n).length>200||seen.has(k)||blank(d.content))throw Error('文件內容或名稱不合法');
+      seen.add(k);total+=encoder.encode(d.content).length;
+    }
+    if(total>MAX||p.mode!==mode(p.idea,p.documents))throw Error('草稿大小或模式不合法');
+    return p;
+  }
+  function parse(raw){
+    if(typeof raw!=='string'||encoder.encode(raw).length>8*MAX)throw Error('草稿過大');
+    const data=JSON.parse(raw),stack=[];
+    // JSON.parse verifies grammar; scan its valid input for duplicate decoded keys.
+    const tokens=/"(?:\\.|[^"\\])*"|[{}\[\]:]/gs;
+    let m;
+    while((m=tokens.exec(raw))!==null){
+      const t=m[0];
+      if(t==='{'||t==='['){stack.push(t==='{'?new Set():null);if(stack.length>16)throw Error('草稿巢狀過深');}
+      else if(t==='}'||t===']')stack.pop();
+      else if(t[0]==='"'&&stack[stack.length-1]){
+        let i=tokens.lastIndex;while(i<raw.length&&' \t\r\n'.includes(raw[i]))i++;
+        if(raw[i]===':'){const k=JSON.parse(t),s=stack[stack.length-1];if(s.has(k))throw Error('重複 JSON 欄位');s.add(k);}
+      }
+    }
+    return validate(data);
+  }
+  function make(idea,goal,language,documents){return validate({protocol:'SRF-PLANNING/1',mode:mode(idea,documents),idea,goal,language,allow_paid_api:false,github_opt_in:false,documents,production_authorized:false,status:'REVIEW_REQUIRED'});}
+  function route(p){validate(p);return {mode:p.mode,next:p.mode==='DISCOVER'?'OPPORTUNITY_LAB':'REVIEW',production_authorized:false};}
+  const api=Object.freeze({validate,parse,make,route});
+  if(typeof module==='object'&&module.exports)module.exports=api;else root.SRFPlanning=api;
+})(globalThis);
+</script>
+<script>
 "use strict";
 const $=id=>document.getElementById(id);
 let documents=[], reading=false, generation=0;
@@ -37,30 +85,16 @@ $("read").onclick=async()=>{
  if(!files.length||files.length>32||files.reduce((a,f)=>a+f.size,0)>MAX)throw Error("請選擇 1 至 32 份、總量不超過 1 MiB 的 MD");
  const seen=new Set(),next=[];
  for(const f of files){const name=f.name.normalize("NFC");if(!/\.md$/i.test(name)||seen.has(name.toLowerCase())||/[\\/\x00-\x1f]/.test(name))throw Error("不合法或重複檔名");seen.add(name.toLowerCase());const content=new TextDecoder("utf-8",{fatal:true}).decode(await f.arrayBuffer());if(!content.trim()||content.includes("\x00"))throw Error("文件空白或格式不合法");next.push({name,content});}
- if(ticket!==generation)return;documents=next;update();status("已讀取 "+documents.length+" 份文件");
+ if(ticket!==generation)return;SRFPlanning.make($("idea").value,$("goal").value,$("language").value,next);documents=next;update();status("已讀取 "+documents.length+" 份文件");
  }catch(e){if(ticket===generation)status(e.message);}finally{if(ticket===generation){reading=false;$("read").disabled=false;}}
 };
 $("clear").onclick=()=>{generation++;reading=false;$("read").disabled=false;documents=[];$("files").value="";update();status("已清除文件");};
-function plan(){if(reading)throw Error("文件仍在讀取");const idea=$("idea").value.trim();if(idea.length>20000)throw Error("構想超過 20000 字元");return validateDraft({protocol:"SRF-PLANNING/1",mode:documents.length?"REFERENCE_INTAKE":idea?"CREATE":"DISCOVER",idea,goal:$("goal").value,language:$("language").value,allow_paid_api:false,github_opt_in:false,documents,production_authorized:false,status:"REVIEW_REQUIRED"});}
-function validateDraft(p){
- const keys=["protocol","mode","idea","goal","language","allow_paid_api","github_opt_in","documents","production_authorized","status"];
- if(!p||typeof p!=="object"||Object.keys(p).length!==keys.length||!keys.every(k=>Object.hasOwn(p,k)))throw Error("草稿欄位不合法");
- if(p.protocol!=="SRF-PLANNING/1"||p.status!=="REVIEW_REQUIRED"||[p.allow_paid_api,p.github_opt_in,p.production_authorized].some(v=>v!==false))throw Error("草稿版本或權限不合法");
- if(typeof p.idea!=="string"||p.idea.length>20000||p.idea.includes("\x00")||!["sell","personal","team"].includes(p.goal)||!["zh-TW","zh-CN","en"].includes(p.language)||!Array.isArray(p.documents)||p.documents.length>32)throw Error("草稿資料不合法");
- const seen=new Set();let total=0;
- for(const d of p.documents){
-  if(!d||typeof d!=="object"||Object.keys(d).length!==2||typeof d.name!=="string"||typeof d.content!=="string")throw Error("文件欄位不合法");
-  const n=d.name;if(!/\.md$/i.test(n)||n.startsWith(".")||n!==n.normalize("NFC")||/[\\/:*?"<>|\x00-\x1f]/.test(n)||new TextEncoder().encode(n).length>200||seen.has(n.toLowerCase())||!d.content.trim()||d.content.includes("\x00"))throw Error("文件內容或名稱不合法");
-  seen.add(n.toLowerCase());total+=new TextEncoder().encode(d.content).length;
- }
- if(total>MAX||p.mode!==(p.documents.length?"REFERENCE_INTAKE":p.idea.trim()?"CREATE":"DISCOVER"))throw Error("草稿大小或模式不合法");
- return p;
-}
+function plan(){if(reading)throw Error("文件仍在讀取");return SRFPlanning.make($("idea").value,$("goal").value,$("language").value,documents);}
 $("restore").onclick=async()=>{
  if(reading)return status("請先完成文件讀取");
  const f=$("draft").files[0];if(!f||f.size>8*MAX)return status("請選擇有效 JSON（最多 8 MiB）");
  const ticket=++generation;reading=true;$("read").disabled=true;$("restore").disabled=true;
- try{const p=validateDraft(JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(await f.arrayBuffer())));
+ try{const p=SRFPlanning.parse(new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(await f.arrayBuffer()));
   if(ticket!==generation)return;
   if(!confirm("恢復草稿將取代目前表單及參考文件。確定？"))return;
   $("idea").value=p.idea;$("goal").value=p.goal;$("language").value=p.language;documents=p.documents;$("files").value="";update();status("草稿已恢復，仍需審查。");
