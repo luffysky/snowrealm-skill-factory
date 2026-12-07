@@ -20,6 +20,8 @@ def main(argv=None, *, confirm=None):
     sub.add_parser('entitlements')
     sub.add_parser('gui')
     sub.add_parser('list')
+    q=sub.add_parser('benchmark-report'); q.add_argument('job'); q.add_argument('version'); q.add_argument('file',type=Path)
+    q=sub.add_parser('quality-summary'); q.add_argument('job'); q.add_argument('version')
     q=sub.add_parser('quality-check'); q.add_argument('job'); q.add_argument('version')
     q=sub.add_parser('task-record'); q.add_argument('job'); q.add_argument('task'); q.add_argument('version'); q.add_argument('--revision',type=int,required=True); q.add_argument('--scope',required=True); q.add_argument('--manifest',required=True); q.add_argument('--status',required=True); q.add_argument('--reason',required=True); q.add_argument('--evidence')
     for name in ('artifact-preview','artifact-write'):
@@ -74,6 +76,12 @@ def main(argv=None, *, confirm=None):
             elif a.cmd in ('list','next'):
                 from .navigation import inventory, next_action
                 result=inventory(service) if a.cmd=='list' else next_action(service,a.job)
+            elif a.cmd=='benchmark-report':
+                from .benchmark import evaluate, read_suite
+                result=evaluate(service,a.job,a.version,read_suite(a.file),license_path=a.license)
+            elif a.cmd=='quality-summary':
+                from .benchmark import summary
+                result=summary(service,a.job,a.version)
             elif a.cmd=='quality-check':
                 from .quality import inspect
                 result=inspect(service,a.job,a.version)
