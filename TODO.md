@@ -21,6 +21,8 @@ P00 host setup: [local evidence](docs/evidence/P00-host-setup-local.md). T007 im
 - [x] P00-T009 語言、成本、權限設定及重新探測
 - [ ] P00-T010 無 GitHub、無 CLI、無 Python、純對話情境驗收
 
+P01-T008 core ledger implementation and local unit tests: [evidence](docs/evidence/P01-task-ledger-local.md). Interface integration and independent acceptance remain open in their respective tasks.
+
 ## P01 | Shared Runtime Core
 
 - [ ] P01-T001 同步既有本地原型並審查公開範圍
@@ -30,7 +32,7 @@ P00 host setup: [local evidence](docs/evidence/P00-host-setup-local.md). T007 im
 - [ ] P01-T005 狀態機、暫停、恢復、取消、阻塞
 - [ ] P01-T006 工作區隔離、原子寫入及並行鎖定
 - [ ] P01-T007 統一日誌、錯誤、進度及 JSON 輸出
-- [ ] P01-T008 共用待辦引擎：穩定 ID、依賴、證據、驗收及勾選
+- [x] P01-T008 共用待辦引擎：穩定 ID、依賴、證據、驗收及勾選
 - [ ] P01-T009 版本功能矩陣與授權政策
 - [ ] P01-T010 離線簽章驗證及版本有效性
 - [ ] P01-T011 Core 權限閘門及防直接入口繞過
