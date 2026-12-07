@@ -128,6 +128,8 @@ P06 blueprint, PRD/TODO export, versioned product artifacts and draft ZIP: [work
 
 Static inspection, scope v2 and manual version-bound evidence: [workflow](docs/QUALITY-LAB.md), [local regression](docs/evidence/P07-quality-local.md). T001/T002/T009/T010 partially implemented; dynamic tests and independent acceptance open.
 
+Paired benchmark report and read-only evidence reconciliation: [quality lab](docs/QUALITY-LAB.md). T004/T005/T010/T011 partial; live paired trials and independent acceptance remain open.
+
 ## P07 | Quality Laboratory
 
 - [ ] P07-T001 結構、metadata、引用、依賴及程式碼驗證
