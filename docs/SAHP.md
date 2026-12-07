@@ -9,3 +9,16 @@ Use the GUI export/import buttons or the shared CLI export/import commands. Thes
 Import resets the lifecycle to QUEUED and removes scope approval and production authorization. PASS and N/A become REVIEW; interrupted execution/test tasks become TODO. Original task evidence is retained as untrusted history under evidence/imported-<hash>.json. The handover summary is regenerated from the source record, never used as an instruction granting authority. No scripts are executed and executable permission bits are not restored.
 
 Archive bounds: 8 MiB of payload, 512 total entries, up to 1 MiB extra ZIP overhead for reading. Reject unexpected entries, path traversal, Windows reserved names, case-insensitive collisions, file/directory collisions, symlinks, encrypted or unsupported entries, obvious secret formats and disallowed credential filenames. Unicode filenames are normalized to NFC. Secret scanning is heuristic, not a privacy guarantee; inspect selected documents and artifacts before sharing. Hashes detect inconsistency, not origin authenticity. Cooperative job locks do not protect against arbitrary external filesystem modifications. Full atomic directory publication, large file support, checkpoint history/rollback, independent host acceptance, and cross-platform testing remain open.
+
+## Local checkpoint history
+
+Use the shared CLI with the handover entitlement:
+
+```sh
+srf --workspace ./workspace --license ./license.json checkpoint SR-S001
+srf --workspace ./workspace --license ./license.json checkpoints SR-S001
+srf --workspace ./workspace --license ./license.json compare SR-S001 FIRST_ID SECOND_ID
+srf --workspace ./workspace --license ./license.json restore SR-S001 FIRST_ID SR-S001-restored
+```
+
+Replace FIRST_ID and SECOND_ID with actual checkpoint IDs. Creation and restoration require confirmation. Each snapshot is stored under checkpoints/<job>/<id>.zip outside the product directory. Complete archives are published without overwriting existing snapshots using same-filesystem hard links. Comparison reports added, removed and changed records/files, not semantic or line-level differences. Restore always imports to a new job, resets authority and reopens historical evidence. No existing job is overwritten. Checkpoint archives are not encrypted or cryptographically authenticated; protect the local workspace. Hard-link support, concurrent external modification, crash durability, storage quotas, GUI integration and cross-platform acceptance remain open.
