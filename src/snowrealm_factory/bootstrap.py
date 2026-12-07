@@ -18,7 +18,8 @@ def probe(workspace):
     """Probe only the selected directory and the current Python process."""
     root = Path(workspace)
     caps = {name: 'UNKNOWN' for name in HOST_CAPABILITIES}
-    caps.update(python='VERIFIED', cli='VERIFIED', script_execution='UNKNOWN',
+    frozen = bool(getattr(sys, 'frozen', False))
+    caps.update(python='UNKNOWN' if frozen else 'VERIFIED', cli='VERIFIED', script_execution='UNKNOWN',
                 workspace_read='UNAVAILABLE', workspace_write='UNAVAILABLE',
                 shell='UNKNOWN', git='UNKNOWN')
     try:
@@ -34,13 +35,14 @@ def probe(workspace):
                 caps['workspace_write'] = 'VERIFIED'
     except OSError:
         pass
-    try:
-        run = subprocess.run([sys.executable, '-I', '-c', 'print("srf-probe")'],
-                             capture_output=True, text=True, timeout=5, check=True)
-        if run.stdout.strip() == 'srf-probe':
-            caps['script_execution'] = 'VERIFIED'
-    except (OSError, subprocess.SubprocessError):
-        pass
+    if not frozen:
+        try:
+            run = subprocess.run([sys.executable, '-I', '-c', 'print("srf-probe")'],
+                                 capture_output=True, text=True, timeout=5, check=True)
+            if run.stdout.strip() == 'srf-probe':
+                caps['script_execution'] = 'VERIFIED'
+        except (OSError, subprocess.SubprocessError):
+            pass
     shell = shutil.which('cmd.exe' if os.name == 'nt' else 'sh')
     if shell:
         caps['shell'] = 'REPORTED'
