@@ -30,7 +30,7 @@ def main(argv=None, *, confirm=None):
     for name in ('init','status','planning','intake','review','approve','pause','cancel','block','start','resume','revise'):
         q=sub.add_parser(name); q.add_argument('job')
         if name=='intake':
-            q.add_argument('source_root',type=Path);q.add_argument('files',nargs='+');q.add_argument('--revision',type=int)
+            q.add_argument('source_root',type=Path);q.add_argument('files',nargs='+');q.add_argument('--revision',type=int);q.add_argument('--preview-sha256')
         if name=='review': q.add_argument('review_file',type=Path)
         if name in ('review','approve','pause','cancel','block','start','resume','revise'): q.add_argument('--revision',type=int,required=True)
         if name in ('approve','start','resume','revise'): q.add_argument('--scope',required=True)
@@ -80,7 +80,7 @@ def main(argv=None, *, confirm=None):
             elif a.cmd=='preview-change':
                 result=service.preview_change(a.job,a.source_root,a.files,expected_revision=a.revision)
             elif a.cmd=='intake':
-                d=service.import_documents(a.job,a.source_root,a.files,expected_revision=a.revision)
+                d=service.import_documents(a.job,a.source_root,a.files,expected_revision=a.revision,expected_intake_sha256=a.preview_sha256)
                 result={'revision':d['revision'],'documents':len(d['intake']['documents']),'production_authorized':False}
             elif a.cmd=='review':
                 data=json.loads(a.review_file.read_text(encoding='utf-8'))
