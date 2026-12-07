@@ -34,3 +34,11 @@ class GuiTests(unittest.TestCase):
         try:
             frame=build_window(root,c);root.update();self.assertGreater(len(frame.winfo_children()),3)
         finally:root.destroy()
+    @patch.object(licensing,'verify',return_value={'edition':'creator'})
+    def test_preview_then_apply(self,verify):
+        c=Controller(self.root);c.run('init','a');f=self.root/'idea.md';f.write_text('Plan')
+        c.run('intake','a',self.root,'idea.md');f.write_text('Changed')
+        code,r=c.run('preview-change','a',self.root,'idea.md','--revision',0);self.assertEqual(code,0)
+        f.write_text('Changed again')
+        self.assertEqual(c.run('intake','a',self.root,'idea.md','--revision',0,'--preview-sha256',r['intake_sha256'])[0],1)
+        self.assertEqual(c.snapshot('a')['planning']['revision'],0)
