@@ -18,6 +18,8 @@ def main(argv=None, *, confirm=None):
     sub=p.add_subparsers(dest='cmd',required=True)
     sub.add_parser('doctor')
     sub.add_parser('entitlements')
+    for name in ('export','import'):
+        q=sub.add_parser(name); q.add_argument('job'); q.add_argument('archive',type=Path)
     for name in ('init','status','planning','intake','review','approve','pause','cancel','block','start','resume','revise'):
         q=sub.add_parser(name); q.add_argument('job')
         if name=='intake':
@@ -35,6 +37,16 @@ def main(argv=None, *, confirm=None):
         else:
             service=IntakeService(root)
             if a.cmd=='init': result=service.store.create(a.job)
+            elif a.cmd in ('export','import'):
+                from .portable import export_snapshot, import_snapshot
+                if a.cmd=='export':
+                    def share():
+                        if not sys.stdin.isatty(): return False
+                        print('This archive includes original Markdown and planning data. Review for private information before sharing.',file=sys.stderr)
+                        return input('Type EXPORT to confirm: ') == 'EXPORT'
+                    result=export_snapshot(service,a.job,a.archive,license_path=a.license,confirm=(lambda:confirm('EXPORT')) if confirm else share)
+                else:
+                    result=import_snapshot(service,a.archive,a.job,license_path=a.license)
             elif a.cmd=='intake':
                 d=service.import_documents(a.job,a.source_root,a.files,expected_revision=a.revision)
                 result={'revision':d['revision'],'documents':len(d['intake']['documents']),'production_authorized':False}
