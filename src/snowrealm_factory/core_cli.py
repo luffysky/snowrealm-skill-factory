@@ -20,6 +20,10 @@ def main(argv=None, *, confirm=None):
     sub.add_parser('entitlements')
     sub.add_parser('gui')
     sub.add_parser('list')
+    q=sub.add_parser('review-request'); q.add_argument('job'); q.add_argument('version'); q.add_argument('rights',type=Path)
+    for name in ('release-preview','release-package'):
+        q=sub.add_parser(name); q.add_argument('job'); q.add_argument('version'); q.add_argument('rights',type=Path); q.add_argument('attestation',type=Path); q.add_argument('--reviewer-key',type=Path,required=True); q.add_argument('--fingerprint',required=True)
+        if name=='release-package': q.add_argument('output',type=Path); q.add_argument('--sha256',required=True)
     q=sub.add_parser('delivery-preview'); q.add_argument('job'); q.add_argument('version')
     q=sub.add_parser('delivery-package'); q.add_argument('job'); q.add_argument('version'); q.add_argument('output',type=Path); q.add_argument('--kind',choices=['buyer','development'],required=True); q.add_argument('--sha256',required=True)
     q=sub.add_parser('benchmark-report'); q.add_argument('job'); q.add_argument('version'); q.add_argument('file',type=Path)
@@ -78,6 +82,19 @@ def main(argv=None, *, confirm=None):
             elif a.cmd in ('list','next'):
                 from .navigation import inventory, next_action
                 result=inventory(service) if a.cmd=='list' else next_action(service,a.job)
+            elif a.cmd in ('review-request','release-preview','release-package'):
+                from .release import read_document, review_request, preview, release
+                rights=read_document(a.rights)
+                if a.cmd=='review-request': result=review_request(service,a.job,a.version,rights)
+                else:
+                    args=(service,a.job,a.version,rights,read_document(a.attestation),a.reviewer_key,a.fingerprint)
+                    if a.cmd=='release-preview': result=preview(*args)
+                    else:
+                        def consent(report):
+                            if not sys.stdin.isatty(): return False
+                            print(json.dumps(report,ensure_ascii=False,indent=2),file=sys.stderr)
+                            return input('Type RELEASE to approve local buyer package: ')=='RELEASE'
+                        result=release(*args,a.output,expected_sha256=a.sha256,confirm=confirm or consent,license_path=a.license)
             elif a.cmd in ('delivery-preview','delivery-package'):
                 from .delivery import preview, package
                 if a.cmd=='delivery-preview': result=preview(service,a.job,a.version)
