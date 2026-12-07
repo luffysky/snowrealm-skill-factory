@@ -30,3 +30,23 @@ class BrowserIntakeTests(unittest.TestCase):
         sha=json.loads(out.getvalue())['sha256'];out=io.StringIO()
         with contextlib.redirect_stdout(out):self.assertEqual(main(['--workspace',str(self.root),'browser-import','a',str(self.file),'--sha256',sha],confirm=lambda _:True),0)
         self.assertFalse(json.loads(out.getvalue())['production_authorized'])
+    def promote(self, mode, idea='', docs=None):
+        from snowrealm_factory.browser_intake import promote_draft
+        self.p.update(mode=mode,idea=idea,documents=docs or []);self.save()
+        sha=preview(self.file)['sha256'];import_plan(self.s,self.file,'a',expected_sha256=sha,confirm=lambda _:True)
+        return promote_draft(self.s,'a',expected_sha256=sha,confirm=lambda _:True)
+    def test_promote_create(self):
+        r=self.promote('CREATE','Idea');self.assertEqual(r['next'],'REVIEW')
+        p=self.s._read(self.s.store.directory('a'));self.assertEqual(p['intake']['documents'][0]['content'],'Idea');self.assertIsNone(p['approval'])
+    def test_promote_reference(self):
+        r=self.promote('REFERENCE_INTAKE','Idea',[dict(name='browser-idea.md',content='Original')]);self.assertEqual(r['documents'],2)
+        p=self.s._read(self.s.store.directory('a'));self.assertEqual(len({d['path'] for d in p['intake']['documents']}),2)
+    def test_promote_discover(self):
+        self.assertEqual(self.promote('DISCOVER')['next'],'OPPORTUNITY_LAB');self.assertFalse((self.s.store.directory('a')/'planning.json').exists())
+    def test_promote_no_overwrite(self):
+        from snowrealm_factory.browser_intake import promote_draft
+        self.promote('CREATE','Idea');sha=preview(self.file)['sha256'];self.assertRaises(ValueError,promote_draft,self.s,'a',expected_sha256=sha,confirm=lambda _:True)
+    def test_promote_stale(self):
+        from snowrealm_factory.browser_intake import promote_draft
+        self.save();sha=preview(self.file)['sha256'];import_plan(self.s,self.file,'a',expected_sha256=sha,confirm=lambda _:True)
+        self.assertRaises(ValueError,promote_draft,self.s,'a',expected_sha256='0'*64,confirm=lambda _:True)
