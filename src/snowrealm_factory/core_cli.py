@@ -20,6 +20,9 @@ def main(argv=None, *, confirm=None):
     sub.add_parser('entitlements')
     sub.add_parser('gui')
     sub.add_parser('list')
+    for name in ('blueprint-preview','blueprint-apply'):
+        q=sub.add_parser(name); q.add_argument('job'); q.add_argument('file',type=Path); q.add_argument('--revision',type=int,required=True)
+        if name=='blueprint-apply': q.add_argument('--sha256',required=True)
     for name in ('research-save','research-history','research-compare','research-promote'):
         q=sub.add_parser(name); q.add_argument('job')
         if name=='research-save': q.add_argument('file',type=Path)
@@ -63,6 +66,9 @@ def main(argv=None, *, confirm=None):
             elif a.cmd in ('list','next'):
                 from .navigation import inventory, next_action
                 result=inventory(service) if a.cmd=='list' else next_action(service,a.job)
+            elif a.cmd in ('blueprint-preview','blueprint-apply'):
+                from .product_blueprint import read_proposal, prepare
+                result=prepare(service,a.job,read_proposal(a.file),expected_revision=a.revision,apply=a.cmd=='blueprint-apply',expected_sha256=getattr(a,'sha256',None),license_path=a.license)
             elif a.cmd=='economics':
                 from .economics import evaluate
                 with a.file.open('rb') as f: raw=f.read(65537)
