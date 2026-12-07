@@ -20,6 +20,7 @@ def main(argv=None, *, confirm=None):
     sub.add_parser('entitlements')
     sub.add_parser('gui')
     sub.add_parser('list')
+    q=sub.add_parser('blueprint-report'); q.add_argument('job'); q.add_argument('output',type=Path); q.add_argument('--revision',type=int,required=True)
     for name in ('blueprint-preview','blueprint-apply'):
         q=sub.add_parser(name); q.add_argument('job'); q.add_argument('file',type=Path); q.add_argument('--revision',type=int,required=True)
         if name=='blueprint-apply': q.add_argument('--sha256',required=True)
@@ -66,6 +67,9 @@ def main(argv=None, *, confirm=None):
             elif a.cmd in ('list','next'):
                 from .navigation import inventory, next_action
                 result=inventory(service) if a.cmd=='list' else next_action(service,a.job)
+            elif a.cmd=='blueprint-report':
+                from .product_blueprint import export_report
+                result=export_report(service,a.job,a.output,expected_revision=a.revision,license_path=a.license)
             elif a.cmd in ('blueprint-preview','blueprint-apply'):
                 from .product_blueprint import read_proposal, prepare
                 result=prepare(service,a.job,read_proposal(a.file),expected_revision=a.revision,apply=a.cmd=='blueprint-apply',expected_sha256=getattr(a,'sha256',None),license_path=a.license)
