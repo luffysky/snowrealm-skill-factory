@@ -19,6 +19,10 @@ def main(argv=None, *, confirm=None):
     sub.add_parser('doctor')
     sub.add_parser('entitlements')
     sub.add_parser('gui')
+    for name in ('checkpoint','checkpoints','compare','restore'):
+        q=sub.add_parser(name); q.add_argument('job')
+        if name=='compare': q.add_argument('left'); q.add_argument('right')
+        if name=='restore': q.add_argument('checkpoint'); q.add_argument('new_job')
     for name in ('export','import'):
         q=sub.add_parser(name); q.add_argument('job'); q.add_argument('archive',type=Path)
     for name in ('init','status','planning','intake','review','approve','pause','cancel','block','start','resume','revise'):
@@ -41,6 +45,18 @@ def main(argv=None, *, confirm=None):
         else:
             service=IntakeService(root)
             if a.cmd=='init': result=service.store.create(a.job)
+            elif a.cmd in ('checkpoint','checkpoints','compare','restore'):
+                from .checkpoints import Checkpoints
+                c=Checkpoints(service,a.license)
+                def consent():
+                    if confirm: return confirm(a.cmd.upper()) is True
+                    if not sys.stdin.isatty(): return False
+                    print('Snapshot may contain private source files. Restore creates a new job without prior approval.',file=sys.stderr)
+                    return input(f'Type {a.cmd.upper()} to confirm: ') == a.cmd.upper()
+                if a.cmd=='checkpoint': result=c.create(a.job,confirm=consent)
+                elif a.cmd=='checkpoints': result={'checkpoints':c.list(a.job)}
+                elif a.cmd=='compare': result=c.compare(a.job,a.left,a.right)
+                else: result=c.restore(a.job,a.checkpoint,a.new_job,confirm=consent)
             elif a.cmd in ('export','import'):
                 from .portable import export_snapshot, import_snapshot
                 if a.cmd=='export':
