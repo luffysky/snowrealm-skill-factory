@@ -18,6 +18,7 @@ def main(argv=None, *, confirm=None):
     sub=p.add_subparsers(dest='cmd',required=True)
     sub.add_parser('doctor')
     sub.add_parser('entitlements')
+    sub.add_parser('gui')
     for name in ('export','import'):
         q=sub.add_parser(name); q.add_argument('job'); q.add_argument('archive',type=Path)
     for name in ('init','status','planning','intake','review','approve','pause','cancel','block','start','resume','revise'):
@@ -31,6 +32,9 @@ def main(argv=None, *, confirm=None):
     a=p.parse_args(argv)
     try:
         root=a.workspace.resolve();root.mkdir(parents=True,exist_ok=True)
+        if a.cmd=='gui':
+            from .gui import launch
+            launch(root,a.license); return 0
         if a.cmd=='doctor': result=initialize(root,root/'profiles')
         elif a.cmd=='entitlements':
             d=licensing.verify(a.license);result={'edition':d['edition'],'features':[k for k,v in licensing.FEATURES.items() if v<=licensing.LEVELS[d['edition']]]}
@@ -42,7 +46,7 @@ def main(argv=None, *, confirm=None):
                 if a.cmd=='export':
                     def share():
                         if not sys.stdin.isatty(): return False
-                        print('This archive includes original Markdown and planning data. Review for private information before sharing.',file=sys.stderr)
+                        print('This archive includes original Markdown, planning, source, decisions, next action, assets and test evidence if present. Review for private information before sharing.',file=sys.stderr)
                         return input('Type EXPORT to confirm: ') == 'EXPORT'
                     result=export_snapshot(service,a.job,a.archive,license_path=a.license,confirm=(lambda:confirm('EXPORT')) if confirm else share)
                 else:
