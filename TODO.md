@@ -40,15 +40,17 @@ P01-T008 core ledger implementation and local unit tests: [evidence](docs/eviden
 - [ ] P01-T013 偽造、過期、跨版本及繞過測試
 - [ ] P01-T014 CI、靜態分析及核心整合驗收
 
+P02 SAHP/3 artifact implementation: [local evidence](docs/evidence/P02-artifacts-local.md), [protocol](docs/SAHP.md). T001/T003/T007 completed at core level; other acceptance gates remain open.
+
 ## P02 | Cross-Agent Portability
 
-- [ ] P02-T001 SAHP 協議及版本遷移
+- [x] P02-T001 SAHP 協議及版本遷移
 - [ ] P02-T002 Checkpoint 與任務快照
-- [ ] P02-T003 交接包含原始碼、需求、決策、待辦、證據及下一步
+- [x] P02-T003 交接包含原始碼、需求、決策、待辦、證據及下一步
 - [ ] P02-T004 本地、ZIP、文字及選用 GitHub 交接
 - [ ] P02-T005 敏感資訊及私有資料排除
 - [ ] P02-T006 安全匯入：路徑穿越、符號連結、ZIP bomb、大小、重複檔名
-- [ ] P02-T007 manifest 及雜湊檢查
+- [x] P02-T007 manifest 及雜湊檢查
 - [ ] P02-T008 匯入不自動執行及權限重新協商
 - [ ] P02-T009 衝突、版本差異及回滾
 - [ ] P02-T010 GitHub 分支隔離及權限驗證
