@@ -1,0 +1,94 @@
+"""Explicit, non-networked environment probes and portable preferences."""
+import json
+import os
+import platform
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from .onboarding import route, STATUSES
+
+DEFAULTS = {'language': 'zh-TW', 'interface': 'auto', 'interaction': 'guided',
+            'allow_paid_api': False, 'github_opt_in': False}
+HOST_CAPABILITIES = frozenset({'network', 'github_write', 'archive_download', 'mcp',
+                               'native_forms', 'gui', 'config', 'host_ai'})
+
+def probe(workspace):
+    """Probe only the selected directory and the current Python process."""
+    root = Path(workspace)
+    caps = {name: 'UNKNOWN' for name in HOST_CAPABILITIES}
+    caps.update(python='VERIFIED', cli='VERIFIED', script_execution='UNKNOWN',
+                workspace_read='UNAVAILABLE', workspace_write='UNAVAILABLE',
+                shell='UNKNOWN', git='UNKNOWN')
+    try:
+        with os.scandir(root) as entries:
+            next(entries, None)
+        caps['workspace_read'] = 'VERIFIED'
+    except OSError:
+        pass
+    try:
+        with tempfile.TemporaryFile(dir=root) as f:
+            f.write(b'srf-probe'); f.seek(0)
+            if f.read() == b'srf-probe':
+                caps['workspace_write'] = 'VERIFIED'
+    except OSError:
+        pass
+    try:
+        run = subprocess.run([sys.executable, '-I', '-c', 'print("srf-probe")'],
+                             capture_output=True, text=True, timeout=5, check=True)
+        if run.stdout.strip() == 'srf-probe':
+            caps['script_execution'] = 'VERIFIED'
+    except (OSError, subprocess.SubprocessError):
+        pass
+    shell = shutil.which('cmd.exe' if os.name == 'nt' else 'sh')
+    if shell:
+        caps['shell'] = 'REPORTED'
+    if shutil.which('git'):
+        caps['git'] = 'REPORTED'
+    return {'schema_version': 1, 'os': platform.system(),
+            'python_version': platform.python_version(), 'capabilities': caps}
+
+def preferences(values=None):
+    if values is None:
+        values = {}
+    if not isinstance(values, dict) or set(values) - set(DEFAULTS):
+        raise ValueError('unknown preference')
+    p = {**DEFAULTS, **values}
+    if p['language'] not in ('zh-TW', 'zh-CN', 'en'):
+        raise ValueError('invalid language')
+    if p['interface'] not in ('auto', 'native', 'gui', 'cli', 'config'):
+        raise ValueError('invalid interface')
+    if p['interaction'] not in ('guided', 'expert', 'auto'):
+        raise ValueError('invalid interaction')
+    if any(type(p[k]) is not bool for k in ('allow_paid_api', 'github_opt_in')):
+        raise ValueError('consent must be boolean')
+    return p
+
+def save_preferences(path, values):
+    """Atomic replacement; no runtime capabilities or credentials persisted."""
+    p = preferences(values); path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, name = tempfile.mkstemp(dir=path.parent, prefix='.preferences-')
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as f:
+            json.dump(p, f, ensure_ascii=False, indent=2)
+            f.flush(); os.fsync(f.fileno())
+        os.replace(name, path)
+    finally:
+        if os.path.exists(name): os.unlink(name)
+    return p
+
+def load_preferences(path):
+    path = Path(path)
+    return preferences(json.loads(path.read_text(encoding='utf-8'))) if path.exists() else preferences()
+
+def setup(workspace, values=None, reports=None):
+    p = preferences(values); runtime = probe(workspace)
+    # Host assertions are not proof. Only an independently exercised adapter may promote them.
+    for key, value in (reports or {}).items():
+        if key not in HOST_CAPABILITIES or value not in STATUSES:
+            raise ValueError('invalid host report')
+        runtime['capabilities'][key] = 'REPORTED' if value == 'VERIFIED' else value
+    return {'preferences': p, 'runtime': runtime,
+            'route': route(runtime['capabilities'], p['interface'], p['github_opt_in'])}
