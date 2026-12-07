@@ -8,6 +8,8 @@ P00 local verification: [bootstrap evidence](docs/evidence/P00-bootstrap-local.m
 
 P00 host setup: [local evidence](docs/evidence/P00-host-setup-local.md). T007 implemented; T006/T010 remain open for real host integration and acceptance.
 
+手機及全球化正式規格：[MOBILE-I18N](docs/MOBILE-I18N.md)。先完成核心，後完成全面 i18n；首啟語言選擇、手機及各語言驗收為 v1.0 必要條件。不新增 Phase 或變更既有 ID。
+
 ## P00 | Universal Bootstrap
 
 - [x] P00-T001 建立 Repository 並確認讀寫權限
@@ -16,10 +18,10 @@ P00 host setup: [local evidence](docs/evidence/P00-host-setup-local.md). T007 im
 - [x] P00-T004 編寫八項環境路由測試案例（執行驗收另列）
 - [x] P00-T005 OS、Python、Shell、檔案讀寫探測
 - [ ] P00-T006 宿主工具、網路、下載、MCP、GitHub 權限探測
-- [x] P00-T007 首次啟動及新手引導
-- [x] P00-T008 使用者偏好與 Runtime Profile 分離保存
-- [x] P00-T009 語言、成本、權限設定及重新探測
-- [ ] P00-T010 無 GitHub、無 CLI、無 Python、純對話情境驗收
+- [ ] P00-T007 首次啟動及新手引導；首啟先載入母語語言選項
+- [ ] P00-T008 使用者偏好與 Runtime Profile 分離保存；保存已確認語言偏好
+- [ ] P00-T009 語言、成本、權限設定及重新探測；操作、商品、研究語言及市場分離
+- [ ] P00-T010 無 GitHub、無 CLI、無 Python、純對話情境驗收；手機純對話
 
 P01-T008 core ledger implementation and local unit tests: [evidence](docs/evidence/P01-task-ledger-local.md). Interface integration and independent acceptance remain open in their respective tasks.
 
@@ -56,7 +58,7 @@ Checkpoint core: [local evidence](docs/evidence/P02-checkpoints-local.md). T002 
 - [ ] P02-T008 匯入不自動執行及權限重新協商
 - [ ] P02-T009 衝突、版本差異及回滾
 - [ ] P02-T010 GitHub 分支隔離及權限驗證
-- [ ] P02-T011 實際跨 AI 中途交接與離線恢復驗收
+- [ ] P02-T011 實際跨 AI 中途交接與離線恢復驗收；手機及語言偏好交接
 
 ## P03 | Multi-Interface
 
@@ -64,15 +66,15 @@ Checkpoint core: [local evidence](docs/evidence/P02-checkpoints-local.md). T002 
 - [ ] P03-T002 setup、doctor、env、config、init、list、status、next
 - [ ] P03-T003 discover、create、pause、resume、checkpoint、handover、export、import
 - [ ] P03-T004 validate、test、audit、adapt、build、release、report
-- [ ] P03-T005 本地 GUI 工作台、環境設定、任務總覽
+- [ ] P03-T005 本地 GUI 工作台、環境設定、任務總覽；手機 responsive
 - [ ] P03-T006 GUI 商機、企劃、開發、測試、交接、發行
 - [ ] P03-T007 本地 GUI 安全：loopback、請求驗證及路徑權限
-- [ ] P03-T008 AI Native 主 Skill 及自然語言操作
-- [ ] P03-T009 共用表單 Schema、原生選項及文字降級（含選擇及匯入參考文件）
+- [ ] P03-T008 AI Native 主 Skill 及自然語言操作；母語 AI Native
+- [ ] P03-T009 共用表單 Schema、原生選項及文字降級（含選擇及匯入參考文件）；語言資源及文字選項
 - [ ] P03-T010 新手、專業、自主及設定檔模式
 - [ ] P03-T011 JSON/YAML 批次設定及驗證
 - [ ] P03-T012 所有介面呈現同一待辦、證據及進度
-- [ ] P03-T013 介面一致性與新手易用性驗收
+- [ ] P03-T013 介面一致性與新手易用性驗收；各語言、RTL、手機易用性
 
 ## P04 | Platform Adaptation
 
@@ -86,13 +88,13 @@ Checkpoint core: [local evidence](docs/evidence/P02-checkpoints-local.md). T002 
 - [ ] P04-T008 DeepSeek 等純對話及本地模型 Agent 降級
 - [ ] P04-T009 平台限制、依賴及安裝文件
 - [ ] P04-T010 同源生成平台包及能力降級
-- [ ] P04-T011 實際安裝、觸發、腳本、輸出測試及相容性矩陣
+- [ ] P04-T011 實際安裝、觸發、腳本、輸出測試及相容性矩陣；實際 iOS/Android 宿主
 
 ## P05 | Opportunity Lab
 
 - [ ] P05-T001 無構想新手探索
 - [ ] P05-T002 十二種探索模式：市場、痛點、競品、趨勢、能力、資產、行業、職業、組合、成本、創新、客群
-- [ ] P05-T003 市場來源、日期及證據管理
+- [ ] P05-T003 市場來源、日期及證據管理；目標市場及研究語言
 - [ ] P05-T004 區分銷量、排名、評論、使用量及推估
 - [ ] P05-T005 免費及付費競品與需求缺口
 - [ ] P05-T006 候選去重、商機池及歷史
@@ -113,7 +115,7 @@ Checkpoint core: [local evidence](docs/evidence/P02-checkpoints-local.md). T002 
 - [ ] P06-T007 必要腳本、模板、資源及資料 Schema
 - [ ] P06-T008 示範資料及正常異常案例
 - [ ] P06-T009 Create、Batch、Convert、Upgrade、Repair 模式
-- [ ] P06-T010 商品獨立運行及三語資源
+- [ ] P06-T010 商品獨立運行及三語資源；商品語言獨立
 - [ ] P06-T011 任務交接、原創性及實際商品開發驗收
 
 ## P07 | Quality Laboratory
@@ -133,7 +135,7 @@ Checkpoint core: [local evidence](docs/evidence/P02-checkpoints-local.md). T002 
 
 ## P08 | Commercial Studio
 
-- [ ] P08-T001 三語安裝、操作及排錯文件
+- [ ] P08-T001 三語安裝、操作及排錯文件；擴充至正式支援語系
 - [ ] P08-T002 商業授權與第三方聲明
 - [ ] P08-T003 商品示範及實測報告
 - [ ] P08-T004 商城要求、上架資料及新手操作教學
@@ -155,9 +157,9 @@ Checkpoint core: [local evidence](docs/evidence/P02-checkpoints-local.md). T002 
 - [ ] P09-T007 Factory 生成 Market Intelligence Pro
 - [ ] P09-T008 生成商品專屬待辦、證據及接續驗收
 - [ ] P09-T009 首款商品真實 A/B、競品對照及獨立審查
-- [ ] P09-T010 非工程師從無構想到交付的易用性測試
+- [ ] P09-T010 非工程師從無構想到交付的易用性測試；各語言非工程師及手機驗收
 - [ ] P09-T011 安全、授權、安裝及發行完整回歸
-- [ ] P09-T012 完整 v1.0.0 發行包及人工批准
+- [ ] P09-T012 完整 v1.0.0 發行包及人工批准；完成手機及 i18n 發行驗收
 
 ## Factory 生成商品的強制流程
 
