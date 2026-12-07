@@ -107,6 +107,28 @@ def build_window(root, controller):
         if not path:return
         name=simpledialog.askstring('匯入交接','輸入新的商品代號')
         if name and run('import',name,path)==0:job.set(name);refresh()
+    def checkpoint():
+        if job.get(): run('checkpoint',job.get(),confirm=lambda _:messagebox.askyesno('建立快照','保存目前商品及文件？'))
+    def history():
+        if job.get(): run('checkpoints',job.get())
+    def compare():
+        if not job.get(): return
+        left=simpledialog.askstring('比較版本','第一個快照 ID')
+        if not left:return
+        right=simpledialog.askstring('比較版本','第二個快照 ID')
+        if right:run('compare',job.get(),left,right)
+    def restore():
+        if not job.get():return
+        checkpoint_id=simpledialog.askstring('恢復版本','快照 ID')
+        if not checkpoint_id:return
+        name=simpledialog.askstring('恢復版本','新商品代號')
+        if name and run('restore',job.get(),checkpoint_id,name,confirm=lambda _:messagebox.askyesno('確認恢復','建立新任務，不覆蓋現有成果，且需重新批准需求。'))==0:
+            job.set(name);refresh()
+    def text_handover():
+        if not job.get():return
+        code,data=controller.run('handover-text',job.get(),confirm=lambda _:messagebox.askyesno('文字交接','文字含原始需求及決策，確認可分享？'))
+        if code:show(data);return
+        output.delete('1.0','end');output.insert('end',data['text'])
     def control(cmd):
         if not job.get():return
         snap=controller.snapshot(job.get());args=[cmd,job.get(),'--revision',snap['state']['revision']]
@@ -125,6 +147,8 @@ def build_window(root, controller):
     row=ttk.Frame(frame);row.pack(fill='x',pady=3)
     ttk.Button(row,text='匯出交接',command=safe(export_job)).pack(side='left')
     ttk.Button(row,text='匯入交接',command=safe(import_job)).pack(side='left')
+    for label,fn in [('建立快照',checkpoint),('快照歷史',history),('比較版本',compare),('恢復版本',restore),('文字交接',text_handover)]:
+        ttk.Button(row,text=label,command=safe(fn)).pack(side='left',padx=2)
     combo.bind('<<ComboboxSelected>>',lambda _:safe(refresh)());refresh()
     return frame
 
