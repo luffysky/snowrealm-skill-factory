@@ -19,6 +19,7 @@ def main(argv=None, *, confirm=None):
     sub.add_parser('doctor')
     sub.add_parser('entitlements')
     sub.add_parser('gui')
+    q=sub.add_parser('preview-change'); q.add_argument('job'); q.add_argument('source_root',type=Path); q.add_argument('files',nargs='+'); q.add_argument('--revision',type=int,required=True)
     q=sub.add_parser('handover-text'); q.add_argument('job')
     for name in ('checkpoint','checkpoints','compare','restore'):
         q=sub.add_parser(name); q.add_argument('job')
@@ -76,6 +77,8 @@ def main(argv=None, *, confirm=None):
                     result=export_snapshot(service,a.job,a.archive,license_path=a.license,confirm=(lambda:confirm('EXPORT')) if confirm else share)
                 else:
                     result=import_snapshot(service,a.archive,a.job,license_path=a.license)
+            elif a.cmd=='preview-change':
+                result=service.preview_change(a.job,a.source_root,a.files,expected_revision=a.revision)
             elif a.cmd=='intake':
                 d=service.import_documents(a.job,a.source_root,a.files,expected_revision=a.revision)
                 result={'revision':d['revision'],'documents':len(d['intake']['documents']),'production_authorized':False}
