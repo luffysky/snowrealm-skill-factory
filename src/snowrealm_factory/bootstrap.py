@@ -74,7 +74,12 @@ def preferences(values=None):
 
 def save_preferences(path, values):
     """Atomic replacement; no runtime capabilities or credentials persisted."""
-    p = preferences(values); path = Path(path)
+    p = preferences(values)
+    _atomic_json(path, p)
+    return p
+
+def _atomic_json(path, p):
+    path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, name = tempfile.mkstemp(dir=path.parent, prefix='.preferences-')
     try:
@@ -84,7 +89,7 @@ def save_preferences(path, values):
         os.replace(name, path)
     finally:
         if os.path.exists(name): os.unlink(name)
-    return p
+
 
 def load_preferences(path):
     path = Path(path)
@@ -99,3 +104,14 @@ def setup(workspace, values=None, reports=None):
         runtime['capabilities'][key] = 'REPORTED' if value == 'VERIFIED' else value
     return {'preferences': p, 'runtime': runtime,
             'route': route(runtime['capabilities'], p['interface'], p['github_opt_in'])}
+
+
+def initialize(workspace, profile_dir, values=None, reports=None):
+    """Refresh runtime evidence on every launch; saved runtime is never trusted as current."""
+    directory = Path(profile_dir)
+    saved = load_preferences(directory / 'preferences.json')
+    overrides = preferences({**saved, **(values if values is not None else {})})
+    result = setup(workspace, overrides, reports)
+    save_preferences(directory / 'preferences.json', overrides)
+    _atomic_json(directory / 'runtime.json', result['runtime'])
+    return result
