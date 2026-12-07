@@ -64,7 +64,7 @@ def compile_plan(intake, proposal):
     def task(id, title, acceptance, deps=()):
         tasks.append(dict(id=id,title=title,acceptance=acceptance,depends_on=list(deps),status='TODO'))
     task('S00-T001','Confirm environment and requirements','Record verified host capabilities, user constraints and source citations.')
-    task('S01-T001','Research demand and alternatives','Record dated market evidence or an explicit research blocker.','S00-T001'.split())
+    task('S01-T001','Research demand and alternatives','Record dated market evidence or an explicit research blocker.',['S00-T001'])
     task('S02-T001','Review PRD and acceptance design','Resolve questions/conflicts and approve scope and feature test expectations.',['S01-T001'])
     task('S03-T001','Design Skill architecture and knowledge','Specify resources, permissions, source rights, constraints and failure behavior.',['S02-T001'])
     tests = []
@@ -80,7 +80,9 @@ def compile_plan(intake, proposal):
     validate(tasks)
     review['product_blueprint'] = {k: proposal[k] for k in ('title','audience','goal','product_language','out_of_scope','features')}
     prd = '# '+proposal['title']+'\n\n'+ '\n\n'.join(f'## {k}\n{proposal[k]}' for k in ('audience','goal','product_language','out_of_scope'))
-    prd += '\n\n## Reviewed source interpretations\n'+'\n'.join(f'- {r["id"]} ({r["kind"]}): {r["text"]}' for r in items)
+    prd += '\n\n## Reviewed source interpretations\n'+'\n'.join(
+        f'- {r["id"]} ({r["kind"]}): {r["text"]}'+
+        ''.join(f' [{ref["source_id"]}:{ref["start_line"]}-{ref["end_line"]}]' for ref in r.get('sources',[])) for r in items)
     prd += '\n\n## Feature acceptance\n'+'\n'.join(f'- {r}: {by[r]["deliverable"]}\n  Input: {by[r]["test_input"]}\n  Expected: {by[r]["expected_output"]}' for r in sorted(by))
     return review,tasks,prd+'\n'
 
@@ -103,3 +105,39 @@ def prepare(service, job, proposal, *, expected_revision, apply=False, expected_
             service._save(directory,data)
         return {'proposal_sha256':sha,'scope_sha256':scope_digest(data),'revision':data['revision'],'applied':apply,
                 'prd':prd,'checklist':markdown(tasks),'tasks':tasks,'production_authorized':False}
+
+
+def export_report(service, job, output, *, expected_revision, license_path=None):
+    """Export derived planning views; planning.json remains authoritative."""
+    licensing.require('scaffold',license_path)
+    directory = service.store.directory(job)
+    output = Path(output).resolve()
+    if output.is_relative_to(service.store.root):
+        raise ValueError('report must be outside job storage')
+    with service.store.locked(directory):
+        service.store.read(job)
+        data = service._read(directory)
+        if data['revision'] != expected_revision or not data.get('review') or 'product_blueprint' not in data['review']:
+            raise ValueError('blueprint or revision unavailable')
+        proposal = {**data['review']['product_blueprint'],'items':data['review']['items']}
+        _,_,prd = compile_plan(data['intake'],proposal)
+        tasks = validate(data['tasks'])
+        from .planning_gate import scope_approved
+        payload = {'schema_version':1,'job_id':job,'revision':expected_revision,
+                   'scope_sha256':scope_digest(data),'scope_approved':scope_approved(data),
+                   'production_authorized':False,'derived_report':True}
+        files = {'PRD.md':prd,'TODO.md':markdown(tasks),
+                 'tasks.json':json.dumps({'schema_version':1,'tasks':tasks},ensure_ascii=False,indent=2),
+                 'report.json':json.dumps(payload,ensure_ascii=False,indent=2)}
+    output.mkdir(exist_ok=False)
+    created = []
+    try:
+        for name, body in files.items():
+            target = output/name
+            with target.open('x',encoding='utf-8') as f:
+                created.append(target); f.write(body)
+    except BaseException:
+        for target in created: target.unlink(missing_ok=True)
+        output.rmdir()
+        raise
+    return {**payload,'files':list(files)}
