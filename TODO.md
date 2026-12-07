@@ -92,6 +92,8 @@ P03 shared list/next and AI Native entry: [targeted evidence](docs/evidence/P03-
 - [ ] P04-T010 同源生成平台包及能力降級
 - [ ] P04-T011 實際安裝、觸發、腳本、輸出測試及相容性矩陣；實際 iOS/Android 宿主
 
+P04/P05 research validation and host adapter: [workflow](docs/OPPORTUNITY-LAB.md), [targeted evidence](docs/evidence/P05-opportunity-local.md). T001–T007 and T010 partially implemented; real host wiring, history, economics and live research acceptance remain open.
+
 ## P05 | Opportunity Lab
 
 - [ ] P05-T001 無構想新手探索
