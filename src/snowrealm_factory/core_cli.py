@@ -20,6 +20,12 @@ def main(argv=None, *, confirm=None):
     sub.add_parser('entitlements')
     sub.add_parser('gui')
     sub.add_parser('list')
+    for name in ('research-save','research-history','research-compare','research-promote'):
+        q=sub.add_parser(name); q.add_argument('job')
+        if name=='research-save': q.add_argument('file',type=Path)
+        if name=='research-compare': q.add_argument('left'); q.add_argument('right')
+        if name=='research-promote': q.add_argument('candidate'); q.add_argument('--sha256',required=True)
+    q=sub.add_parser('economics'); q.add_argument('file',type=Path)
     q=sub.add_parser('research-preview'); q.add_argument('file',type=Path)
     q=sub.add_parser('research-select'); q.add_argument('file',type=Path); q.add_argument('candidate'); q.add_argument('--sha256',required=True)
     q=sub.add_parser('next'); q.add_argument('job')
@@ -57,6 +63,22 @@ def main(argv=None, *, confirm=None):
             elif a.cmd in ('list','next'):
                 from .navigation import inventory, next_action
                 result=inventory(service) if a.cmd=='list' else next_action(service,a.job)
+            elif a.cmd=='economics':
+                from .economics import evaluate
+                with a.file.open('rb') as f: raw=f.read(65537)
+                if len(raw)>65536: raise ValueError('scenario too large')
+                result=evaluate(json.loads(raw))
+            elif a.cmd in ('research-save','research-history','research-compare','research-promote'):
+                from .research_store import ResearchStore
+                research=ResearchStore(service,a.license)
+                def consent(proposal):
+                    if not sys.stdin.isatty(): return False
+                    print(json.dumps(proposal,ensure_ascii=False,indent=2),file=sys.stderr)
+                    return input('Type SELECT to confirm: ')=='SELECT'
+                if a.cmd=='research-save': result=research.save(a.job,a.file)
+                elif a.cmd=='research-history': result=research.history(a.job)
+                elif a.cmd=='research-compare': result=research.compare(a.job,a.left,a.right)
+                else: result=research.promote(a.job,a.sha256,a.candidate,confirm=confirm or consent)
             elif a.cmd in ('research-preview','research-select'):
                 from .opportunity import read_record, validate, select
                 research=read_record(a.file)
