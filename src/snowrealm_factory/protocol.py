@@ -3,6 +3,7 @@ import json
 import re
 from datetime import datetime, timezone
 from .operations import execute
+from .contracts import validate_record
 
 READ = {'job.status', 'planning.status'}
 CONTROL = {'job.pause', 'job.cancel', 'job.block'}
@@ -32,10 +33,11 @@ def dispatch(service, request, *, authorize=None):
         required = common if op in READ else common | {'expected_revision','reason'}
         if set(request) != required:
             raise ValueError('invalid fields')
+        validate_record('request', request)
         job_id = request['job_id']
-        service.store.directory(job_id)
         if not callable(authorize) or authorize(op, job_id) is not True:
             raise PermissionError('authorization required')
+        service.store.directory(job_id)
         if op in READ:
             result = execute(service, {k:request[k] for k in ('version','operation','job_id')})['result']
             if op == 'job.status':
@@ -60,8 +62,8 @@ def dispatch(service, request, *, authorize=None):
 
 
 def _response(rid, op, *, result=None, error=None):
-    return {'version':1,'request_id':rid,'operation':op,'ok':error is None,
-            'result':result,'error':{'code':error} if error else None}
+    return validate_record('response', {'version':1,'request_id':rid,'operation':op,'ok':error is None,
+            'result':result,'error':{'code':error} if error else None})
 
 
 def audit_line(response):
