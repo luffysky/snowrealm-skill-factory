@@ -39,3 +39,39 @@ class BlueprintTests(unittest.TestCase):
         sha=json.loads(out.getvalue())['proposal_sha256'];out=io.StringIO()
         with contextlib.redirect_stdout(out):self.assertEqual(main(['--workspace',str(self.root),'blueprint-apply','a',str(p),'--revision','0','--sha256',sha]),0)
         self.assertFalse(json.loads(out.getvalue())['production_authorized'])
+
+
+def export_report(service, job, output, *, expected_revision, license_path=None):
+    """Export derived planning views; planning.json remains authoritative."""
+    licensing.require('scaffold',license_path)
+    directory = service.store.directory(job)
+    output = Path(output).resolve()
+    if output.is_relative_to(service.store.root):
+        raise ValueError('report must be outside job storage')
+    with service.store.locked(directory):
+        service.store.read(job)
+        data = service._read(directory)
+        if data['revision'] != expected_revision or not data.get('review') or 'product_blueprint' not in data['review']:
+            raise ValueError('blueprint or revision unavailable')
+        proposal = {**data['review']['product_blueprint'],'items':data['review']['items']}
+        _,_,prd = compile_plan(data['intake'],proposal)
+        tasks = validate(data['tasks'])
+        from .planning_gate import scope_approved
+        payload = {'schema_version':1,'job_id':job,'revision':expected_revision,
+                   'scope_sha256':scope_digest(data),'scope_approved':scope_approved(data),
+                   'production_authorized':False,'derived_report':True}
+        files = {'PRD.md':prd,'TODO.md':markdown(tasks),
+                 'tasks.json':json.dumps({'schema_version':1,'tasks':tasks},ensure_ascii=False,indent=2),
+                 'report.json':json.dumps(payload,ensure_ascii=False,indent=2)}
+    output.mkdir(exist_ok=False)
+    created = []
+    try:
+        for name, body in files.items():
+            target = output/name
+            with target.open('x',encoding='utf-8') as f:
+                created.append(target); f.write(body)
+    except BaseException:
+        for target in created: target.unlink(missing_ok=True)
+        output.rmdir()
+        raise
+    return {**payload,'files':list(files)}
