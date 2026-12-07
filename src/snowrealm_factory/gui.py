@@ -1,0 +1,135 @@
+"""Local owner desktop interface, using the current CLI and shared core."""
+import contextlib
+import io
+import json
+from pathlib import Path
+from . import licensing
+from .core_cli import main
+from .intake_service import IntakeService
+from .planning_gate import scope_digest
+
+class Controller:
+    def __init__(self, workspace, license_path=None):
+        licensing.require('gui', license_path)
+        self.workspace = Path(workspace).resolve()
+        self.license_path = license_path
+        self.service = IntakeService(self.workspace)
+
+    def run(self, *args, confirm=None):
+        licensing.require('gui', self.license_path)
+        argv = ['--workspace', str(self.workspace)]
+        if self.license_path is not None:
+            argv += ['--license', str(self.license_path)]
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = main(argv + [str(a) for a in args], confirm=confirm)
+        return code, json.loads(out.getvalue())
+
+    def jobs(self):
+        licensing.require('gui', self.license_path)
+        rows = []
+        for p in sorted(self.service.store.root.iterdir()):
+            if not p.is_dir() or p.is_symlink():
+                continue
+            try:
+                rows.append(self.service.store.read(p.name))
+            except (ValueError, OSError):
+                continue
+        return rows
+
+    def snapshot(self, job):
+        licensing.require('gui', self.license_path)
+        state = self.service.store.read(job)
+        try:
+            data = self.service._read(self.service.store.directory(job))
+        except FileNotFoundError:
+            return {'state': state, 'planning': None}
+        return {'state': state, 'planning': {'revision':data['revision'],
+                'scope_sha256':scope_digest(data), 'review':data['review'],
+                'tasks':data['tasks'], 'status':self.service.status(job)}}
+
+
+def build_window(root, controller):
+    import tkinter as tk
+    from tkinter import ttk, filedialog, messagebox, simpledialog
+    root.title('SnowRealm Skill Factory'); root.geometry('960x720')
+    frame=ttk.Frame(root,padding=16); frame.pack(fill='both',expand=True)
+    ttk.Label(frame,text='SnowRealm Skill Factory',font=('TkDefaultFont',18,'bold')).pack(anchor='w')
+    ttk.Label(frame,text=str(controller.workspace)).pack(anchor='w')
+    job=tk.StringVar(); combo=ttk.Combobox(frame,textvariable=job,state='readonly');combo.pack(fill='x',pady=8)
+    output=tk.Text(frame,wrap='word');output.pack(side='bottom',fill='both',expand=True,pady=8)
+    def show(data):
+        output.delete('1.0','end'); output.insert('end',json.dumps(data,ensure_ascii=False,indent=2))
+    def safe(fn):
+        def action():
+            try: fn()
+            except (ValueError,OSError,KeyError,TypeError): messagebox.showerror('操作失敗','請檢查授權、任務及最新版本。')
+        return action
+    def refresh():
+        ids=[s['job_id'] for s in controller.jobs()];combo['values']=ids
+        if job.get() not in ids: job.set(ids[0] if ids else '')
+        if job.get(): show(controller.snapshot(job.get()))
+    def run(*args,**kw):
+        code,result=controller.run(*args,**kw);show(result)
+        if code: messagebox.showwarning('操作未完成','請查看結果。')
+        return code
+    def create():
+        name=simpledialog.askstring('新任務','商品代號（英文、數字、連字號）')
+        if name and run('init',name)==0: job.set(name);refresh()
+    def intake():
+        if not job.get(): return
+        files=filedialog.askopenfilenames(filetypes=[('Markdown','*.md')]);
+        if not files:return
+        paths=[Path(f) for f in files]; parent=paths[0].parent
+        if any(p.parent!=parent for p in paths): raise ValueError('select same directory')
+        plan=controller.snapshot(job.get())['planning'];args=['intake',job.get(),parent,*[p.name for p in paths]]
+        if plan:args+=['--revision',plan['revision']]
+        run(*args);refresh()
+    def review():
+        if not job.get():return
+        plan=controller.snapshot(job.get())['planning'];
+        if not plan:raise ValueError('import documents first')
+        path=filedialog.askopenfilename(filetypes=[('JSON','*.json')]);
+        if path:run('review',job.get(),path,'--revision',plan['revision']);refresh()
+    def approval():
+        if not job.get():return
+        plan=controller.snapshot(job.get())['planning'];
+        if not plan or not plan['review']:raise ValueError('review first')
+        show(plan)
+        run('approve',job.get(),'--revision',plan['revision'],'--scope',plan['scope_sha256'],confirm=lambda _:messagebox.askyesno('確認需求','請先閱讀畫面中的需求及待辦。確認批准此版本？'));refresh()
+    def export_job():
+        if not job.get(): return
+        path=filedialog.asksaveasfilename(defaultextension='.zip',filetypes=[('ZIP','*.zip')])
+        if path:
+            run('export',job.get(),path,confirm=lambda _:messagebox.askyesno('確認交接','交接包包含原始 MD、需求、原始碼、決策、下一步、素材及測試證據（如有），請先確認沒有私密資訊。確定匯出？'))
+    def import_job():
+        path=filedialog.askopenfilename(filetypes=[('ZIP','*.zip')])
+        if not path:return
+        name=simpledialog.askstring('匯入交接','輸入新的商品代號')
+        if name and run('import',name,path)==0:job.set(name);refresh()
+    def control(cmd):
+        if not job.get():return
+        snap=controller.snapshot(job.get());args=[cmd,job.get(),'--revision',snap['state']['revision']]
+        if cmd in ('start','resume','revise'):
+            if not snap['planning']:raise ValueError('plan required')
+            if not messagebox.askyesno('確認操作','確認變更任務狀態？此操作不會自動生成商品。'):return
+            args+=['--scope',snap['planning']['scope_sha256']]
+        else:
+            reason=simpledialog.askstring('原因','請輸入操作原因')
+            if not reason:return
+            args+=['--reason',reason]
+        run(*args);refresh()
+    for items in [[('建立任務',create),('重新整理',refresh),('環境偵測',lambda:run('doctor')),('匯入 MD',intake),('匯入審查 JSON',review),('批准需求',approval)],[(label,lambda c=cmd:control(c)) for label,cmd in [('開始','start'),('暫停','pause'),('恢復','resume'),('修改','revise'),('阻塞','block'),('取消','cancel')]]]:
+        row=ttk.Frame(frame);row.pack(fill='x',pady=3)
+        for label,fn in items:ttk.Button(row,text=label,command=safe(fn)).pack(side='left',padx=2)
+    row=ttk.Frame(frame);row.pack(fill='x',pady=3)
+    ttk.Button(row,text='匯出交接',command=safe(export_job)).pack(side='left')
+    ttk.Button(row,text='匯入交接',command=safe(import_job)).pack(side='left')
+    combo.bind('<<ComboboxSelected>>',lambda _:safe(refresh)());refresh()
+    return frame
+
+
+def launch(workspace,license_path=None):
+    controller=Controller(workspace,license_path)
+    import tkinter as tk
+    root=tk.Tk();build_window(root,controller);root.mainloop()
