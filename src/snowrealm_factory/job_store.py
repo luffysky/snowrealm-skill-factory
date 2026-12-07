@@ -6,6 +6,7 @@ import tempfile
 from contextlib import contextmanager
 from pathlib import Path
 from .job_state import transition
+from .contracts import validate_record
 
 JOB_ID = re.compile(r'[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}')
 
@@ -39,6 +40,7 @@ class JobStore:
             lock.unlink()
 
     def _write(self, directory, state):
+        validate_record('state', state)
         fd, name = tempfile.mkstemp(prefix='.state-', dir=directory)
         try:
             with os.fdopen(fd, 'w', encoding='utf-8') as f:
@@ -60,7 +62,8 @@ class JobStore:
         path = self.directory(job_id) / 'lifecycle.json'
         if path.is_symlink(): raise ValueError('unsafe lifecycle file')
         state = json.loads(path.read_text(encoding='utf-8'))
-        if state.get('schema_version') != 1 or state.get('job_id') != job_id:
+        validate_record('state', state)
+        if state['job_id'] != job_id:
             raise ValueError('invalid lifecycle record')
         return state
 
