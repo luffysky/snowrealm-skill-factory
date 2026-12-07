@@ -27,15 +27,8 @@ class Controller:
 
     def jobs(self):
         licensing.require('gui', self.license_path)
-        rows = []
-        for p in sorted(self.service.store.root.iterdir()):
-            if not p.is_dir() or p.is_symlink():
-                continue
-            try:
-                rows.append(self.service.store.read(p.name))
-            except (ValueError, OSError):
-                continue
-        return rows
+        from .navigation import inventory
+        return inventory(self.service)['jobs']
 
     def snapshot(self, job):
         licensing.require('gui', self.license_path)
