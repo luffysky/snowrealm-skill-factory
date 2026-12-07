@@ -30,4 +30,9 @@ with sync_playwright() as p:
     page.locator('#draft').set_input_files({'name':'draft.json','mimeType':'application/json','buffer':json.dumps(bad).encode()});page.click('#restore');page.wait_for_function("document.getElementById('status').textContent.includes('權限不合法')");page.click('#text');assert plan()==data;print('PASS reject imported authority and retain draft')
     assert not errors,errors
     assert not any(u.startswith(('http:','https:')) for u in requests),requests;print('PASS no HTTP requests and no JavaScript errors')
+    page.click('#probe');page.wait_for_function("document.getElementById('capabilities').textContent.includes('VERIFIED')")
+    cap=json.loads(page.locator('#capabilities').inner_text());assert cap['scope']=='browser_page';assert cap['capabilities']['file_read']=='VERIFIED';assert cap['capabilities']['blob_url']=='VERIFIED';assert all(cap['capabilities'][k]=='UNKNOWN' for k in ['ai_host_tools','host_network','host_shell','host_python','download','persistent_storage','clipboard']);print('PASS scoped capability probes without host claims')
+    mobile=browser.new_page(viewport={'width':375,'height':812},is_mobile=True,has_touch=True)
+    mobile.set_content(html.read_text(encoding='utf-8'));mobile.click('#probe');mobile.wait_for_function("document.getElementById('capabilities').textContent.includes('VERIFIED')")
+    cap=json.loads(mobile.locator('#capabilities').inner_text());assert cap['touch_points']>0;assert mobile.evaluate('document.documentElement.scrollWidth <= window.innerWidth');assert mobile.locator('#probe').bounding_box()['height']>=44;print('PASS narrow touch viewport and target size (emulated)')
     browser.close()
