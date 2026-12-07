@@ -28,7 +28,7 @@ P01-T008 core ledger implementation and local unit tests: [evidence](docs/eviden
 - [ ] P01-T001 同步既有本地原型並審查公開範圍
 - [ ] P01-T002 Python 套件、安裝入口及依賴鎖定
 - [ ] P01-T003 任務、商品、狀態、能力、證據 Schema
-- [ ] P01-T004 共用服務及任務模式路由
+- [ ] P01-T004 共用服務及任務模式路由（含 REFERENCE_INTAKE）
 - [ ] P01-T005 狀態機、暫停、恢復、取消、阻塞
 - [ ] P01-T006 工作區隔離、原子寫入及並行鎖定
 - [ ] P01-T007 統一日誌、錯誤、進度及 JSON 輸出
@@ -64,7 +64,7 @@ P01-T008 core ledger implementation and local unit tests: [evidence](docs/eviden
 - [ ] P03-T006 GUI 商機、企劃、開發、測試、交接、發行
 - [ ] P03-T007 本地 GUI 安全：loopback、請求驗證及路徑權限
 - [ ] P03-T008 AI Native 主 Skill 及自然語言操作
-- [ ] P03-T009 共用表單 Schema、原生選項及文字降級
+- [ ] P03-T009 共用表單 Schema、原生選項及文字降級（含選擇及匯入參考文件）
 - [ ] P03-T010 新手、專業、自主及設定檔模式
 - [ ] P03-T011 JSON/YAML 批次設定及驗證
 - [ ] P03-T012 所有介面呈現同一待辦、證據及進度
@@ -100,7 +100,7 @@ P01-T008 core ledger implementation and local unit tests: [evidence](docs/eviden
 
 ## P06 | Product Engineering
 
-- [ ] P06-T001 商品 PRD、定位、功能及驗收規格
+- [ ] P06-T001 商品 PRD、定位、功能及驗收規格（含既有 MD 匯入、需求追溯、衝突及變更管理）
 - [ ] P06-T002 按需求生成商品專屬 Phase 與完整待辦
 - [ ] P06-T003 先定義測試案例與預期輸出
 - [ ] P06-T004 Skill 架構、能力邊界及依賴設計
