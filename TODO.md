@@ -60,6 +60,8 @@ Checkpoint core: [local evidence](docs/evidence/P02-checkpoints-local.md). T002 
 - [ ] P02-T010 GitHub 分支隔離及權限驗證
 - [ ] P02-T011 實際跨 AI 中途交接與離線恢復驗收；手機及語言偏好交接
 
+P03 shared list/next and AI Native entry: [targeted evidence](docs/evidence/P03-native-navigation-local.md). Phone/tablet use AI Native; HTML optional, native mobile app/PWA out of required scope. T002/T008/T012 remain partial.
+
 ## P03 | Multi-Interface
 
 - [ ] P03-T001 CLI 套件及 srf／snowrealm-skill-fac 入口
