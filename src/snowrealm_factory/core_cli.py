@@ -19,6 +19,8 @@ def main(argv=None, *, confirm=None):
     sub.add_parser('doctor')
     sub.add_parser('entitlements')
     sub.add_parser('gui')
+    q=sub.add_parser('browser-preview'); q.add_argument('file',type=Path)
+    q=sub.add_parser('browser-import'); q.add_argument('job'); q.add_argument('file',type=Path); q.add_argument('--sha256',required=True)
     q=sub.add_parser('preview-change'); q.add_argument('job'); q.add_argument('source_root',type=Path); q.add_argument('files',nargs='+'); q.add_argument('--revision',type=int,required=True)
     q=sub.add_parser('handover-text'); q.add_argument('job')
     for name in ('checkpoint','checkpoints','compare','restore'):
@@ -47,6 +49,14 @@ def main(argv=None, *, confirm=None):
         else:
             service=IntakeService(root)
             if a.cmd=='init': result=service.store.create(a.job)
+            elif a.cmd in ('browser-preview','browser-import'):
+                from .browser_intake import preview, import_plan
+                if a.cmd=='browser-preview': result=preview(a.file)
+                else:
+                    def consent(sha):
+                        if not sys.stdin.isatty(): return False
+                        return input(f'Type IMPORT {sha} to confirm: ')==f'IMPORT {sha}'
+                    result=import_plan(service,a.file,a.job,expected_sha256=a.sha256,confirm=confirm or consent)
             elif a.cmd=='handover-text':
                 from .text_handover import render
                 def share_text():
