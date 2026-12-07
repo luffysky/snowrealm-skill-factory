@@ -1,0 +1,105 @@
+"""Compile an agent-authored proposal into a traceable, unapproved product plan."""
+import json
+import re
+from pathlib import Path
+from . import licensing
+from .intake_service import digest
+from .planning_gate import scope_digest
+from .reference_intake import validate_review
+from .tasks import validate, markdown
+
+
+def read_proposal(path):
+    with Path(path).open('rb') as f:
+        raw = f.read(1048577)
+    if len(raw) > 1048576:
+        raise ValueError('proposal too large')
+    def unique(pairs):
+        result = {}
+        for k, v in pairs:
+            if k in result:
+                raise ValueError('duplicate proposal key')
+            result[k] = v
+        return result
+    try:
+        return json.loads(raw.decode('utf-8'), object_pairs_hook=unique)
+    except (UnicodeError, RecursionError) as exc:
+        raise ValueError('invalid proposal') from exc
+
+
+def text(value):
+    if not isinstance(value, str) or not value.strip() or len(value) > 4000 or '\x00' in value:
+        raise ValueError('invalid proposal text')
+    return value
+
+
+def compile_plan(intake, proposal):
+    if not isinstance(proposal, dict) or set(proposal) != {'title','audience','goal','product_language','out_of_scope','items','features'}:
+        raise ValueError('invalid proposal fields')
+    for k in ('title','audience','goal','product_language','out_of_scope'):
+        text(proposal[k])
+    if not re.fullmatch(r'[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*', proposal['product_language']):
+        raise ValueError('invalid language tag')
+    items = proposal['items']
+    if not isinstance(items, list) or len(items) > 200:
+        raise ValueError('review size limit')
+    review = validate_review(intake, items)
+    required = {r['id'] for r in items if r['kind'] == 'requirement'}
+    features = proposal['features']
+    if not isinstance(features, list) or not 1 <= len(features) <= 100:
+        raise ValueError('invalid features')
+    by = {}
+    for f in features:
+        if not isinstance(f, dict) or set(f) != {'requirement_id','deliverable','test_input','expected_output'}:
+            raise ValueError('invalid feature')
+        r = f['requirement_id']
+        if r not in required or r in by:
+            raise ValueError('feature must map to one unique requirement')
+        for k in ('deliverable','test_input','expected_output'):
+            text(f[k])
+        by[r] = f
+    if set(by) != required:
+        raise ValueError('requirements missing acceptance coverage')
+    tasks = []
+    def task(id, title, acceptance, deps=()):
+        tasks.append(dict(id=id,title=title,acceptance=acceptance,depends_on=list(deps),status='TODO'))
+    task('S00-T001','Confirm environment and requirements','Record verified host capabilities, user constraints and source citations.')
+    task('S01-T001','Research demand and alternatives','Record dated market evidence or an explicit research blocker.','S00-T001'.split())
+    task('S02-T001','Review PRD and acceptance design','Resolve questions/conflicts and approve scope and feature test expectations.',['S01-T001'])
+    task('S03-T001','Design Skill architecture and knowledge','Specify resources, permissions, source rights, constraints and failure behavior.',['S02-T001'])
+    tests = []
+    for i, r in enumerate(sorted(by),1):
+        f = by[r]; build = f'S04-T{i:03}'; test = f'S05-T{i:03}'
+        task(build,f'{r}: {f["deliverable"]}',f'Deliver the specified artifact for {r}; no invented execution evidence.',['S03-T001'])
+        task(test,f'{r}: acceptance test',f'Input: {f["test_input"]}\nExpected: {f["expected_output"]}\nRecord actual output and versioned evidence.',[build])
+        tests.append(test)
+    task('S06-T001','Repair, security, rights and compatibility','Resolve failed tests, inspect dependencies and permissions, retest affected features.',tests)
+    task('S07-T001','Documentation and packaging','Provide independent usage instructions, examples and verified package contents.',['S06-T001'])
+    task('S08-T001','Independent acceptance and release decision','Verify evidence, compare baseline where applicable and obtain explicit human release approval.',['S07-T001'])
+    task('S09-T001','Post-release maintenance','Record feedback, update history and versioned regression plan. Post-release only.',['S08-T001'])
+    validate(tasks)
+    review['product_blueprint'] = {k: proposal[k] for k in ('title','audience','goal','product_language','out_of_scope','features')}
+    prd = '# '+proposal['title']+'\n\n'+ '\n\n'.join(f'## {k}\n{proposal[k]}' for k in ('audience','goal','product_language','out_of_scope'))
+    prd += '\n\n## Reviewed source interpretations\n'+'\n'.join(f'- {r["id"]} ({r["kind"]}): {r["text"]}' for r in items)
+    prd += '\n\n## Feature acceptance\n'+'\n'.join(f'- {r}: {by[r]["deliverable"]}\n  Input: {by[r]["test_input"]}\n  Expected: {by[r]["expected_output"]}' for r in sorted(by))
+    return review,tasks,prd+'\n'
+
+
+def prepare(service, job, proposal, *, expected_revision, apply=False, expected_sha256=None, license_path=None):
+    if apply:
+        licensing.require('scaffold',license_path)
+    directory = service.store.directory(job)
+    with service.store.locked(directory):
+        state = service.store.read(job)
+        old = service._read(directory)
+        if state['status'] != 'QUEUED' or old['revision'] != expected_revision or old['review'] is not None or old['tasks']:
+            raise ValueError('requires fresh queued intake at expected revision')
+        review,tasks,prd = compile_plan(old['intake'],proposal)
+        sha = digest({'intake':old['intake'],'revision':expected_revision,'proposal':proposal})
+        data = {**old,'review':review,'tasks':tasks,'approval':None,'revision':expected_revision+1,'production_authorized':False}
+        if apply:
+            if sha != expected_sha256:
+                raise ValueError('proposal changed since preview')
+            service._save(directory,data)
+        return {'proposal_sha256':sha,'scope_sha256':scope_digest(data),'revision':data['revision'],'applied':apply,
+                'prd':prd,'checklist':markdown(tasks),'tasks':tasks,'production_authorized':False}
