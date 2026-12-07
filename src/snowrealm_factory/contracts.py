@@ -28,6 +28,11 @@ ERROR=obj({'code':{'enum':['FORBIDDEN','NOT_FOUND','INVALID_OR_CONFLICT','IO_ERR
 OPS=['job.status','planning.status','job.pause','job.cancel','job.block']
 RESPONSE=obj({'version':VERSION,'request_id':{'anyOf':[BASE['request_id'],{'type':'null'}]},'operation':{'enum':OPS+[None]},'ok':{'type':'boolean'},'result':{'type':['object','null']},'error':{'anyOf':[ERROR,{'type':'null'}]},'audit_warning':{'const':'AUDIT_WRITE_FAILED'}},['version','request_id','operation','ok','result','error'])
 RESPONSE['allOf']=[{'if':{'properties':{'ok':{'const':True}}},'then':{'properties':{'request_id':BASE['request_id'],'operation':{'enum':OPS},'error':{'type':'null'},'result':{'type':'object'}}},'else':{'properties':{'result':{'type':'null'},'error':ERROR}}}, {'if':{'properties':{'ok':{'const':True},'operation':{'const':'planning.status'}}},'then':{'properties':{'result':PLANNING_RESULT}}}, {'if':{'properties':{'ok':{'const':True},'operation':{'enum':[x for x in OPS if x!='planning.status']}}},'then':{'properties':{'result':STATUS_RESULT}}}]
+PRODUCTION_OPS=['production.start','production.resume','production.revise']
+REQUEST['oneOf'].append(obj({**BASE,'operation':{'enum':PRODUCTION_OPS},'expected_revision':REV,'expected_scope':HASH}))
+RESPONSE['properties']['operation']['enum'].extend(PRODUCTION_OPS)
+RESPONSE['allOf'][0]['then']['properties']['operation']['enum'].extend(PRODUCTION_OPS)
+RESPONSE['allOf'].append({'if':{'properties':{'ok':{'const':True},'operation':{'enum':PRODUCTION_OPS}}},'then':{'properties':{'result':obj({**STATUS_RESULT['properties'],'scope_sha256':HASH})}}})
 SCHEMAS['response']=RESPONSE
 
 
