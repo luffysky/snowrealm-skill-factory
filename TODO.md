@@ -126,6 +126,8 @@ P06 blueprint, PRD/TODO export, versioned product artifacts and draft ZIP: [work
 - [ ] P06-T010 商品獨立運行及三語資源；商品語言獨立
 - [ ] P06-T011 任務交接、原創性及實際商品開發驗收
 
+Static inspection, scope v2 and manual version-bound evidence: [workflow](docs/QUALITY-LAB.md), [local regression](docs/evidence/P07-quality-local.md). T001/T002/T009/T010 partially implemented; dynamic tests and independent acceptance open.
+
 ## P07 | Quality Laboratory
 
 - [ ] P07-T001 結構、metadata、引用、依賴及程式碼驗證
