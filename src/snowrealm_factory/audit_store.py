@@ -1,6 +1,7 @@
 """Local, bounded audit persistence; SQLite serializes concurrent writers."""
 import json
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 from .protocol import dispatch, audit_line
 
@@ -11,18 +12,18 @@ class AuditStore:
         self.path = root / 'audit.sqlite3'
         if self.path.is_symlink():
             raise ValueError('unsafe audit path')
-        with self.connect() as db:
+        with closing(self.connect()) as db, db:
             db.execute('CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, event TEXT NOT NULL)')
     def connect(self):
         return sqlite3.connect(self.path, timeout=5)
     def append(self, response):
         event = audit_line(response)
-        with self.connect() as db:
+        with closing(self.connect()) as db, db:
             db.execute('INSERT INTO events(event) VALUES (?)', (event,))
     def recent(self, limit=100):
         if type(limit) is not int or not 1 <= limit <= 1000:
             raise ValueError('invalid limit')
-        with self.connect() as db:
+        with closing(self.connect()) as db, db:
             return [json.loads(row[0]) for row in db.execute('SELECT event FROM events ORDER BY id DESC LIMIT ?', (limit,))]
     def export_jsonl(self, limit=100):
         return ''.join(json.dumps(row, ensure_ascii=False)+'\n' for row in reversed(self.recent(limit)))
