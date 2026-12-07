@@ -57,3 +57,41 @@ def import_plan(service,path,job,*,expected_sha256,confirm):
         # Keep reserved job on failure; never remove someone else's files.
         raise
     return {**state,'mode':p['mode'],'draft_sha256':expected_sha256,'production_authorized':False}
+
+
+def promote_draft(service, job, *, expected_sha256, confirm):
+    """Route an imported draft; reference planning remains unreviewed."""
+    import hashlib
+    directory = service.store.directory(job)
+    path = directory / 'browser-draft.json'
+    if path.is_symlink():
+        raise ValueError('unsafe draft file')
+    p = read_plan(path)
+    if digest(p) != expected_sha256:
+        raise ValueError('draft changed since preview')
+    if not callable(confirm) or confirm(expected_sha256) is not True:
+        raise PermissionError('confirmation required')
+    with service.store.locked(directory):
+        if path.is_symlink() or digest(read_plan(path)) != expected_sha256:
+            raise ValueError('draft changed since preview')
+        if service.store.read(job)['status'] != 'QUEUED' or (directory / 'planning.json').exists():
+            raise ValueError('requires queued job without existing planning')
+        if p['mode'] == 'DISCOVER':
+            return {'mode':'DISCOVER','next':'OPPORTUNITY_LAB','production_authorized':False}
+        docs = list(p['documents'])
+        if p['idea'].strip():
+            name = 'browser-idea.md'
+            while any(d['name'].casefold() == name.casefold() for d in docs):
+                name = 'draft-' + name
+            docs.append({'name':name,'content':p['idea']})
+        if len(docs)>32 or sum(len(d['content'].encode('utf-8')) for d in docs)>MAX:
+            raise ValueError('combined idea and references exceed intake limit')
+        records = [{'source_id':f'D{i:03}', 'path':d['name'],
+                    'sha256':hashlib.sha256(d['content'].encode('utf-8')).hexdigest(),
+                    'line_count':len(d['content'].splitlines()), 'content':d['content']}
+                   for i,d in enumerate(docs,1)]
+        intake = {'schema_version':1,'mode':'REFERENCE_INTAKE','documents':records,
+                  'status':'REVIEW_REQUIRED','production_authorized':False}
+        service._save(directory, {'schema_version':1,'revision':0,'intake':intake,
+                                  'review':None,'tasks':[],'approval':None,'production_authorized':False})
+        return {'mode':p['mode'],'next':'REVIEW','revision':0,'documents':len(records),'production_authorized':False}
