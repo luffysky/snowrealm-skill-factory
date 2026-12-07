@@ -20,19 +20,22 @@ def read_plan(path):
             if k in result: raise ValueError('duplicate JSON key')
             result[k] = v
         return result
-    p = json.loads(raw.decode('utf-8'), object_pairs_hook=unique)
+    try:
+        p = json.loads(raw.decode('utf-8'), object_pairs_hook=unique)
+    except (UnicodeError, RecursionError) as exc:
+        raise ValueError('invalid JSON encoding or nesting') from exc
     if not isinstance(p,dict) or set(p)!=FIELDS: raise ValueError('invalid fields')
     if p['protocol']!='SRF-PLANNING/1' or p['status']!='REVIEW_REQUIRED' or any(p[k] is not False for k in ('production_authorized','allow_paid_api','github_opt_in')): raise ValueError('invalid authority or preferences')
     if p['goal'] not in ('sell','personal','team') or p['language'] not in ('zh-TW','zh-CN','en'): raise ValueError('invalid preferences')
     idea=p['idea']; docs=p['documents']
-    if not isinstance(idea,str) or len(idea)>20000 or '\x00' in idea or not isinstance(docs,list) or len(docs)>32: raise ValueError('invalid input')
+    if not isinstance(idea,str) or len(idea)>20000 or '\x00' in idea or any(0xD800<=ord(c)<=0xDFFF for c in idea) or not isinstance(docs,list) or len(docs)>32: raise ValueError('invalid input')
     seen=set(); total=0
     for d in docs:
         if not isinstance(d,dict) or set(d)!={'name','content'}: raise ValueError('invalid document')
         name=d['name']; content=d['content']
-        if not isinstance(name,str) or not isinstance(content,str) or not name.lower().endswith('.md') or len(name.encode())>200 or name.startswith('.') or name!=unicodedata.normalize('NFC',name) or re.search(r'[\\/:*?"<>|\x00-\x1f]',name) or name.casefold() in seen: raise ValueError('invalid filename')
+        if not isinstance(name,str) or not isinstance(content,str) or any(0xD800<=ord(c)<=0xDFFF for c in name+content) or not name.lower().endswith('.md') or len(name.encode())>200 or name.startswith('.') or name!=unicodedata.normalize('NFC',name) or re.search(r'[\\/:*?"<>|\x00-\x1f]',name) or name.upper().lower() in seen: raise ValueError('invalid filename')
         if not content.strip() or '\x00' in content: raise ValueError('invalid content')
-        seen.add(name.casefold());total+=len(content.encode())
+        seen.add(name.upper().lower());total+=len(content.encode())
     if total>MAX: raise ValueError('document size limit')
     if p['mode']!=('REFERENCE_INTAKE' if docs else 'CREATE' if idea.strip() else 'DISCOVER'): raise ValueError('mode mismatch')
     return p
