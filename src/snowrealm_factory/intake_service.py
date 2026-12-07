@@ -6,6 +6,7 @@ import tempfile
 from .job_store import JobStore
 from .reference_intake import ingest, validate_review
 from .tasks import validate, progress, markdown
+from .change_impact import analyze, reopen
 
 
 def digest(data):
@@ -33,6 +34,36 @@ class IntakeService:
         finally:
             if os.path.exists(name): os.unlink(name)
 
+    def preview_change(self, job_id, source_root, paths, *, expected_revision):
+        intake = ingest(source_root, paths)
+        directory = self.store.directory(job_id)
+        with self.store.locked(directory):
+            old = self._read(directory)
+            if old['revision'] != expected_revision:
+                raise ValueError('stale planning revision')
+            return analyze(old, intake)
+
+    def _archive_plan(self, directory, old):
+        # Local historical records never participate in approval or release.
+        history = directory / 'planning-history'
+        if history.is_symlink(): raise ValueError('unsafe planning history')
+        history.mkdir(exist_ok=True)
+        record = {**old, 'approval':None, 'production_authorized':False}
+        name = f"{old['revision']}-{digest(record)}.json"
+        target = history / name
+        if target.is_symlink(): raise ValueError('unsafe history record')
+        if target.exists():
+            if json.loads(target.read_text(encoding='utf-8')) != record:
+                raise ValueError('history record mismatch')
+            return
+        fd, tmp = tempfile.mkstemp(dir=history,prefix='.history-')
+        try:
+            with os.fdopen(fd,'w',encoding='utf-8') as f:
+                json.dump(record,f,ensure_ascii=False,indent=2); f.flush(); os.fsync(f.fileno())
+            os.replace(tmp,target)
+        finally:
+            if os.path.exists(tmp): os.unlink(tmp)
+
     def import_documents(self, job_id, source_root, paths, *, expected_revision=None):
         intake = ingest(source_root, paths)
         directory = self.store.directory(job_id)
@@ -43,8 +74,9 @@ class IntakeService:
                 raise ValueError('stale planning revision')
             if old and digest(old['intake']) == digest(intake):
                 return old
+            if old: self._archive_plan(directory, old)
             data = {'schema_version':1, 'revision':old['revision']+1 if old else 0,
-                    'intake':intake, 'review':None, 'tasks':[], 'approval':None,
+                    'intake':intake, 'review':None, 'tasks':reopen(old['tasks']) if old else [], 'approval':None,
                     'production_authorized':False}
             self._save(directory, data)
             return data
