@@ -5,14 +5,14 @@ import os
 import re
 import tempfile
 from pathlib import Path
+from .contracts import validate_record
 
 ID = re.compile(r'[PS][0-9]{2}-T[0-9]{3}')
 STATES = {'TODO','IN_PROGRESS','REVIEW','TESTING','BLOCKED','FAILED','PASS','N/A'}
 
 
 def validate(tasks):
-    if not isinstance(tasks, list):
-        raise ValueError('tasks must be a list')
+    validate_record('tasks', {'schema_version':1,'tasks':tasks})
     ids = set()
     for t in tasks:
         if not isinstance(t, dict) or not ID.fullmatch(t.get('id','')) or t['id'] in ids:
@@ -86,7 +86,7 @@ def save(path,tasks):
 
 def load(path):
     data=json.loads(Path(path).read_text(encoding='utf-8'))
-    if data.get('schema_version')!=1: raise ValueError('unsupported task schema')
+    validate_record('tasks', data)
     return validate(data['tasks'])
 
 
