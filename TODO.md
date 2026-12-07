@@ -42,10 +42,12 @@ P01-T008 core ledger implementation and local unit tests: [evidence](docs/eviden
 
 P02 SAHP/3 artifact implementation: [local evidence](docs/evidence/P02-artifacts-local.md), [protocol](docs/SAHP.md). T001/T003/T007 completed at core level; other acceptance gates remain open.
 
+Checkpoint core: [local evidence](docs/evidence/P02-checkpoints-local.md). T002 complete; T009 partial, recovery forks a new job.
+
 ## P02 | Cross-Agent Portability
 
 - [x] P02-T001 SAHP 協議及版本遷移
-- [ ] P02-T002 Checkpoint 與任務快照
+- [x] P02-T002 Checkpoint 與任務快照
 - [x] P02-T003 交接包含原始碼、需求、決策、待辦、證據及下一步
 - [ ] P02-T004 本地、ZIP、文字及選用 GitHub 交接
 - [ ] P02-T005 敏感資訊及私有資料排除
