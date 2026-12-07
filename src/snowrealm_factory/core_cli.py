@@ -20,6 +20,8 @@ def main(argv=None, *, confirm=None):
     sub.add_parser('entitlements')
     sub.add_parser('gui')
     sub.add_parser('list')
+    q=sub.add_parser('research-preview'); q.add_argument('file',type=Path)
+    q=sub.add_parser('research-select'); q.add_argument('file',type=Path); q.add_argument('candidate'); q.add_argument('--sha256',required=True)
     q=sub.add_parser('next'); q.add_argument('job')
     q=sub.add_parser('browser-promote'); q.add_argument('job'); q.add_argument('--sha256',required=True)
     q=sub.add_parser('browser-preview'); q.add_argument('file',type=Path)
@@ -55,6 +57,16 @@ def main(argv=None, *, confirm=None):
             elif a.cmd in ('list','next'):
                 from .navigation import inventory, next_action
                 result=inventory(service) if a.cmd=='list' else next_action(service,a.job)
+            elif a.cmd in ('research-preview','research-select'):
+                from .opportunity import read_record, validate, select
+                research=read_record(a.file)
+                if a.cmd=='research-preview': result=validate(research)
+                else:
+                    def consent(proposal):
+                        if not sys.stdin.isatty(): return False
+                        print(json.dumps(proposal,ensure_ascii=False,indent=2),file=sys.stderr)
+                        return input('Type SELECT to confirm: ')=='SELECT'
+                    result=select(research,a.candidate,expected_sha256=a.sha256,confirm=confirm or consent,license_path=a.license)
             elif a.cmd=='browser-promote':
                 from .browser_intake import promote_draft
                 def consent(sha):
