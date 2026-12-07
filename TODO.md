@@ -110,6 +110,8 @@ Local research history, confirmed candidate intake and hypothetical unit economi
 - [ ] P05-T010 自主選品批准及 GO/NO-GO
 - [ ] P05-T011 無網路降級及真實研究驗收
 
+P06 blueprint, PRD/TODO export, versioned product artifacts and draft ZIP: [workflow](docs/PRODUCT-ENGINEERING.md), [local regression evidence](docs/evidence/P06-product-artifacts-local.md). T001/T002/T003/T006/T007 and P08-T006 progressed; no production release or independent product acceptance yet.
+
 ## P06 | Product Engineering
 
 - [ ] P06-T001 商品 PRD、定位、功能及驗收規格（含既有 MD 匯入、需求追溯、衝突及變更管理）
