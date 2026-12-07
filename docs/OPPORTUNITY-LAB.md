@@ -30,3 +30,14 @@ The selection command requires a valid entitlement and genuine user confirmation
 ## Host adaptation
 
 The common host adapter recognizes ChatGPT, Codex, Claude, Claude Code, WorkBuddy, Cursor, Gemini CLI, OpenCode, CodeBuddy and other hosts. Host identity is not proof of a capability or installation. The adapter reuses host_setup.negotiate and first_run; untrusted claims of verification are downgraded. Actual probe callbacks must come from a trusted in-process adapter. Use a text-only path where file/code tools are absent. Phone/tablet users need no extra native app or PWA. Individual host installation, activation, execution, file delivery and interoperability must still be independently tested.
+
+
+## Local candidate pool and unit economics
+
+After initializing a job, use `research-save JOB FILE` to store a validated research snapshot, `research-history JOB` to list its versions, and `research-compare JOB LEFT_SHA RIGHT_SHA` to compare matching market, language and exploration mode. Commands require the discover entitlement. Research snapshots are job-local, keyed by SHA-256, and held under references/research; saving identical content is idempotent. Candidate comparisons match normalized names, not semantic similarity. There is a 100-record limit and a separate SAHP archive size limit. A large history may need a separately designed export strategy.
+
+Use `research-promote JOB C001 --sha256 SHA` to confirm a candidate and construct a new, unapproved reference intake in the existing QUEUED job. Existing plans are not overwritten. Source claims remain unverified, and a separate scope review and approval is required before production.
+
+`economics FILE` accepts currency, price_minor, fee_bps, unit_cost_minor, setup_cost_minor, fixed_cost_minor and units. All numeric values are nonnegative integers in the chosen currency's minor units except units and fee_bps (basis points). The calculator rounds the percentage fee upward per unit. Enter taxes, time cost, refunds, or other costs explicitly in assumptions where appropriate; the model does not infer them, convert currencies or forecast sales. It reports hypothetical gross revenue, costs, contribution, net and break-even units (null if no feasible break-even). Compare multiple scenarios manually. No pricing or marketing decision is made automatically.
+
+This supersedes the earlier caller-managed-only research storage limitation. Global cross-job candidate pooling, semantic deduplication, live validation experiments, and real-market acceptance remain open.
