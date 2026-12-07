@@ -4,7 +4,8 @@ from .intake_service import digest
 
 
 def scope_digest(data):
-    return digest({key: data[key] for key in ('intake', 'review', 'tasks')})
+    return digest({'scope_version':2, 'intake':data['intake'], 'review':data['review'],
+                   'tasks':[{k:t[k] for k in ('id','title','acceptance','depends_on')} for t in data['tasks']]})
 
 
 def eligible(data):
