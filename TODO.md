@@ -145,6 +145,8 @@ Paired benchmark report and read-only evidence reconciliation: [quality lab](doc
 - [ ] P07-T011 硬性品質閘門與評分
 - [ ] P07-T012 版本權限及直接入口防繞過驗收
 
+Separated buyer draft and development ZIP, version-bound release blockers: [delivery workflow and local tests](docs/DELIVERY.md). T005/T006/T010 partially implemented; independent reviewer and formal release remain blocked.
+
 ## P08 | Commercial Studio
 
 - [ ] P08-T001 三語安裝、操作及排錯文件；擴充至正式支援語系
