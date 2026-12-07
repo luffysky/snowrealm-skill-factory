@@ -6,6 +6,8 @@ P00–P09 固定。完整商用版，不以 MVP 為交付目標。每項穩定 I
 
 P00 local verification: [bootstrap evidence](docs/evidence/P00-bootstrap-local.md). T005/T008/T009 completed; remote CI and host acceptance remain pending.
 
+P00 host setup: [local evidence](docs/evidence/P00-host-setup-local.md). T007 implemented; T006/T010 remain open for real host integration and acceptance.
+
 ## P00 | Universal Bootstrap
 
 - [x] P00-T001 建立 Repository 並確認讀寫權限
@@ -14,7 +16,7 @@ P00 local verification: [bootstrap evidence](docs/evidence/P00-bootstrap-local.m
 - [x] P00-T004 編寫八項環境路由測試案例（執行驗收另列）
 - [x] P00-T005 OS、Python、Shell、檔案讀寫探測
 - [ ] P00-T006 宿主工具、網路、下載、MCP、GitHub 權限探測
-- [ ] P00-T007 首次啟動及新手引導
+- [x] P00-T007 首次啟動及新手引導
 - [x] P00-T008 使用者偏好與 Runtime Profile 分離保存
 - [x] P00-T009 語言、成本、權限設定及重新探測
 - [ ] P00-T010 無 GitHub、無 CLI、無 Python、純對話情境驗收
