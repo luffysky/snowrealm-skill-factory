@@ -31,3 +31,10 @@ class Tasks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d); (p/'report').write_text('pass'); e=evidence(p,'report','v1')
             with self.assertRaises(ValueError): validate([task(),task(2,status='PASS',evidence=e,depends_on=['S00-T001'])])
+    def test_markdown(self):
+        from snowrealm_factory.tasks import markdown
+        self.assertIn('- [ ] S00-T001 task (TODO)',markdown([task()]))
+    def test_version_change(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d); (p/'report').write_text('pass'); e=evidence(p,'report','v1')
+            self.assertEqual(invalidate([task(status='PASS',evidence=e)],p,'v2')[0]['status'],'REVIEW')
