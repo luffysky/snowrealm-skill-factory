@@ -77,6 +77,7 @@ def main(argv=None, *, confirm=None):
             elif a.cmd=='quality-check':
                 from .quality import inspect
                 result=inspect(service,a.job,a.version)
+                result['ok']=result['static_status']=='PASS'
             elif a.cmd=='task-record':
                 from .quality import record
                 def consent(proposal):
