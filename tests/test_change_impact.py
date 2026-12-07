@@ -37,3 +37,14 @@ class ChangeImpactTests(unittest.TestCase):
         out=io.StringIO()
         with contextlib.redirect_stdout(out): code=main(['--workspace',str(self.root),'preview-change','a',str(self.root),'a.md','b.md','--revision','2'])
         self.assertEqual(code,0);self.assertFalse(json.loads(out.getvalue())['approval_revoked_on_apply'])
+    def test_preview_digest_binds_apply(self):
+        (self.root/'a.md').write_text('Changed')
+        r=self.preview()
+        (self.root/'a.md').write_text('Changed again')
+        with self.assertRaises(ValueError):
+            self.s.import_documents('a',self.root,['a.md','b.md'],expected_revision=2,expected_intake_sha256=r['intake_sha256'])
+        self.assertIsNotNone(self.s._read(self.job)['approval'])
+    def test_preview_digest_allows_unchanged_apply(self):
+        (self.root/'a.md').write_text('Changed');r=self.preview()
+        d=self.s.import_documents('a',self.root,['a.md','b.md'],expected_revision=2,expected_intake_sha256=r['intake_sha256'])
+        self.assertIsNone(d['approval'])
