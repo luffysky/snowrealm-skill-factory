@@ -147,6 +147,8 @@ Paired benchmark report and read-only evidence reconciliation: [quality lab](doc
 
 Separated buyer draft and development ZIP, version-bound release blockers: [delivery workflow and local tests](docs/DELIVERY.md). T005/T006/T010 partially implemented; independent reviewer and formal release remain blocked.
 
+Rights inventory, pinned reviewer signature and conditional local release: [delivery workflow and 332-test regression](docs/DELIVERY.md). T002/T005/T006/T010 partial; actual independent review, full rights audit, release catalog and commercial acceptance remain open.
+
 ## P08 | Commercial Studio
 
 - [ ] P08-T001 三語安裝、操作及排錯文件；擴充至正式支援語系
