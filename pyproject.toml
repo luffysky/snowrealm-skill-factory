@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "snowrealm-skill-fac-cli"
+version = "0.2.0"
+requires-python = ">=3.10"
+dependencies = ["cryptography>=43", "jsonschema>=4.23,<5"]
+[project.scripts]
+srf = "snowrealm_factory.cli:main"
+snowrealm-skill-fac = "snowrealm_factory.cli:main"
+[tool.setuptools.packages.find]
+where = ["src"]
+[tool.setuptools.package-data]
+snowrealm_factory = ["issuer-public.pem"]
