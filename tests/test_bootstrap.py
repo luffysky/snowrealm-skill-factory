@@ -1,7 +1,7 @@
 import sys, tempfile, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
-from snowrealm_factory.bootstrap import probe, preferences, save_preferences, load_preferences, setup
+from snowrealm_factory.bootstrap import probe, preferences, save_preferences, load_preferences, setup, initialize
 
 class BootstrapTests(unittest.TestCase):
     def test_probe(self):
@@ -41,3 +41,13 @@ class BootstrapTests(unittest.TestCase):
     def test_cli_preference(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(setup(d,{'interface':'cli'})['route']['interface'],'cli')
+
+    def test_profiles_separate_and_refresh(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); profiles=root/'profiles'
+            initialize(root,profiles,{'language':'en'}, {'network':'REPORTED'})
+            self.assertTrue((profiles/'runtime.json').exists())
+            self.assertEqual(load_preferences(profiles/'preferences.json')['language'],'en')
+            fresh=initialize(root,profiles)
+            self.assertEqual(fresh['runtime']['capabilities']['network'],'UNKNOWN')
+            self.assertEqual(fresh['preferences']['language'],'en')
