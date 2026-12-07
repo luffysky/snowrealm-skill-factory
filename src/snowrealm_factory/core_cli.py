@@ -20,6 +20,11 @@ def main(argv=None, *, confirm=None):
     sub.add_parser('entitlements')
     sub.add_parser('gui')
     sub.add_parser('list')
+    for name in ('artifact-preview','artifact-write'):
+        q=sub.add_parser(name); q.add_argument('job'); q.add_argument('file',type=Path); q.add_argument('--revision',type=int,required=True); q.add_argument('--scope',required=True)
+        if name=='artifact-write': q.add_argument('--sha256',required=True)
+    q=sub.add_parser('artifact-zip'); q.add_argument('job'); q.add_argument('version'); q.add_argument('output',type=Path); q.add_argument('--sha256',required=True)
+    q=sub.add_parser('artifact-verify'); q.add_argument('job'); q.add_argument('version')
     q=sub.add_parser('blueprint-report'); q.add_argument('job'); q.add_argument('output',type=Path); q.add_argument('--revision',type=int,required=True)
     for name in ('blueprint-preview','blueprint-apply'):
         q=sub.add_parser(name); q.add_argument('job'); q.add_argument('file',type=Path); q.add_argument('--revision',type=int,required=True)
@@ -67,6 +72,16 @@ def main(argv=None, *, confirm=None):
             elif a.cmd in ('list','next'):
                 from .navigation import inventory, next_action
                 result=inventory(service) if a.cmd=='list' else next_action(service,a.job)
+            elif a.cmd in ('artifact-preview','artifact-write'):
+                from .product_artifacts import prepare_artifacts
+                from .product_blueprint import read_proposal
+                result=prepare_artifacts(service,a.job,read_proposal(a.file),expected_scope=a.scope,expected_revision=a.revision,apply=a.cmd=='artifact-write',expected_sha256=getattr(a,'sha256',None),license_path=a.license)
+            elif a.cmd=='artifact-zip':
+                from .product_artifacts import export_draft
+                result=export_draft(service,a.job,a.version,a.output,expected_sha256=a.sha256,license_path=a.license)
+            elif a.cmd=='artifact-verify':
+                from .product_artifacts import verify_artifacts
+                result=verify_artifacts(service,a.job,a.version)
             elif a.cmd=='blueprint-report':
                 from .product_blueprint import export_report
                 result=export_report(service,a.job,a.output,expected_revision=a.revision,license_path=a.license)
