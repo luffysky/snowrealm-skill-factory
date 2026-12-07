@@ -1,0 +1,66 @@
+"""Local owner CLI for the shared planning and lifecycle core."""
+import argparse
+import json
+import sys
+import uuid
+from pathlib import Path
+from .intake_service import IntakeService
+from .audit_store import AuditStore, dispatch_logged
+from .planning_gate import approve, scope_digest
+from .bootstrap import initialize
+from . import licensing
+
+
+def main(argv=None, *, confirm=None):
+    p=argparse.ArgumentParser(prog='srf')
+    p.add_argument('--workspace',type=Path,required=True)
+    p.add_argument('--license',type=Path)
+    sub=p.add_subparsers(dest='cmd',required=True)
+    sub.add_parser('doctor')
+    sub.add_parser('entitlements')
+    for name in ('init','status','planning','intake','review','approve','pause','cancel','block','start','resume','revise'):
+        q=sub.add_parser(name); q.add_argument('job')
+        if name=='intake':
+            q.add_argument('source_root',type=Path);q.add_argument('files',nargs='+');q.add_argument('--revision',type=int)
+        if name=='review': q.add_argument('review_file',type=Path)
+        if name in ('review','approve','pause','cancel','block','start','resume','revise'): q.add_argument('--revision',type=int,required=True)
+        if name in ('approve','start','resume','revise'): q.add_argument('--scope',required=True)
+        if name in ('pause','cancel','block'): q.add_argument('--reason',required=True)
+    a=p.parse_args(argv)
+    try:
+        root=a.workspace.resolve();root.mkdir(parents=True,exist_ok=True)
+        if a.cmd=='doctor': result=initialize(root,root/'profiles')
+        elif a.cmd=='entitlements':
+            d=licensing.verify(a.license);result={'edition':d['edition'],'features':[k for k,v in licensing.FEATURES.items() if v<=licensing.LEVELS[d['edition']]]}
+        else:
+            service=IntakeService(root)
+            if a.cmd=='init': result=service.store.create(a.job)
+            elif a.cmd=='intake':
+                d=service.import_documents(a.job,a.source_root,a.files,expected_revision=a.revision)
+                result={'revision':d['revision'],'documents':len(d['intake']['documents']),'production_authorized':False}
+            elif a.cmd=='review':
+                data=json.loads(a.review_file.read_text(encoding='utf-8'))
+                if set(data)!={'items','tasks'}: raise ValueError('invalid review file')
+                d=service.review(a.job,data['items'],data['tasks'],expected_revision=a.revision)
+                result={'revision':d['revision'],'scope_sha256':scope_digest(d)}
+            elif a.cmd=='approve':
+                def prompt(digest):
+                    if not sys.stdin.isatty(): return False
+                    print('Review the following scope before approving:',file=sys.stderr)
+                    data=service._read(service.store.directory(a.job))
+                    print(json.dumps(data['review'],ensure_ascii=False,indent=2),file=sys.stderr)
+                    print(json.dumps(data['tasks'],ensure_ascii=False,indent=2),file=sys.stderr)
+                    return input(f'Type APPROVE {digest} to confirm: ') == f'APPROVE {digest}'
+                d=approve(service,a.job,expected_revision=a.revision,expected_digest=a.scope,confirm=confirm or prompt)
+                result={'revision':d['revision'],'scope_sha256':scope_digest(d),'scope_approved':True,'production_authorized':False}
+            else:
+                op={'status':'job.status','planning':'planning.status'}.get(a.cmd,('production.' if a.cmd in ('start','resume','revise') else 'job.')+a.cmd)
+                req={'version':1,'request_id':uuid.uuid4().hex,'operation':op,'job_id':a.job}
+                if a.cmd in ('pause','cancel','block'): req.update(expected_revision=a.revision,reason=a.reason)
+                if a.cmd in ('start','resume','revise'): req.update(expected_revision=a.revision,expected_scope=a.scope)
+                result=dispatch_logged(service,req,AuditStore(root/'logs'),authorize=lambda op,job:job==a.job,license_path=a.license)
+        print(json.dumps(result,ensure_ascii=False,indent=2));return 1 if result.get('ok') is False else 0
+    except (ValueError,OSError,KeyError,TypeError):
+        print(json.dumps({'ok':False,'error':{'code':'LOCAL_OPERATION_FAILED'}}));return 1
+
+if __name__=='__main__': raise SystemExit(main())
