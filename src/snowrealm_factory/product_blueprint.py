@@ -55,7 +55,7 @@ def feature_cases(feature):
 
 
 def compile_plan(intake, proposal):
-    if not isinstance(proposal, dict) or set(proposal) != {'title','audience','goal','product_language','out_of_scope','items','features'}:
+    if not isinstance(proposal, dict) or set(proposal)-{'engineering'} != {'title','audience','goal','product_language','out_of_scope','items','features'}:
         raise ValueError('invalid proposal fields')
     for k in ('title','audience','goal','product_language','out_of_scope'):
         text(proposal[k])
@@ -103,31 +103,47 @@ def compile_plan(intake, proposal):
     task('S09-T001','Post-release maintenance','Record feedback, update history and versioned regression plan. Post-release only.',['S08-T001'])
     validate(tasks)
     review['product_blueprint'] = {k: proposal[k] for k in ('title','audience','goal','product_language','out_of_scope','features')}
+    if 'engineering' in proposal:
+        from .engineering import validate_contract
+        validate_contract(intake,items,proposal['engineering'])
+        review['product_blueprint']['engineering']=proposal['engineering']
     prd = '# '+proposal['title']+'\n\n'+ '\n\n'.join(f'## {k}\n{proposal[k]}' for k in ('audience','goal','product_language','out_of_scope'))
     prd += '\n\n## Reviewed source interpretations\n'+'\n'.join(
         f'- {r["id"]} ({r["kind"]}): {r["text"]}'+
         ''.join(f' [{ref["source_id"]}:{ref["start_line"]}-{ref["end_line"]}]' for ref in r.get('sources',[])) for r in items)
     prd += '\n\n## Feature acceptance\n'+'\n'.join(f'- {r}: {by[r]["deliverable"]}\n  Input: {by[r]["test_input"]}\n  Expected: {by[r]["expected_output"]}' for r in sorted(by))
+    if 'engineering' in proposal:
+        contract=proposal['engineering']
+        prd+='\n\n## Engineering scope and positioning\n'+contract['positioning']+'\n\n'+json.dumps(contract,ensure_ascii=False,indent=2)
     return review,tasks,prd+'\n'
 
 
-def prepare(service, job, proposal, *, expected_revision, apply=False, expected_sha256=None, license_path=None):
+def prepare(service, job, proposal, *, expected_revision, apply=False, expected_sha256=None, license_path=None, amend=False):
     if apply:
         licensing.require('scaffold',license_path)
     directory = service.store.directory(job)
     with service.store.locked(directory):
         state = service.store.read(job)
         old = service._read(directory)
-        if state['status'] != 'QUEUED' or old['revision'] != expected_revision or old['review'] is not None or old['tasks']:
+        if type(expected_revision) is not int or old['revision'] != expected_revision:
+            raise ValueError('stale planning revision')
+        if amend:
+            if state['status'] not in ('QUEUED','PAUSED','BLOCKED','REVIEW'):
+                raise ValueError('pause or review before amending scope')
+            if 'engineering' in ((old.get('review') or {}).get('product_blueprint') or {}) and 'engineering' not in proposal:
+                raise ValueError('cannot drop engineering contract during amendment')
+        elif state['status'] != 'QUEUED' or old['review'] is not None or old['tasks']:
             raise ValueError('requires fresh queued intake at expected revision')
         review,tasks,prd = compile_plan(old['intake'],proposal)
-        sha = digest({'intake':old['intake'],'revision':expected_revision,'proposal':proposal})
+        sha = digest({'previous_scope':scope_digest(old),'revision':expected_revision,'lifecycle_revision':state['revision'],'amend':amend,'proposal':proposal})
         data = {**old,'review':review,'tasks':tasks,'approval':None,'revision':expected_revision+1,'production_authorized':False}
         if apply:
             if sha != expected_sha256:
                 raise ValueError('proposal changed since preview')
+            if amend:service._archive_plan(directory,old)
             service._save(directory,data)
-        return {'proposal_sha256':sha,'scope_sha256':scope_digest(data),'revision':data['revision'],'applied':apply,
+        from .engineering import contract_report
+        return {'engineering':contract_report(data),'approval_revoked':amend and old['approval'] is not None,'proposal_sha256':sha,'scope_sha256':scope_digest(data),'revision':data['revision'],'applied':apply,
                 'prd':prd,'checklist':markdown(tasks),'tasks':tasks,'production_authorized':False}
 
 
@@ -154,6 +170,9 @@ def export_report(service, job, output, *, expected_revision, license_path=None)
                  'tasks.json':json.dumps({'schema_version':1,'tasks':tasks},ensure_ascii=False,indent=2),
                  'report.json':json.dumps(payload,ensure_ascii=False,indent=2),
                  'examples.json':json.dumps({'status':'SYNTHETIC_EXPECTATIONS','scope_sha256':scope_digest(data),'cases':[c for f in sorted(proposal['features'],key=lambda f:f['requirement_id']) for c in feature_cases(f)]},ensure_ascii=False,indent=2)}
+    if 'engineering' in proposal:
+        from .engineering import contract_report
+        files['engineering.json']=json.dumps({'contract':proposal['engineering'],'assessment':contract_report(data)},ensure_ascii=False,indent=2)
     output.mkdir(exist_ok=False)
     created = []
     try:

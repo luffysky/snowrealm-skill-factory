@@ -43,6 +43,8 @@ def _compile(plan, proposal):
     required = {r['id'] for r in plan['review']['items'] if r['kind'] == 'requirement'}
     if not required:
         raise ValueError('approved requirements missing')
+    from .engineering import validate_materialization
+    validate_materialization(plan,files)
     payload, entries, covered = {}, {}, set()
     total = 0
     for f in files:

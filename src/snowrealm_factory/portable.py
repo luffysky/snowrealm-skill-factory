@@ -170,6 +170,10 @@ def _check_plan(plan):
     validate(plan['tasks'])
     if plan['review'] is not None:
         validate_review(intake, plan['review']['items'])
+        blueprint=plan['review'].get('product_blueprint') or {}
+        if 'engineering' in blueprint:
+            from .product_blueprint import compile_plan
+            compile_plan(intake,{**blueprint,'items':plan['review']['items']})
     return plan
 
 

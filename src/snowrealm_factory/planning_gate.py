@@ -10,8 +10,12 @@ def scope_digest(data):
 
 def eligible(data):
     review = data.get('review')
-    return bool(review and data.get('tasks') and not any(
-        item['kind'] in {'conflict', 'question'} for item in review['items']))
+    if not (review and data.get('tasks') and not any(item['kind'] in {'conflict','question'} for item in review['items'])):return False
+    if 'engineering' in (review.get('product_blueprint') or {}):
+        from .engineering import contract_report
+        try:return not contract_report(data)['blockers']
+        except (ValueError,TypeError,KeyError,RecursionError):return False
+    return True
 
 
 def approve(service, job_id, *, expected_revision, expected_digest, confirm):

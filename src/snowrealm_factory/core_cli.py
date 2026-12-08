@@ -117,12 +117,16 @@ def _parser():
     for name in ('artifact-preview','artifact-write'):
         q=command(name); q.add_argument('job'); q.add_argument('file',type=Path); q.add_argument('--revision',type=int,required=True); q.add_argument('--scope',required=True)
         if name=='artifact-write': q.add_argument('--sha256',required=True)
+    for name in ('product-preview','product-write'):
+        q=command(name); q.add_argument('job'); q.add_argument('file',type=Path); q.add_argument('--scope',required=True); q.add_argument('--revision',type=int,required=True)
+        if name=='product-write':q.add_argument('--sha256',required=True)
+    q=command('engineering-report'); q.add_argument('job')
     q=command('artifact-zip'); q.add_argument('job'); q.add_argument('version'); q.add_argument('output',type=Path); q.add_argument('--sha256',required=True)
     q=command('artifact-verify'); q.add_argument('job'); q.add_argument('version')
     q=command('blueprint-report'); q.add_argument('job'); q.add_argument('output',type=Path); q.add_argument('--revision',type=int,required=True)
-    for name in ('blueprint-preview','blueprint-apply'):
+    for name in ('blueprint-preview','blueprint-apply','blueprint-amend-preview','blueprint-amend'):
         q=command(name); q.add_argument('job'); q.add_argument('file',type=Path); q.add_argument('--revision',type=int,required=True)
-        if name=='blueprint-apply': q.add_argument('--sha256',required=True)
+        if name in ('blueprint-apply','blueprint-amend'): q.add_argument('--sha256',required=True)
     for name in ('research-save','research-history','research-compare','research-promote'):
         q=command(name); q.add_argument('job')
         if name=='research-save': q.add_argument('file',type=Path)
@@ -313,6 +317,14 @@ def main(argv=None, *, confirm=None):
                     print(json.dumps(proposal,ensure_ascii=False,indent=2),file=sys.stderr)
                     return input('Type RECORD to confirm observed outcome: ')=='RECORD'
                 result=record(service,a.job,a.task,a.version,expected_revision=a.revision,expected_scope=a.scope,expected_manifest=a.manifest,status=a.status,reason=a.reason,evidence_path=a.evidence,confirm=confirm or consent,license_path=a.license)
+            elif a.cmd in ('product-preview','product-write'):
+                from .engineering import prepare_product
+                from .product_blueprint import read_proposal
+                result=prepare_product(service,a.job,read_proposal(a.file),expected_scope=a.scope,expected_revision=a.revision,apply=a.cmd=='product-write',expected_sha256=getattr(a,'sha256',None),license_path=a.license)
+            elif a.cmd=='engineering-report':
+                from .engineering import contract_report
+                directory=service.store.directory(a.job)
+                with service.store.locked(directory):result=contract_report(service._read(directory))
             elif a.cmd in ('artifact-preview','artifact-write'):
                 from .product_artifacts import prepare_artifacts
                 from .product_blueprint import read_proposal
@@ -326,9 +338,9 @@ def main(argv=None, *, confirm=None):
             elif a.cmd=='blueprint-report':
                 from .product_blueprint import export_report
                 result=export_report(service,a.job,a.output,expected_revision=a.revision,license_path=a.license)
-            elif a.cmd in ('blueprint-preview','blueprint-apply'):
+            elif a.cmd in ('blueprint-preview','blueprint-apply','blueprint-amend-preview','blueprint-amend'):
                 from .product_blueprint import read_proposal, prepare
-                result=prepare(service,a.job,read_proposal(a.file),expected_revision=a.revision,apply=a.cmd=='blueprint-apply',expected_sha256=getattr(a,'sha256',None),license_path=a.license)
+                result=prepare(service,a.job,read_proposal(a.file),expected_revision=a.revision,apply=a.cmd in ('blueprint-apply','blueprint-amend'),expected_sha256=getattr(a,'sha256',None),license_path=a.license,amend=a.cmd in ('blueprint-amend-preview','blueprint-amend'))
             elif a.cmd in ('discovery-start','commercial-report','commercial-select','library-save','library-load','library-list'):
                 from .discovery import start_research, report, select_review, read_dossier, ResearchLibrary
                 from .interaction import read_form
