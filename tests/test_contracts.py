@@ -54,3 +54,9 @@ class ContractTests(unittest.TestCase):
         from snowrealm_factory.tasks import validate
         t=dict(id='S00-T001',title='Plan',acceptance='Review',depends_on=[],status='TODO',approved=True)
         with self.assertRaises(ValueError): validate([t])
+
+    def test_product_locale_catalog(self):
+        from snowrealm_factory.locales import LANGUAGES
+        p=dict(schema_version=1,slug='test-skill',title='Test',goal='Test goal',languages=list(LANGUAGES),allow_paid_api=False)
+        validate_record('product',p)
+        with self.assertRaises(ValueError): validate_record('product',dict(p,languages=['unknown']))
