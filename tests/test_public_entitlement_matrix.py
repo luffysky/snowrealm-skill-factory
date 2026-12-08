@@ -18,6 +18,7 @@ from snowrealm_factory import (licensing, acceptance, benchmark, quality_score, 
     product_artifacts, product_blueprint, opportunity, research_tools, delivery,
     release, portable, text_handover, github_handover)
 from snowrealm_factory.interaction import batch_preview, batch_run
+from snowrealm_factory.discovery import report, select_review, ResearchLibrary
 from snowrealm_factory.catalog import Catalog
 from snowrealm_factory.checkpoints import Checkpoints
 from snowrealm_factory.core_cli import main
@@ -82,11 +83,16 @@ class PublicEntitlementMatrixTests(unittest.TestCase):
             ('handover',lambda:cp.restore('a','a'*32,'b',confirm=yes)),
             ('batch',lambda:batch_preview(bad,license_path=path)),
             ('batch',lambda:batch_run(root,bad,expected_sha256=sha,authorize=yes,license_path=path)),
+            ('discover',lambda:report({},license_path=path)),
+            ('discover',lambda:select_review({},'C001',expected_sha256=sha,confirm=yes,license_path=path)),
+            ('discover',lambda:ResearchLibrary(root,path).save({})),
+            ('discover',lambda:ResearchLibrary(root,path).load(sha)),
+            ('discover',lambda:ResearchLibrary(root,path).list()),
             ('gui',lambda:Controller(root,path)),
         ]
     def deny_all(self,path,mode):
         ops=self.paid(path)
-        self.assertEqual(len(ops),38)
+        self.assertEqual(len(ops),43)
         for index,(feature,operation) in enumerate(ops):
             with self.subTest(mode=mode,feature=feature,entry=index):
                 with self.assertRaisesRegex(PermissionError,'requires a higher edition|License verification failed'):

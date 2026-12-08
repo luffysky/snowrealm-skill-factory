@@ -122,6 +122,12 @@ def _parser():
         if name=='research-compare': q.add_argument('left'); q.add_argument('right')
         if name=='research-promote': q.add_argument('candidate'); q.add_argument('--sha256',required=True)
     command('research-portfolio')
+    q=command('discovery-start'); q.add_argument('--market',default='global'); q.add_argument('--language',default='en'); q.add_argument('--idea'); q.add_argument('--mode',default='market'); q.add_argument('--profile',type=Path); q.add_argument('--constraints',type=Path)
+    q=command('commercial-report'); q.add_argument('file',type=Path)
+    q=command('commercial-select'); q.add_argument('file',type=Path); q.add_argument('candidate'); q.add_argument('--sha256',required=True)
+    q=command('library-save'); q.add_argument('file',type=Path)
+    q=command('library-load'); q.add_argument('sha256')
+    command('library-list')
     q=command('research-brief'); q.add_argument('mode'); q.add_argument('market'); q.add_argument('language')
     q=command('research-experiment'); q.add_argument('file',type=Path); q.add_argument('candidate'); q.add_argument('plan',type=Path); q.add_argument('--observations',type=Path)
     q=command('economics-scenarios'); q.add_argument('file',type=Path)
@@ -312,6 +318,19 @@ def main(argv=None, *, confirm=None):
             elif a.cmd in ('blueprint-preview','blueprint-apply'):
                 from .product_blueprint import read_proposal, prepare
                 result=prepare(service,a.job,read_proposal(a.file),expected_revision=a.revision,apply=a.cmd=='blueprint-apply',expected_sha256=getattr(a,'sha256',None),license_path=a.license)
+            elif a.cmd in ('discovery-start','commercial-report','commercial-select','library-save','library-load','library-list'):
+                from .discovery import start_research, report, select_review, read_dossier, ResearchLibrary
+                from .interaction import read_form
+                if a.cmd=='discovery-start':
+                    result=start_research(market=a.market,language=a.language,idea=a.idea,mode=a.mode,
+                        answers=read_form(a.profile) if a.profile else None,limits=read_form(a.constraints) if a.constraints else None)
+                elif a.cmd=='commercial-report': result=report(read_dossier(a.file),license_path=a.license)
+                elif a.cmd=='commercial-select': result=select_review(read_dossier(a.file),a.candidate,expected_sha256=a.sha256,confirm=confirm or consent,license_path=a.license)
+                else:
+                    library=ResearchLibrary(root,a.license)
+                    if a.cmd=='library-save': result=library.save(read_dossier(a.file))
+                    elif a.cmd=='library-load': result=library.load(a.sha256)
+                    else: result=library.list()
             elif a.cmd in ('research-portfolio','research-brief','research-experiment','economics-scenarios'):
                 from .research_tools import portfolio, brief, experiment, scenarios
                 from .product_blueprint import read_proposal

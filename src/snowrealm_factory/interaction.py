@@ -18,7 +18,7 @@ from .workbench import schema, arguments, GROUPS, MODULE_GROUPS
 
 READ_ONLY = frozenset({
     'mode-route','language-options','config','entitlements','list','status','next',
-    'progress','planning','ledger','discover','research-brief','research-preview',
+    'progress','planning','ledger','discover','research-brief','discovery-start','commercial-report','library-load','library-list','research-preview',
     'research-history','research-compare','research-portfolio','economics','economics-scenarios',
     'validate','artifact-verify','audit','quality-check','acceptance-plan','benchmark-plan',
     'quality-diagnose','report','quality-summary','catalog-list','feedback-list','repair-brief',
