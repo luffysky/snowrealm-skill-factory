@@ -3,6 +3,7 @@ import base64
 import hashlib
 import json
 import re
+import sqlite3
 import zipfile
 from pathlib import Path
 from cryptography.exceptions import InvalidSignature
@@ -162,5 +163,15 @@ def release(service, job, version, inventory, envelope, key_path, fingerprint, o
                 for name in sorted(files): z.writestr(zipfile.ZipInfo(name),files[name])
         except BaseException:
             f.close();output.unlink(missing_ok=True);raise
-    return {'status':public['status'],'archive_sha256':_sha(output.read_bytes()),'files':sorted(files),
-            'review_preview_sha256':expected_sha256,'release_authorized':True,'published':False}
+    result = {'status':public['status'],'archive_sha256':_sha(output.read_bytes()),'files':sorted(files),
+              'review_preview_sha256':expected_sha256,'release_authorized':True,'published':False}
+    # The archive already exists. A catalog failure must not falsely report
+    # packaging failure or remove an approved archive.
+    from .catalog import Catalog
+    try:
+        result['catalog_receipt'] = Catalog(service.store.root.parent).record_release(
+            job, version, result['archive_sha256'], expected_sha256, output)
+        result['catalog_status'] = 'RECORDED'
+    except (OSError, ValueError, sqlite3.Error):
+        result['catalog_status'] = 'NOT_RECORDED'
+    return result
