@@ -95,12 +95,20 @@ async def verify(binary,project,home,entry,server):
               "from snowrealm_factory.economics import evaluate;"
               "print(json.dumps(evaluate(dict(currency='USD',price_minor=100,fee_bps=1000,"
               "unit_cost_minor=10,setup_cost_minor=0,fixed_cost_minor=0,units=2))))")
+        # Outer Linux namespace has no external interface; avoid nesting a
+        # second network namespace while preserving the read-only filesystem.
+        policy={'type':'readOnly','networkAccess':True}
         result=await rpc(4,'command/exec',{'command':[sys.executable,'-B','-c',code],
-            'cwd':str(project),'timeoutMs':15000,'outputBytesCap':65536})
+            'cwd':str(project),'timeoutMs':15000,'outputBytesCap':65536,'sandboxPolicy':policy})
         assert result['exitCode']==0,{'exitCode':result['exitCode'],'stderr':result.get('stderr','')[-1500:]}
         data=json.loads(result['stdout']);assert data['net_minor']==160 and data['production_authorized'] is False
         print('CODEX_ACTUAL_SCRIPT_EXECUTION=VERIFIED')
         print('CODEX_ACTUAL_SCRIPT_OUTPUT_NET_MINOR=160')
+        negative=await rpc(5,'command/exec',{'command':[sys.executable,'-B','-c',
+             "from pathlib import Path; Path('qa-forbidden-write').write_text('fixture')"],
+             'cwd':str(project),'timeoutMs':15000,'outputBytesCap':65536,'sandboxPolicy':policy})
+        assert negative['exitCode']!=0 and not (project/'qa-forbidden-write').exists()
+        print('CODEX_READ_ONLY_WRITE_REJECTED=VERIFIED')
         assert not (project/'jobs').exists()
         print('CODEX_PRODUCT_JOB_COUNT=0')
     finally:
@@ -114,6 +122,10 @@ async def verify(binary,project,home,entry,server):
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('binary',type=Path);a=p.parse_args()
     binary=a.binary.resolve()
+    # Fail closed when invoked outside the intended isolated namespace.
+    links=json.loads(subprocess.run(['ip','-j','link'],check=True,capture_output=True,text=True,timeout=5).stdout)
+    assert {row['ifname'] for row in links}=={'lo'},'external network interface present'
+    print('CODEX_NETWORK_NAMESPACE_LOOPBACK_ONLY=VERIFIED')
     with tempfile.TemporaryDirectory(prefix='srf-codex-turn-') as tmp:
         folder=Path(tmp).resolve();project=folder/'project';project.mkdir()
         home=folder/'home';home.mkdir();(home/'codex').mkdir()
