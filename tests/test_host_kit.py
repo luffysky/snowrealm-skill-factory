@@ -1,0 +1,69 @@
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import tempfile
+import unittest
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location('host_kit', ROOT / 'packaging/build_host_kit.py')
+kit = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(kit)
+
+
+class HostKitTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+
+    def build(self, name='one', **kwargs):
+        return kit.build('chatgpt', self.root / (name + '-DEVELOPMENT.zip'), **kwargs)
+
+    def test_file_kit_manifest(self):
+        r = self.build()
+        with zipfile.ZipFile(self.root / 'one-DEVELOPMENT.zip') as archive:
+            m = json.loads(archive.read('manifest.json'))
+            self.assertEqual(set(archive.namelist()), set(m['files']) | {'manifest.json'})
+            self.assertIn('SKILL.md', m['files'])
+            self.assertIn('src/snowrealm_factory/core_cli.py', m['files'])
+            for n, entry in m['files'].items():
+                self.assertEqual(hashlib.sha256(archive.read(n)).hexdigest(), entry['sha256'])
+            self.assertFalse(any(n.endswith('.pem') or n.startswith(('owner-tools/', 'tests/', 'docs/evidence/')) for n in m['files']))
+        self.assertFalse(r['release_authorized'])
+        self.assertEqual(r['host_acceptance'], 'NOT_RUN')
+
+    def test_text_kit(self):
+        self.build(mode='text')
+        with zipfile.ZipFile(self.root / 'one-DEVELOPMENT.zip') as archive:
+            self.assertFalse(any(n.startswith('src/') for n in archive.namelist()))
+            self.assertIn('Before probing tools', archive.read('SKILL.md').decode())
+            self.assertIn('Reference: SKILL.md', archive.read('START-TEXT.md').decode())
+            self.assertNotIn('## Reference: docs/', archive.read('START-TEXT.md').decode())
+            self.assertIn('docs/TOKEN-EFFICIENCY.md', archive.namelist())
+            self.assertLess(len(archive.read('START-TEXT.md')), 7168)
+
+    def test_reproducible(self):
+        self.assertEqual(self.build()['archive_sha256'], self.build('two')['archive_sha256'])
+
+    def test_no_overwrite(self):
+        self.build()
+        self.assertRaises(FileExistsError, self.build)
+
+    def test_bad_host_or_label(self):
+        self.assertRaises(ValueError, kit.build, 'unknown', self.root / 'bad-DEVELOPMENT.zip')
+        self.assertRaises(ValueError, kit.build, 'chatgpt', self.root / 'bad.zip')
+
+    def test_symlink_source(self):
+        (self.root / 'SKILL.md').symlink_to(ROOT / 'SKILL.md')
+        with self.assertRaises(ValueError):
+            kit.build('chatgpt', self.root.parent / 'unsafe-DEVELOPMENT.zip', root=self.root)
+
+    def test_compact_router_and_gates(self):
+        entry = (ROOT / 'SKILL.md').read_text(encoding='utf-8')
+        self.assertLessEqual(len(entry.encode('utf-8')), 6144)
+        for phrase in ('Default ECO', 'UNKNOWN', 'scope approval', 'independent reviewer attestation', 'owner approval', 'PASS only for observed results'):
+            self.assertIn(phrase, entry)
+        for doc in kit.DOCS:
+            self.assertTrue((ROOT / 'docs' / (doc + '.md')).is_file())
