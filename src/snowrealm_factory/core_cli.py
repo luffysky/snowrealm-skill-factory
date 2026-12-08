@@ -73,14 +73,14 @@ def main(argv=None, *, confirm=None):
         if name=='restore': q.add_argument('checkpoint'); q.add_argument('new_job')
     for name in ('export','import'):
         q=sub.add_parser(name); q.add_argument('job'); q.add_argument('archive',type=Path)
-    for name in ('init','status','planning','intake','review','approve','pause','cancel','block','start','resume','revise'):
+    for name in ('init','status','planning','intake','review','approve','pause','cancel','block','submit-review','start','resume','revise'):
         q=sub.add_parser(name); q.add_argument('job')
         if name=='intake':
             q.add_argument('source_root',type=Path);q.add_argument('files',nargs='+');q.add_argument('--revision',type=int);q.add_argument('--preview-sha256')
         if name=='review': q.add_argument('review_file',type=Path)
-        if name in ('review','approve','pause','cancel','block','start','resume','revise'): q.add_argument('--revision',type=int,required=True)
+        if name in ('review','approve','pause','cancel','block','submit-review','start','resume','revise'): q.add_argument('--revision',type=int,required=True)
         if name in ('approve','start','resume','revise'): q.add_argument('--scope',required=True)
-        if name in ('pause','cancel','block'): q.add_argument('--reason',required=True)
+        if name in ('pause','cancel','block','submit-review'): q.add_argument('--reason',required=True)
     a=p.parse_args(argv)
     try:
         root=a.workspace.resolve();root.mkdir(parents=True,exist_ok=True)
@@ -270,9 +270,9 @@ def main(argv=None, *, confirm=None):
                 d=approve(service,a.job,expected_revision=a.revision,expected_digest=a.scope,confirm=confirm or prompt)
                 result={'revision':d['revision'],'scope_sha256':scope_digest(d),'scope_approved':True,'production_authorized':False}
             else:
-                op={'status':'job.status','planning':'planning.status'}.get(a.cmd,('production.' if a.cmd in ('start','resume','revise') else 'job.')+a.cmd)
+                op={'status':'job.status','planning':'planning.status','submit-review':'job.review'}.get(a.cmd,('production.' if a.cmd in ('start','resume','revise') else 'job.')+a.cmd)
                 req={'version':1,'request_id':uuid.uuid4().hex,'operation':op,'job_id':a.job}
-                if a.cmd in ('pause','cancel','block'): req.update(expected_revision=a.revision,reason=a.reason)
+                if a.cmd in ('pause','cancel','block','submit-review'): req.update(expected_revision=a.revision,reason=a.reason)
                 if a.cmd in ('start','resume','revise'): req.update(expected_revision=a.revision,expected_scope=a.scope)
                 result=dispatch_logged(service,req,AuditStore(root/'logs'),authorize=lambda op,job:job==a.job,license_path=a.license)
         print(json.dumps(result,ensure_ascii=False,indent=2));return 1 if result.get('ok') is False else 0
