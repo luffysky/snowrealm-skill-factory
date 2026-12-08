@@ -70,8 +70,13 @@ def citations(values,docs,required=True):
 
 
 def validate_contract(intake,items,contract):
-    fields(contract,'version slug positioning architecture safety capabilities knowledge dependencies workflow artifacts budget')
-    if type(contract['version']) is not int or contract['version']!=1 or not isinstance(contract['slug'],str) or len(contract['slug'])>64 or not SLUG.fullmatch(contract['slug']):raise ValueError('invalid product identity')
+    if not isinstance(contract,dict) or type(contract.get('version')) is not int or contract['version'] not in (1,2):raise ValueError('invalid engineering version')
+    v2=contract['version']==2
+    fields(contract,'version slug positioning architecture safety capabilities knowledge dependencies workflow artifacts budget'+(' localization lineage provenance' if v2 else ''))
+    if v2:
+        from .production_modes import validate_lineage
+        validate_lineage(contract['lineage'])
+    if type(contract['version']) is not int or contract['version'] not in (1,2) or not isinstance(contract['slug'],str) or len(contract['slug'])>64 or not SLUG.fullmatch(contract['slug']):raise ValueError('invalid product identity')
     # No executable directives in the contract itself. Bound direct API inputs.
     if len(json.dumps(contract,ensure_ascii=False,allow_nan=False).encode())>MAX_BYTES:raise ValueError('engineering contract too large')
     text(contract['positioning'])
@@ -152,18 +157,34 @@ def validate_contract(intake,items,contract):
         if step['actor']=='TOOL' and not step['dependency_ids']:raise ValueError('tool step requires dependency')
     if covered!=req:raise ValueError('workflow lacks requirement coverage')
     from .product_artifacts import _path
-    artifacts=rows(contract['artifacts'],90);seen=set();artifact_covered=set()
+    from .product_locales import generated_paths
+    reserved=generated_paths(contract)
+    artifacts=rows(contract['artifacts'],100-len(reserved));seen=set();artifact_covered=set()
     for a in artifacts:
         fields(a,'path role requirement_ids knowledge_ids dependency_ids acceptance')
         name=_path(a['path'])
-        if name in GENERATED or name in seen or a['role'] not in ROLES:raise ValueError('duplicate or unsupported artifact')
+        if name in reserved or name in seen or a['role'] not in (ROLES+('document',) if v2 else ROLES):raise ValueError('duplicate or unsupported artifact')
         seen.add(name);artifact_covered.update(refs(a['requirement_ids'],req))
         refs(a['knowledge_ids'],knowledge_ids,False);refs(a['dependency_ids'],dep_ids,False);text(a['acceptance'])
         roots={'script':'scripts/','template':'templates/','resource':'references/','schema':'references/','example':'examples/','test':'tests/','locale':'locales/'}
-        if not name.startswith(roots[a['role']]) or (a['role']=='schema' and not name.endswith('.json')) or (a['role']=='script' and not name.endswith('.py')):raise ValueError('artifact role and path mismatch')
+        if a['role']=='document':
+            if name not in ('LICENSE.md','CHANGELOG.md'):raise ValueError('unsupported root document')
+        elif not name.startswith(roots[a['role']]) or (a['role']=='schema' and not name.endswith('.json')) or (a['role']=='script' and not name.endswith('.py')):raise ValueError('artifact role and path mismatch')
         if a['role']=='script' and architecture['mode']!='SCRIPT_ASSISTED':raise ValueError('script outside architecture')
         if any(k['id'] in a['knowledge_ids'] and k['use']!='PRODUCT_REFERENCE' for k in knowledge):raise ValueError('internal-only knowledge cannot be mapped to buyer artifact')
     if architecture['mode']=='SCRIPT_ASSISTED' and not any(a['role']=='script' for a in artifacts):raise ValueError('scripted architecture requires script')
+    if v2:
+        provenance=contract['provenance']
+        if not isinstance(provenance,dict) or set(provenance)!=seen:raise ValueError('provenance must cover every authored file')
+        for name,origin in provenance.items():
+            fields(origin,'origin basis source terms')
+            if origin['origin'] not in ('ORIGINAL','AI_ASSISTED','EXISTING','THIRD_PARTY') or origin['basis'] not in RIGHTS:raise ValueError('invalid provenance')
+            text(origin['source']);text(origin['terms'])
+            if origin['basis'] not in ('ORIGINAL','PERMISSION_RECORDED','PUBLIC_LICENSE'):blockers.append('ARTIFACT_RIGHTS_UNRESOLVED:'+name)
+            if origin['origin']=='THIRD_PARTY' and origin['basis']=='ORIGINAL':raise ValueError('third-party rights cannot be original declaration')
+            if origin['origin']=='EXISTING' and contract['lineage']['mode'] in ('CREATE','BATCH'):raise ValueError('existing origin requires baseline')
+        if any(r['origin']=='THIRD_PARTY' for r in provenance.values()) and 'references/THIRD_PARTY_NOTICES.md' not in seen:
+            blockers.append('THIRD_PARTY_NOTICE_REQUIRED')
     return {'status':'BLOCKED' if blockers else 'REVIEW_REQUIRED','blockers':sorted(set(blockers)),
             'knowledge_basis':'DECLARATIONS_AND_SOURCE_CITATIONS_ONLY','qualification_verification':'NOT_RUN',
             'tool_verification':'NOT_RUN','rights_verification':'NOT_RUN','cost_upper_bound_minor':None if unknown_cost else total,
@@ -174,7 +195,10 @@ def contract_report(plan):
     blueprint=(plan.get('review') or {}).get('product_blueprint') or {}
     c=blueprint.get('engineering')
     if c is None:return {'status':'LEGACY_UNASSESSED','blockers':[],'production_authorized':False}
-    return validate_contract(plan['intake'],plan['review']['items'],c)
+    result=validate_contract(plan['intake'],plan['review']['items'],c)
+    from .product_locales import validate_localization
+    validate_localization(blueprint)
+    return result
 
 
 def build_files(plan,authored):
@@ -182,7 +206,8 @@ def build_files(plan,authored):
     c=plan['review']['product_blueprint']['engineering']
     status=contract_report(plan)
     if status['blockers']:raise PermissionError('unresolved engineering contract')
-    if not isinstance(authored,list) or len(authored)>90:raise ValueError('authored files required')
+    from .product_locales import generated_paths
+    if not isinstance(authored,list) or len(authored)>100-len(generated_paths(c)):raise ValueError('authored files required')
     blueprint=plan['review']['product_blueprint']
     required=sorted(r['id'] for r in plan['review']['items'] if r['kind']=='requirement')
     declared={a['path']:a for a in c['artifacts']}
@@ -256,6 +281,9 @@ def build_files(plan,authored):
         guide+=['## Included artifacts']+[f"- [{name}]({name}): {a['acceptance']}" for name,a in sorted(declared.items())]
     generated={'SKILL.md':'\n'.join(body)+'\n','README.md':'\n'.join(guide)+'\n','references/WORKFLOW.md':'\n'.join(workflow)+'\n',
                'references/KNOWLEDGE.md':'\n'.join(knowledge)+'\n','references/DEPENDENCIES.md':'\n'.join(deps)+'\n'}
+    if c['version']==2:
+        from .product_locales import render
+        generated=render(blueprint)
     if len(generated['SKILL.md'].encode())>6144:raise ValueError('product entry exceeds ECO budget')
     for name,value in generated.items():
         actual[name]={'path':name,'content':value,'requirement_ids':required if name in ('SKILL.md','references/WORKFLOW.md') else []}
@@ -268,7 +296,8 @@ def validate_materialization(plan,files):
     """Rebuild generated files, check exact approved inventory for every write."""
     c=(plan.get('review') or {}).get('product_blueprint',{}).get('engineering')
     if c is None:return
-    expected=build_files(plan,[f for f in files if f['path'] not in GENERATED])
+    from .product_locales import generated_paths
+    expected=build_files(plan,[f for f in files if f['path'] not in generated_paths(c)])
     if sorted(files,key=lambda f:f['path'])!=expected:raise ValueError('generated or approved artifact inventory changed')
 
 

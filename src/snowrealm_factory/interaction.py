@@ -22,7 +22,7 @@ READ_ONLY = frozenset({
     'research-history','research-compare','research-portfolio','economics','economics-scenarios',
     'validate','artifact-verify','audit','quality-check','acceptance-plan','benchmark-plan',
     'quality-diagnose','report','quality-summary','catalog-list','feedback-list','repair-brief',
-    'delivery-preview','blueprint-preview','blueprint-amend-preview','engineering-report','product-preview','artifact-preview','browser-preview',
+    'delivery-preview','blueprint-preview','blueprint-amend-preview','engineering-report','product-mode-preview','product-originality','product-preview','artifact-preview','browser-preview',
     'checkpoints','compare','handover-diff','handover-text-preview'
 })
 META = frozenset({'gui','form-run','form-schema','native-turn','batch-preview','batch-run',

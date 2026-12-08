@@ -121,6 +121,9 @@ def _parser():
         q=command(name); q.add_argument('job'); q.add_argument('file',type=Path); q.add_argument('--scope',required=True); q.add_argument('--revision',type=int,required=True)
         if name=='product-write':q.add_argument('--sha256',required=True)
     q=command('engineering-report'); q.add_argument('job')
+    q=command('product-mode-preview'); q.add_argument('file',type=Path)
+    q=command('product-mode-apply'); q.add_argument('file',type=Path); q.add_argument('--sha256',required=True)
+    q=command('product-originality'); q.add_argument('job'); q.add_argument('version')
     q=command('artifact-zip'); q.add_argument('job'); q.add_argument('version'); q.add_argument('output',type=Path); q.add_argument('--sha256',required=True)
     q=command('artifact-verify'); q.add_argument('job'); q.add_argument('version')
     q=command('blueprint-report'); q.add_argument('job'); q.add_argument('output',type=Path); q.add_argument('--revision',type=int,required=True)
@@ -317,6 +320,18 @@ def main(argv=None, *, confirm=None):
                     print(json.dumps(proposal,ensure_ascii=False,indent=2),file=sys.stderr)
                     return input('Type RECORD to confirm observed outcome: ')=='RECORD'
                 result=record(service,a.job,a.task,a.version,expected_revision=a.revision,expected_scope=a.scope,expected_manifest=a.manifest,status=a.status,reason=a.reason,evidence_path=a.evidence,confirm=confirm or consent,license_path=a.license)
+            elif a.cmd in ('product-mode-preview','product-mode-apply'):
+                from .production_modes import preview,apply
+                from .product_blueprint import read_proposal
+                request=read_proposal(a.file)
+                def consent(report):
+                    if not sys.stdin.isatty():return False
+                    print(json.dumps(report,ensure_ascii=False,indent=2),file=sys.stderr)
+                    return input('Type PLAN to confirm these unapproved plans: ')=='PLAN'
+                result=preview(service,request,license_path=a.license) if a.cmd=='product-mode-preview' else apply(service,request,expected_sha256=a.sha256,confirm=confirm or consent,license_path=a.license)
+            elif a.cmd=='product-originality':
+                from .production_modes import originality
+                result=originality(service,a.job,a.version)
             elif a.cmd in ('product-preview','product-write'):
                 from .engineering import prepare_product
                 from .product_blueprint import read_proposal

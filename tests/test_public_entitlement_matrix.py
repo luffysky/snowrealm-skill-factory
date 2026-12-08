@@ -19,6 +19,7 @@ from snowrealm_factory import (licensing, acceptance, benchmark, quality_score, 
     release, portable, text_handover, github_handover)
 from snowrealm_factory.interaction import batch_preview, batch_run
 from snowrealm_factory.engineering import prepare_product
+from snowrealm_factory import production_modes
 from snowrealm_factory.discovery import report, select_review, ResearchLibrary
 from snowrealm_factory.catalog import Catalog
 from snowrealm_factory.checkpoints import Checkpoints
@@ -90,11 +91,15 @@ class PublicEntitlementMatrixTests(unittest.TestCase):
             ('discover',lambda:ResearchLibrary(root,path).load(sha)),
             ('discover',lambda:ResearchLibrary(root,path).list()),
             ('scaffold',lambda:prepare_product(s,'a',{},expected_scope=sha,expected_revision=0,apply=True,license_path=path)),
+            ('scaffold',lambda:production_modes.preview(s,{'mode':'CREATE','jobs':[{'job':'a'}]},license_path=path)),
+            ('scaffold',lambda:production_modes.apply(s,{'mode':'CREATE','jobs':[{'job':'a'}]},expected_sha256=sha,confirm=yes,license_path=path)),
+            ('batch',lambda:production_modes.preview(s,{'mode':'BATCH','jobs':[{'job':'a'},{'job':'b'}]},license_path=path)),
+            ('batch',lambda:production_modes.apply(s,{'mode':'BATCH','jobs':[{'job':'a'},{'job':'b'}]},expected_sha256=sha,confirm=yes,license_path=path)),
             ('gui',lambda:Controller(root,path)),
         ]
     def deny_all(self,path,mode):
         ops=self.paid(path)
-        self.assertEqual(len(ops),44)
+        self.assertEqual(len(ops),48)
         for index,(feature,operation) in enumerate(ops):
             with self.subTest(mode=mode,feature=feature,entry=index):
                 with self.assertRaisesRegex(PermissionError,'requires a higher edition|License verification failed'):

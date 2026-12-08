@@ -86,6 +86,8 @@ def prepare_artifacts(service, job, proposal, *, expected_scope, expected_revisi
         if state['status'] != 'RUNNING' or state['revision'] != expected_revision or not scope_approved(plan) or scope_digest(plan) != expected_scope:
             raise PermissionError('current running approved scope required')
         payload, manifest = _compile(plan, proposal)
+        from .production_modes import verify_delta
+        verify_delta(directory,plan,manifest['version'],manifest['files'])
         sha = digest({'job': job, 'revision': expected_revision, 'manifest': manifest})
         if apply:
             if sha != expected_sha256:

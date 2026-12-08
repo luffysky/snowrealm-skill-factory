@@ -106,6 +106,8 @@ def compile_plan(intake, proposal):
     if 'engineering' in proposal:
         from .engineering import validate_contract
         validate_contract(intake,items,proposal['engineering'])
+        from .product_locales import validate_localization
+        validate_localization(proposal)
         review['product_blueprint']['engineering']=proposal['engineering']
     prd = '# '+proposal['title']+'\n\n'+ '\n\n'.join(f'## {k}\n{proposal[k]}' for k in ('audience','goal','product_language','out_of_scope'))
     prd += '\n\n## Reviewed source interpretations\n'+'\n'.join(
@@ -138,6 +140,11 @@ def prepare(service, job, proposal, *, expected_revision, apply=False, expected_
         review,tasks,prd = compile_plan(old['intake'],proposal)
         sha = digest({'previous_scope':scope_digest(old),'revision':expected_revision,'lifecycle_revision':state['revision'],'amend':amend,'proposal':proposal})
         data = {**old,'review':review,'tasks':tasks,'approval':None,'revision':expected_revision+1,'production_authorized':False}
+        from .production_modes import verify_base
+        verify_base(directory,data)
+        old_engineering=(old.get('review') or {}).get('product_blueprint',{}).get('engineering',{})
+        if old_engineering.get('version')==2 and review.get('product_blueprint',{}).get('engineering',{}).get('version')!=2:
+            raise ValueError('cannot downgrade version-2 contract')
         if apply:
             if sha != expected_sha256:
                 raise ValueError('proposal changed since preview')
