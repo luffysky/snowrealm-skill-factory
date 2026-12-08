@@ -67,3 +67,17 @@ class ReleaseTests(unittest.TestCase):
         with contextlib.redirect_stdout(out):self.assertEqual(main(args+['release-preview']+rest),0)
         sha=json.loads(out.getvalue())['preview_sha256']
         with contextlib.redirect_stdout(io.StringIO()):self.assertEqual(main(args+['release-package']+rest+[str(self.root/'cli-RELEASE.zip'),'--sha256',sha],confirm=lambda _:True),0)
+
+    def test_catalog_receipt_and_cli(self):
+        r=self.deliver();self.assertEqual(r['catalog_status'],'RECORDED')
+        self.assertEqual(r['catalog_receipt']['archive_sha256'],r['archive_sha256'])
+        args=['--workspace',str(self.root)]
+        def call(*cmd):
+            out=io.StringIO()
+            with contextlib.redirect_stdout(out):self.assertEqual(main(args+list(cmd)),0)
+            return json.loads(out.getvalue())
+        self.assertEqual(len(call('catalog-list','--job','a')['releases']),1)
+        row=call('feedback-add','a',self.version,'bug','Synthetic issue')
+        call('feedback-transition',row['id'],'TRIAGED','--revision','0','--note','Reviewed')
+        brief=call('repair-brief','a',self.version)
+        self.assertEqual(len(brief['feedback']),1);self.assertFalse(brief['production_authorized'])
