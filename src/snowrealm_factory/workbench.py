@@ -5,8 +5,9 @@ from .onboarding import MODULE_ROUTES
 # Curated operation groups. A route does not claim domain execution is finished.
 GROUPS = {
     'environment': ('config','setup','doctor','env','entitlements','adapt','audit-log'),
+    'sessions': ('native-turn','form-schema','form-run','module-open','module-status','module-action','module-run','batch-preview','batch-run'),
     'research': ('discover','research-preview','research-save','research-history','research-compare','research-portfolio','research-experiment','research-select','research-promote','economics','economics-scenarios'),
-    'planning': ('create','list','status','next','progress','planning','intake','preview-change','review','approve','blueprint-preview','blueprint-apply','blueprint-report','browser-preview','browser-import','browser-promote'),
+    'planning': ('create','list','status','next','progress','ledger','planning','intake','preview-change','review','approve','blueprint-preview','blueprint-apply','blueprint-report','browser-preview','browser-import','browser-promote'),
     'development': ('start','pause','resume','revise','block','submit-review','cancel','artifact-preview','artifact-write','artifact-verify','artifact-zip'),
     'quality': ('validate','audit','acceptance-plan','test','benchmark-plan','benchmark-report','quality-score','quality-diagnose','task-record','report'),
     'handover': ('checkpoint','checkpoints','compare','restore','handover','export','import','handover-text-preview','handover-text-import','handover-diff','handover-github','handover-github-verify'),

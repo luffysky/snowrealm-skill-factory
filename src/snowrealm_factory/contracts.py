@@ -19,21 +19,29 @@ STATE=obj({'schema_version':VERSION,'job_id':JOB_ID,'revision':REV,'status':{'en
 CAPABILITY={'type':'object','propertyNames':{'enum':['host_ai','network','archive_download','mcp','github_write','native_forms','gui','cli','config','workspace_read','workspace_write','python','script_execution','shell','git']},'additionalProperties':{'enum':['VERIFIED','REPORTED','UNKNOWN','UNAVAILABLE']}}
 PRODUCT=obj({'schema_version':VERSION,'slug':{'type':'string','pattern':'^[a-z0-9]+(-[a-z0-9]+)*$','maxLength':64},'title':TEXT,'goal':TEXT,'languages':{'type':'array','items':{'enum':list(LANGUAGES)},'minItems':1,'uniqueItems':True},'allow_paid_api':{'type':'boolean'}})
 BASE={'version':VERSION,'request_id':{'type':'string','pattern':'^[A-Za-z0-9_-]{1,64}$'},'job_id':JOB_ID}
-REQUEST={'oneOf':[obj({**BASE,'operation':{'enum':['job.status','planning.status','job.progress']}}),obj({**BASE,'operation':{'enum':['job.pause','job.cancel','job.block','job.review']},'expected_revision':REV,'reason':{'type':'string','minLength':1,'maxLength':1000,'pattern':r'\S'}})]}
+REQUEST={'oneOf':[obj({**BASE,'operation':{'enum':['job.status','planning.status','job.progress','job.ledger']}}),obj({**BASE,'operation':{'enum':['job.pause','job.cancel','job.block','job.review']},'expected_revision':REV,'reason':{'type':'string','minLength':1,'maxLength':1000,'pattern':r'\S'}})]}
 SCHEMAS={'task':TASK,'tasks':obj({'schema_version':VERSION,'tasks':{'type':'array','items':TASK}}),'evidence':EVIDENCE,'state':STATE,'capabilities':CAPABILITY,'product':PRODUCT,'request':REQUEST}
 
 
 STATUS_RESULT=obj({'job_id':JOB_ID,'revision':REV,'status':STATE['properties']['status']})
 PLANNING_RESULT=obj({'revision':REV,'scope_sha256':HASH,'scope_approved':{'type':'boolean'},'production_authorized':{'const':False}})
 ERROR=obj({'code':{'enum':['FORBIDDEN','NOT_FOUND','INVALID_OR_CONFLICT','IO_ERROR','INTERNAL_ERROR']}})
-OPS=['job.status','planning.status','job.progress','job.pause','job.cancel','job.block','job.review']
+OPS=['job.status','planning.status','job.progress','job.ledger','job.pause','job.cancel','job.block','job.review']
 RESPONSE=obj({'version':VERSION,'request_id':{'anyOf':[BASE['request_id'],{'type':'null'}]},'operation':{'enum':OPS+[None]},'ok':{'type':'boolean'},'result':{'type':['object','null']},'error':{'anyOf':[ERROR,{'type':'null'}]},'audit_warning':{'const':'AUDIT_WRITE_FAILED'}},['version','request_id','operation','ok','result','error'])
-RESPONSE['allOf']=[{'if':{'properties':{'ok':{'const':True}}},'then':{'properties':{'request_id':BASE['request_id'],'operation':{'enum':OPS},'error':{'type':'null'},'result':{'type':'object'}}},'else':{'properties':{'result':{'type':'null'},'error':ERROR}}}, {'if':{'properties':{'ok':{'const':True},'operation':{'const':'planning.status'}}},'then':{'properties':{'result':PLANNING_RESULT}}}, {'if':{'properties':{'ok':{'const':True},'operation':{'enum':[x for x in OPS if x not in ('planning.status','job.progress')]}}},'then':{'properties':{'result':STATUS_RESULT}}}]
+RESPONSE['allOf']=[{'if':{'properties':{'ok':{'const':True}}},'then':{'properties':{'request_id':BASE['request_id'],'operation':{'enum':OPS},'error':{'type':'null'},'result':{'type':'object'}}},'else':{'properties':{'result':{'type':'null'},'error':ERROR}}}, {'if':{'properties':{'ok':{'const':True},'operation':{'const':'planning.status'}}},'then':{'properties':{'result':PLANNING_RESULT}}}, {'if':{'properties':{'ok':{'const':True},'operation':{'enum':[x for x in OPS if x not in ('planning.status','job.progress','job.ledger')]}}},'then':{'properties':{'result':STATUS_RESULT}}}]
 RESPONSE['allOf'].append({'if':{'properties':{'ok':{'const':True},'operation':{'const':'job.progress'}}},
     'then':{'properties':{'result':obj({**STATUS_RESULT['properties'],
         'planning_revision':{'anyOf':[REV,{'type':'null'}]},
         'progress':obj({'done':REV,'total':REV,'not_applicable':REV}),
         'progress_basis':{'const':'STORED_LEDGER_ONLY'},'production_authorized':{'const':False}})}}})
+RESPONSE['allOf'].append({'if':{'properties':{'ok':{'const':True},'operation':{'const':'job.ledger'}}},
+    'then':{'properties':{'result':obj({**STATUS_RESULT['properties'],
+        'planning_revision':{'anyOf':[REV,{'type':'null'}]},
+        'tasks':{'type':'array','items':TASK},'checklist':TEXT,
+        'progress':obj({'done':REV,'total':REV,'not_applicable':REV}),
+        'progress_basis':{'const':'STORED_LEDGER_ONLY'},
+        'evidence_basis':{'const':'STORED_REFERENCES_NOT_INDEPENDENTLY_VERIFIED'},
+        'production_authorized':{'const':False}})}}})
 PRODUCTION_OPS=['production.start','production.resume','production.revise']
 REQUEST['oneOf'].append(obj({**BASE,'operation':{'enum':PRODUCTION_OPS},'expected_revision':REV,'expected_scope':HASH}))
 RESPONSE['properties']['operation']['enum'].extend(PRODUCTION_OPS)

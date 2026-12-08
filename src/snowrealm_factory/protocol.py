@@ -8,7 +8,7 @@ from .contracts import validate_record
 from .production_gate import begin
 PRODUCTION = {"production.start", "production.resume", "production.revise"}
 
-READ = {'job.status', 'planning.status', 'job.progress'}
+READ = {'job.status', 'planning.status', 'job.progress', 'job.ledger'}
 CONTROL = {'job.pause', 'job.cancel', 'job.block', 'job.review'}
 REQUEST_ID = re.compile(r'[A-Za-z0-9_-]{1,64}')
 

@@ -86,3 +86,37 @@ def progress_snapshot(service, job):
         return {'job_id':job, 'status':state['status'], 'revision':state['revision'],
                 'planning_revision':data['revision'], 'progress':progress(data['tasks']),
                 'progress_basis':'STORED_LEDGER_ONLY', 'production_authorized':False}
+
+
+def _ledger(state,data):
+    from .tasks import markdown
+    tasks=validate(data['tasks'] if data is not None else [])
+    return {'job_id':state['job_id'],'status':state['status'],'revision':state['revision'],
+            'planning_revision':data['revision'] if data is not None else None,
+            'tasks':tasks,'progress':progress(tasks),'checklist':markdown(tasks),
+            'progress_basis':'STORED_LEDGER_ONLY','evidence_basis':'STORED_REFERENCES_NOT_INDEPENDENTLY_VERIFIED',
+            'production_authorized':False}
+
+
+def ledger_snapshot(service,job):
+    directory=service.store.directory(job)
+    with service.store.locked(directory):
+        state=service.store.read(job)
+        try: data=service._read(directory)
+        except FileNotFoundError: data=None
+        return _ledger(state,data)
+
+
+def desktop_snapshot(service,job):
+    """Legacy desktop fields and common ledger read under a single job lock."""
+    directory=service.store.directory(job)
+    with service.store.locked(directory):
+        state=service.store.read(job)
+        try: data=service._read(directory)
+        except FileNotFoundError: data=None
+        ledger=_ledger(state,data)
+        plan=None if data is None else {'revision':data['revision'],'scope_sha256':scope_digest(data),
+              'review':data['review'],'tasks':ledger['tasks'],
+              'status':{'revision':data['revision'],'review_ready':data['review'] is not None,
+                        'production_authorized':False,'progress':ledger['progress'],'checklist':ledger['checklist']}}
+        return {'state':state,'planning':plan,'ledger':ledger}

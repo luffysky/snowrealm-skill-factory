@@ -69,6 +69,15 @@ def _parser():
     q.add_argument('--allow-paid-api',choices=['yes','no'])
     q.add_argument('--github-opt-in',choices=['yes','no'])
     q=command('adapt'); q.add_argument('host'); q.add_argument('--language',required=True); q.add_argument('--module',choices=tuple(MODULE_ROUTES))
+    q=command('native-turn'); q.add_argument('--language'); q.add_argument('--hint'); q.add_argument('--message'); q.add_argument('--module',choices=tuple(MODULE_ROUTES)); q.add_argument('--interaction',choices=['guided','expert','auto'],default='guided'); q.add_argument('--profile',type=Path)
+    q=command('form-schema'); q.add_argument('operation'); q.add_argument('--language',default='en')
+    q=command('form-run'); q.add_argument('file',type=Path)
+    q=command('batch-preview'); q.add_argument('file',type=Path)
+    q=command('batch-run'); q.add_argument('file',type=Path); q.add_argument('--sha256',required=True)
+    q=command('module-open'); q.add_argument('module',choices=tuple(MODULE_ROUTES)); q.add_argument('--language',required=True); q.add_argument('--interaction',choices=['guided','expert','auto'],default='guided')
+    q=command('module-status'); q.add_argument('session')
+    q=command('module-action'); q.add_argument('session'); q.add_argument('action',choices=['END','SAVE','CONTINUE','CHOOSE_MODULE']); q.add_argument('--revision',type=int,required=True); q.add_argument('--module',choices=tuple(MODULE_ROUTES))
+    q=command('module-run'); q.add_argument('session'); q.add_argument('file',type=Path); q.add_argument('--revision',type=int,required=True)
     command('entitlements')
     command('gui')
     command('list')
@@ -133,7 +142,7 @@ def _parser():
         if name=='restore': q.add_argument('checkpoint'); q.add_argument('new_job')
     for name in ('export','import'):
         q=command(name); q.add_argument('job'); q.add_argument('archive',type=Path)
-    for name in ('init','status','planning','progress','intake','review','approve','pause','cancel','block','submit-review','start','resume','revise'):
+    for name in ('init','status','planning','progress','ledger','intake','review','approve','pause','cancel','block','submit-review','start','resume','revise'):
         q=command(name); q.add_argument('job')
         if name=='intake':
             q.add_argument('source_root',type=Path);q.add_argument('files',nargs='+');q.add_argument('--revision',type=int);q.add_argument('--preview-sha256')
@@ -169,6 +178,30 @@ def main(argv=None, *, confirm=None):
             from .host_adapter import launch
             result=launch(a.host,confirmed_language=a.language,requested_module=a.module)
             result['adaptation_status']='PLAN_ONLY'
+        elif a.cmd in ('native-turn','form-schema','form-run','batch-preview','batch-run','module-open','module-status','module-action','module-run'):
+            from .interaction import native_turn,form,read_form,execute_form,batch_preview,batch_run,ModuleSessions
+            def consent(proposal):
+                if not sys.stdin.isatty(): return False
+                print(json.dumps(proposal,ensure_ascii=False,indent=2),file=sys.stderr)
+                return input('Type CONFIRM to approve this operation: ')=='CONFIRM'
+            if a.cmd=='native-turn':
+                result=native_turn(language=a.language,hint=a.hint,message=a.message,module=a.module,interaction=a.interaction,
+                                   profile=read_form(a.profile) if a.profile and a.language else None)
+            elif a.cmd=='form-schema': result=form(a.operation,a.language)
+            elif a.cmd=='form-run':
+                proposal=read_form(a.file)
+                def authorize(sha):
+                    return (confirm or consent)({'proposal':proposal,'sha256':sha}) is True
+                result=execute_form(root,proposal,authorize=authorize,confirm=confirm or consent,license_path=a.license)
+                result['ok']=result['exit_code']==0
+            elif a.cmd=='batch-preview': result=batch_preview(a.file,license_path=a.license)
+            elif a.cmd=='batch-run': result=batch_run(root,a.file,expected_sha256=a.sha256,authorize=confirm or consent,license_path=a.license)
+            else:
+                sessions=ModuleSessions(root)
+                if a.cmd=='module-open': result=sessions.open(a.module,a.language,a.interaction)
+                elif a.cmd=='module-status': result=sessions.status(a.session)
+                elif a.cmd=='module-action': result=sessions.action(a.session,a.action,revision=a.revision,module=a.module)
+                else: result=sessions.run(a.session,read_form(a.file),revision=a.revision,license_path=a.license)
         elif a.cmd=='config':
             result=load_preferences(root/'profiles/preferences.json')
         elif a.cmd=='setup':
@@ -399,7 +432,7 @@ def main(argv=None, *, confirm=None):
                 d=approve(service,a.job,expected_revision=a.revision,expected_digest=a.scope,confirm=confirm or prompt)
                 result={'revision':d['revision'],'scope_sha256':scope_digest(d),'scope_approved':True,'production_authorized':False}
             else:
-                op={'status':'job.status','planning':'planning.status','progress':'job.progress','submit-review':'job.review'}.get(a.cmd,('production.' if a.cmd in ('start','resume','revise') else 'job.')+a.cmd)
+                op={'status':'job.status','planning':'planning.status','progress':'job.progress','ledger':'job.ledger','submit-review':'job.review'}.get(a.cmd,('production.' if a.cmd in ('start','resume','revise') else 'job.')+a.cmd)
                 req={'version':1,'request_id':uuid.uuid4().hex,'operation':op,'job_id':a.job}
                 if a.cmd in ('pause','cancel','block','submit-review'): req.update(expected_revision=a.revision,reason=a.reason)
                 if a.cmd in ('start','resume','revise'): req.update(expected_revision=a.revision,expected_scope=a.scope)

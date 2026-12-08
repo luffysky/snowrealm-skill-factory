@@ -6,7 +6,6 @@ from pathlib import Path
 from . import licensing
 from .core_cli import main
 from .intake_service import IntakeService
-from .planning_gate import scope_digest
 from .workbench import allowed_commands, arguments, schema, GROUPS, MODULE_GROUPS
 
 class Controller:
@@ -41,14 +40,8 @@ class Controller:
 
     def snapshot(self, job):
         licensing.require('gui', self.license_path)
-        state = self.service.store.read(job)
-        try:
-            data = self.service._read(self.service.store.directory(job))
-        except FileNotFoundError:
-            return {'state': state, 'planning': None}
-        return {'state': state, 'planning': {'revision':data['revision'],
-                'scope_sha256':scope_digest(data), 'review':data['review'],
-                'tasks':data['tasks'], 'status':self.service.status(job)}}
+        from .navigation import desktop_snapshot
+        return desktop_snapshot(self.service,job)
 
 
 def _build_job_panel(root, controller):

@@ -18,6 +18,8 @@ Probe only relevant host tools. VERIFIED requires an observed successful probe; 
 ## Independent objectives
 All skill levels, including no expertise or idea: allow unknown/none/skip and market-first exploration. Never infer expertise or equate AI output with professional qualifications. Use docs/PRODUCT-MODULES.md for independent module selection and capability-gap requirements. CLI: mode-route --module MODULE; Native: requested_module. Research, pricing, assessment, testing or packaging alone may end/save/continue/switch, never auto-start production or release. Keep existing gates, verify knowledge/tools/costs, and narrow scope or recommend NO_GO when essential human expertise cannot be supplied.
 
+For installed Native/form operation use docs/INTERFACES.md: native-turn, form-schema and form-run; module-open/run/action/status and ledger. Translate arbitrary natural language into an explicit user-confirmed module/command, never infer authority. In text-only mode render the same choices, ask only missing fields; no file, result or persisted session claims without actual tools. Batch JSON/YAML is restricted to approved read-only operations; no automatic production.
+
 ## Route, then load only needed resources
 | Mode / task | First resource | Action |
 |---|---|---|
