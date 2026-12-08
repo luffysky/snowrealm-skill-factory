@@ -144,10 +144,11 @@ def native_turn(*, language=None, hint=None, message=None, module=None, interact
 def form(command, language='en'):
     language=choose(language);labels=LABELS[language]
     result=schema(command)
-    fields=[{**f,'requirement_label':labels[1 if f['required'] else 2]} for f in result['fields']]
+    from .presentation import field_label
+    fields=[{**f,'label':field_label(language,f['name']),'requirement_label':labels[1 if f['required'] else 2]} for f in result['fields']]
     return {**result,'fields':fields,'language':language,'direction':'rtl' if language=='ar' else 'ltr',
             'field_identifiers':'STABLE_CLI_NAMES','text': '\n'.join([command]+[
-                f"{i+1}. {f['name']} ({f['kind']}; {f['requirement_label']})"+(' ['+', '.join(map(str,f['choices']))+']' if f['choices'] else '')
+                f"{i+1}. {f['label']} ({f['kind']}; {f['requirement_label']})"+(' ['+', '.join(map(str,f['choices']))+']' if f['choices'] else '')
                 for i,f in enumerate(fields)])}
 
 

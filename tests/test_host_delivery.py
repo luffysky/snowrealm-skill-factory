@@ -154,3 +154,24 @@ class HostDeliveryTests(unittest.TestCase):
         files=kit._native_payload('workbuddy',ROOT)
         files['SKILL.md']+=b'altered'
         with self.assertRaises(ValueError):kit._validate_payload(files,'workbuddy')
+
+    def test_portable_upload_standard_layout(self):
+        for host in ('workbuddy','chatgpt','claude'):
+            path=self.root/(host+'-portable-DEVELOPMENT.zip')
+            result=kit.build_portable_upload(host,path)
+            self.assertEqual(result['upload_status'],'NOT_RUN')
+            self.assertFalse(result['release_authorized'])
+            self.assertEqual(result['archive_layout'],'STANDARD_NAMED_FOLDER')
+            with zipfile.ZipFile(path) as z:
+                self.assertEqual(set(z.namelist()),{NAME+'/'+n for n in result['files']})
+                self.assertNotIn(NAME+'/manifest.json',z.namelist())
+                self.assertFalse(any('/src/' in n or '/tests/' in n for n in z.namelist()))
+                for n,rec in result['files'].items():
+                    raw=z.read(NAME+'/'+n);self.assertEqual(hashlib.sha256(raw).hexdigest(),rec['sha256'])
+                entry=z.read(NAME+'/SKILL.md');common=(ROOT/'SKILL.md').read_bytes()
+                if host=='workbuddy':self.assertEqual(entry.splitlines()[3:],common.splitlines()[3:])
+                else:self.assertEqual(entry,common)
+            second=self.root/(host+'-portable2-DEVELOPMENT.zip')
+            self.assertEqual(kit.build_portable_upload(host,second)['archive_sha256'],result['archive_sha256'])
+            with self.assertRaises(FileExistsError):kit.build_portable_upload(host,path)
+        with self.assertRaises(ValueError):kit.build_portable_upload('deepseek',self.root/'bad-DEVELOPMENT.zip')

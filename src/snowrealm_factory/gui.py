@@ -243,7 +243,8 @@ def build_operation_panel(parent, controller):
         for w in form.winfo_children():w.destroy()
         variables.clear();descriptors[:]=schema(command.get())['fields']
         for i,f in enumerate(descriptors):
-            name=f['name'];kind=f['kind'];title=name+(' ('+labels[8]+')' if f['required'] else '')
+            from .presentation import field_label
+            name=f['name'];kind=f['kind'];title=field_label(lang,name)+(' ('+labels[8]+')' if f['required'] else '')
             ttk.Label(form,text=title).grid(row=i,column=2 if rtl else 0,sticky=edge,padx=4,pady=3)
             var=tk.BooleanVar(value=False) if kind=='boolean' else tk.StringVar()
             variables[name]=var
@@ -316,7 +317,7 @@ def build_window(root,controller):
         # Explicit selection; persisted jobs and other language preferences are unchanged.
         code=simpledialog.askstring(tr['change'],tr['choose']+'\n'+', '.join(LANGUAGES),parent=root)
         if code not in LANGUAGES:return
-        if not messagebox.askyesno(tr['confirm'],tr['confirm_change'],parent=root):return
+        if not messagebox.askyesno(tr['confirm'],tr['switch_notice'],parent=root):return
         status,_=controller.run('setup','--language',code,confirm=lambda _:True)
         if status:messagebox.showerror(tr['operation_failed'],tr['error_invalid'],parent=root);return
         frame.destroy();build_window(root,controller)

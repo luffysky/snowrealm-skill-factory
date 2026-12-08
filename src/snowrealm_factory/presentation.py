@@ -1671,6 +1671,26 @@ STRINGS = {
   }
 }
 
+SWITCH_NOTICE={
+  "en": "Changing the interface language rebuilds the window. Saved jobs and preferences are preserved; unsubmitted fields are cleared. Continue?",
+  "zh-TW": "切換介面語言會重建視窗。已保存任務與其他偏好不變，尚未提交的表單欄位會清除。繼續？",
+  "zh-CN": "切换界面语言会重建窗口。已保存任务与其他偏好不变，未提交的表单字段会清除。继续？",
+  "ja": "画面言語を変更すると画面が再構築されます。保存済みタスクと他の設定は保持され、未送信の入力は消えます。続けますか？",
+  "ko": "언어 변경 시 창이 다시 만들어집니다. 저장된 작업과 다른 설정은 유지되며 제출하지 않은 입력은 지워집니다. 계속할까요?",
+  "es": "Cambiar el idioma reconstruye la ventana. Se conservan tareas y preferencias guardadas; se borran campos no enviados. ¿Continuar?",
+  "pt": "Alterar o idioma reconstrói a janela. Tarefas e preferências salvas permanecem; campos não enviados são limpos. Continuar?",
+  "fr": "Changer la langue reconstruit la fenêtre. Les tâches et préférences enregistrées restent; les champs non soumis sont effacés. Continuer ?",
+  "de": "Die Sprachänderung baut das Fenster neu auf. Gespeicherte Aufgaben und Einstellungen bleiben, nicht gesendete Eingaben werden gelöscht. Fortfahren?",
+  "id": "Mengganti bahasa membangun ulang jendela. Tugas dan preferensi tersimpan tetap ada; isian belum dikirim dihapus. Lanjutkan?",
+  "vi": "Đổi ngôn ngữ sẽ dựng lại cửa sổ. Nhiệm vụ và tùy chọn đã lưu được giữ; trường chưa gửi sẽ bị xóa. Tiếp tục?",
+  "th": "การเปลี่ยนภาษาจะสร้างหน้าต่างใหม่ งานและการตั้งค่าที่บันทึกไว้ยังอยู่ ช่องที่ยังไม่ส่งจะถูกล้าง ดำเนินการต่อหรือไม่?",
+  "hi": "भाषा बदलने पर विंडो फिर बनेगी। सहेजे कार्य और अन्य प्राथमिकताएँ रहेंगी; न भेजे गए फ़ील्ड मिटेंगे। जारी रखें?",
+  "ar": "سيعاد بناء النافذة عند تغيير اللغة. تبقى المهام والتفضيلات المحفوظة، وتمسح الحقول غير المرسلة. هل تتابع؟",
+  "ru": "Смена языка перестроит окно. Сохранённые задачи и настройки останутся, неотправленные поля очистятся. Продолжить?"
+}
+for _language, _notice in SWITCH_NOTICE.items():
+    STRINGS[_language]['switch_notice']=_notice
+
 ERROR_KEYS={'FORBIDDEN':'error_forbidden','NOT_FOUND':'error_not_found','INVALID_OR_CONFLICT':'error_invalid',
             'IO_ERROR':'error_io','INTERNAL_ERROR':'error_internal','CHECK_FAILED':'error_check',
             'AUDIT_WRITE_FAILED':'error_io'}
@@ -1728,6 +1748,19 @@ def money(language,minor,currency,exponent):
     if type(minor) is not int or type(exponent) is not int or not 0<=exponent<=6 or not isinstance(currency,str) or len(currency)!=3 or not currency.isascii() or not currency.isalpha() or currency!=currency.upper():
         raise ValueError('invalid monetary display')
     return number(language,Decimal(minor).scaleb(-exponent),exponent)+' '+currency
+
+
+FIELD_KEYS={'job':'job_id','job_id':'job_id','idea':'idea','language':'language','product_language':'product',
+            'source_root':'refs','files':'refs','file':'browse','output':'export','archive':'export_handover',
+            'reason':'reason','checkpoint':'snapshot_id','left':'left_snapshot','right':'right_snapshot',
+            'module':'independent','operation':'operation','candidate':'idea','market':'goal',
+            'profile':'requirements','constraints':'requirements','research_language':'language',
+            'documentation_language':'language','conversation_language':'language','target_market':'goal'}
+
+
+def field_label(language,field):
+    key=FIELD_KEYS.get(field)
+    return translate(language,key)+' ['+field+']' if key else field
 
 
 def human_summary(language,result):

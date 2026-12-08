@@ -156,6 +156,42 @@ def stage_upload(host,parent,*,confirm,root=ROOT):
     return {**proposal,'status':'FILES_PLACED','upload_status':'NOT_RUN','host_acceptance':'NOT_RUN','release_authorized':False}
 
 
+def build_portable_upload(host,output,*,root=ROOT):
+    """Standard self-contained skill archive; not a provider-specific manifest.
+
+    WorkBuddy documents OpenClaw-community package compatibility; ChatGPT
+    documents upload/editor, but its exact upload envelope is not established.
+    Internal QA manifests deliberately remain outside the upload.
+    """
+    if host not in UPLOADS: raise ValueError('portable upload route unsupported')
+    root=Path(root).resolve();output=Path(output)
+    if output.is_symlink():raise ValueError('unsafe output')
+    output=output.resolve()
+    if output.is_relative_to(root) or not output.name.endswith('-DEVELOPMENT.zip'):
+        raise ValueError('external DEVELOPMENT zip required')
+    files={name:_read(root,name) for name in ['SKILL.md']+['docs/'+d+'.md' for d in DOCS]}
+    entry=files['SKILL.md'].decode('utf-8')
+    if not entry.startswith('---\nname: '+NAME+'\n') or len(files['SKILL.md'])>6144:
+        raise ValueError('invalid shared skill entry')
+    if host=='workbuddy':
+        lines=entry.splitlines(keepends=True)
+        lines[2]='description: Research, create, audit, price, package and maintain Skill products. Use for independent market research, product engineering or handover.\n'
+        files['SKILL.md']=''.join(lines).encode()
+    with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
+        stage=Path(tmp)/'candidate.zip'
+        with zipfile.ZipFile(stage,'x',compression=zipfile.ZIP_STORED) as z:
+            for name,raw in sorted(files.items()):
+                z.writestr(zipfile.ZipInfo(NAME+'/'+name),raw)
+        with zipfile.ZipFile(stage) as z:
+            if z.testzip() or set(z.namelist())!={NAME+'/'+n for n in files}:raise ValueError('invalid portable archive')
+            if any(z.read(NAME+'/'+n)!=raw for n,raw in files.items()):raise ValueError('archive readback mismatch')
+        os.link(stage,output)
+    return {**profile(host),'status':'DEVELOPMENT','archive_layout':'STANDARD_NAMED_FOLDER',
+            'archive_sha256':hashlib.sha256(output.read_bytes()).hexdigest(),
+            'files':{n:{'sha256':hashlib.sha256(b).hexdigest(),'bytes':len(b)} for n,b in sorted(files.items())},
+            'upload_status':'NOT_RUN','release_authorized':False}
+
+
 def build_native(host,output,*,root=ROOT):
     """Generate a deterministic host candidate, not a host installation."""
     root=Path(root).resolve()
@@ -245,7 +281,7 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('host', choices=sorted(HOSTS))
     p.add_argument('output', type=Path)
-    p.add_argument('--mode', choices=['files', 'text','native','install-project','stage-upload'], default='files')
+    p.add_argument('--mode', choices=['files', 'text','native','install-project','stage-upload','portable-upload'], default='files')
     args = p.parse_args()
     if args.mode in ('install-project','stage-upload'):
         def consent(proposal):
@@ -254,5 +290,6 @@ if __name__ == '__main__':
             return input('Type INSTALL to create the reviewed local skill folder: ')=='INSTALL'
         result=(install_project if args.mode=='install-project' else stage_upload)(args.host,args.output,confirm=consent)
     else:
-        result=build_native(args.host,args.output) if args.mode=='native' else build(args.host,args.output,mode=args.mode)
+        if args.mode=='portable-upload':result=build_portable_upload(args.host,args.output)
+        else:result=build_native(args.host,args.output) if args.mode=='native' else build(args.host,args.output,mode=args.mode)
     print(json.dumps(result,ensure_ascii=False,indent=2))
