@@ -140,6 +140,8 @@ Static inspection, scope v2 and manual version-bound evidence: [workflow](docs/Q
 
 Paired benchmark report and read-only evidence reconciliation: [quality lab](docs/QUALITY-LAB.md). T004/T005/T010/T011 partial; live paired trials and independent acceptance remain open.
 
+Heuristic security scanner and read-only repair diagnosis: [395-test evidence](docs/evidence/P07-security-acceptance.md). T007 accepted at scoped engineering level; complete manual/runtime security review, dependency verification, functional repair and independent acceptance remain open.
+
 ## P07 | Quality Laboratory
 
 - [ ] P07-T001 結構、metadata、引用、依賴及程式碼驗證
@@ -148,7 +150,7 @@ Paired benchmark report and read-only evidence reconciliation: [quality lab](doc
 - [ ] P07-T004 同模型同工具 A/B 與重複試驗
 - [ ] P07-T005 免費競品基準對照
 - [ ] P07-T006 平台相容性與回歸測試
-- [ ] P07-T007 敏感資訊、提示注入、危險腳本及權限掃描
+- [x] P07-T007 敏感資訊、提示注入、危險腳本及權限掃描
 - [ ] P07-T008 第三方授權、來源及原創性審查
 - [ ] P07-T009 失敗診斷、修復與重測
 - [ ] P07-T010 獨立評審、證據綁定版本及防虛報

@@ -30,6 +30,7 @@ def _snapshot(service, job, version, static):
     if state['status'] not in ('RUNNING', 'REVIEW'): blockers.append('JOB_NOT_ACTIVE')
     if not scope_approved(plan) or scope_digest(plan) != manifest['scope_sha256']: blockers.append('SCOPE_NOT_CURRENT')
     if static['static_status'] != 'PASS': blockers.append('STATIC_CHECK_FAILED')
+    if static['security']['status']=='BLOCK': blockers.append('SECURITY_BLOCKED')
     if REQUIRED - buyer.keys(): blockers.append('MISSING_DELIVERY_DOCUMENTS')
     if not required or covered != required: blockers.append('BUYER_REQUIREMENT_COVERAGE')
     tasks = validate(plan['tasks'])
@@ -49,7 +50,7 @@ def _snapshot(service, job, version, static):
               'scope_sha256':scope_digest(plan),'planning_revision':plan['revision'],
               'lifecycle_revision':state['revision'],'ledger_sha256':digest(tasks),
               'buyer_files':sorted(buyer),'development_files':sorted(payload),
-              'blockers':sorted(blockers),'evidence':evidence,'independent_review':'NOT_VERIFIED',
+              'blockers':sorted(blockers),'security':static['security'],'evidence':evidence,'independent_review':'NOT_VERIFIED',
               'release_authorized':False}
     return report, buyer, payload, manifest, plan
 
@@ -82,6 +83,8 @@ def package(service, job, version, output, *, kind, expected_sha256, confirm, li
     with service.store.locked(directory):
         current, buyer, payload, manifest, plan = _snapshot(service, job, version, static)
         if digest(current) != expected_sha256: raise ValueError('delivery changed during confirmation')
+        if kind=='buyer' and static['security']['status']=='BLOCK':
+            raise PermissionError('security blockers prevent buyer package')
         files = dict(buyer if kind=='buyer' else payload)
         # A buyer manifest must never expose private requirement IDs or scope/evidence hashes.
         public = {'protocol':'SRF-PACKAGE/1','version':version,'kind':kind,

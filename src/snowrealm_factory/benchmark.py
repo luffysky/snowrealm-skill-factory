@@ -121,3 +121,22 @@ def summary(service, job, version):
                     t['status']='REVIEW';t.pop('evidence',None);stale.append(t['id']);change=True
         return {'version':version,'manifest_sha256':sha,'revision':plan['revision'],'static':static,'stored_progress':progress(plan['tasks']),
                 'current_evidence_progress':progress(tasks),'stale_tasks':sorted(stale),'functional_acceptance':'NOT_VERIFIED','release_authorized':False}
+
+
+def diagnose(service, job, version):
+    """Read-only repair brief; no inherited PASS or authority to edit."""
+    report=summary(service,job,version)
+    static=report['static']; repairs=[]
+    for c in static['checks']:
+        if c['status']=='FAIL':
+            repairs.append({'code':c['check'],'action':'Inspect and repair failed static check; retest candidate version.'})
+    for f in static['security']['findings']:
+        repairs.append({'code':f['code'],'path':f['path'],'line':f['line'],'severity':f['severity'],
+                        'action':'Review necessity, permissions and source; remove unsafe content or document independent review.'})
+    if static['security']['findings_truncated']:
+        repairs.append({'code':'SCAN_LIMIT','action':'Reduce findings and repeat a complete scan; do not release truncated results.'})
+    for task in report['stale_tasks']:
+        repairs.append({'code':'STALE_EVIDENCE','task_id':task,'action':'Re-run affected task and obtain new version-bound evidence.'})
+    return {'version':version,'manifest_sha256':report['manifest_sha256'],'planning_revision':report['revision'],
+            'repairs':repairs,'functional_acceptance':'NOT_VERIFIED','new_version_retest_required':True,
+            'ledger_updated':False,'production_authorized':False,'release_authorized':False}

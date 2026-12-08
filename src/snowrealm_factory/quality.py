@@ -8,6 +8,7 @@ from .intake_service import digest
 from .planning_gate import scope_approved, scope_digest
 from .product_artifacts import _read_version, _compile
 from .tasks import validate, progress
+from .security_scan import scan
 
 
 def inspect(service, job, version):
@@ -34,7 +35,9 @@ def inspect(service, job, version):
                     check('syntax:'+name,True)
                 except (ValueError, SyntaxError, RecursionError):
                     check('syntax:'+name,False)
-        return {'version':version,'manifest_sha256':digest(manifest),'checks':checks,
+        security=scan(payload)
+        check('security_blockers',security['status']!='BLOCK')
+        return {'version':version,'manifest_sha256':digest(manifest),'checks':checks,'security':security,
                 'static_status':'PASS' if all(c['status']=='PASS' for c in checks) else 'FAIL',
                 'functional_tests':'NOT_RUN','independent_review':'NOT_RUN','release_authorized':False}
 

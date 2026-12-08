@@ -47,7 +47,8 @@ def main(argv=None, *, confirm=None):
     for name in ('acceptance-plan','acceptance-report'):
         q=sub.add_parser(name); q.add_argument('job'); q.add_argument('version')
         if name=='acceptance-report': q.add_argument('file',type=Path)
-    q=sub.add_parser('quality-summary'); q.add_argument('job'); q.add_argument('version')
+    for name in ('quality-summary','quality-diagnose'):
+        q=sub.add_parser(name); q.add_argument('job'); q.add_argument('version')
     q=sub.add_parser('quality-check'); q.add_argument('job'); q.add_argument('version')
     q=sub.add_parser('task-record'); q.add_argument('job'); q.add_argument('task'); q.add_argument('version'); q.add_argument('--revision',type=int,required=True); q.add_argument('--scope',required=True); q.add_argument('--manifest',required=True); q.add_argument('--status',required=True); q.add_argument('--reason',required=True); q.add_argument('--evidence')
     for name in ('artifact-preview','artifact-write'):
@@ -165,6 +166,9 @@ def main(argv=None, *, confirm=None):
                 from .acceptance import plan_cases, evaluate
                 from .benchmark import read_suite
                 result=plan_cases(service,a.job,a.version) if a.cmd=='acceptance-plan' else evaluate(service,a.job,a.version,read_suite(a.file),license_path=a.license)
+            elif a.cmd=='quality-diagnose':
+                from .benchmark import diagnose
+                result=diagnose(service,a.job,a.version)
             elif a.cmd=='quality-summary':
                 from .benchmark import summary
                 result=summary(service,a.job,a.version)

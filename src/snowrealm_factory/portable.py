@@ -9,7 +9,7 @@ import unicodedata
 from pathlib import Path
 from . import licensing
 import re
-SECRET = re.compile(r'-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|(?:sk-[A-Za-z0-9_-]{24,}|ghp_[A-Za-z0-9]{30,})')
+from .security_scan import CREDENTIAL as SECRET
 from .contracts import validate_record
 from .reference_intake import validate_review
 from .tasks import validate
