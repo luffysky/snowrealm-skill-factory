@@ -23,6 +23,11 @@ jobs:
           python -m pip check
           sudo apt-get update
           sudo apt-get install -y xvfb python3-tk
+      - name: Public development tree and syntax gate
+        run: |
+          git archive --format=zip --output="$RUNNER_TEMP/srf-public-tree.zip" HEAD
+          python packaging/audit_public_tree.py "$RUNNER_TEMP/srf-public-tree.zip"
+          python -m compileall -q src tests packaging owner-tools
       - name: Python regression
         run: xvfb-run -a env PYTHONPATH=src python -m unittest discover -s tests -v
       - name: Optional live public HTTPS fixture probe

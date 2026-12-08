@@ -47,6 +47,8 @@ P01 interrupted-batch recovery: [440 Python + 13 Chromium groups in GitHub CI](d
 
 P01-T001 initial public scope review: [base tree inventory and limited credential-pattern review](docs/evidence/P00-host-bindings.md). 150 tracked files, no credential-pattern hits or restricted file names in this checked snapshot. Original prototype reconciliation, history and full publication review remain open.
 
+P01-T001/T014 current public snapshot and Python syntax gate: [459 Python + 14 Chromium groups](docs/evidence/P01-public-tree-gate.md). Base 152-file public archive passed scoped gate; CI integration added. Prototype reconciliation, comprehensive security/history/rights review, dependency integrity and remaining static/core acceptance stay open. No extra checkbox checked.
+
 ## P01 | Shared Runtime Core
 
 - [ ] P01-T001 同步既有本地原型並審查公開範圍

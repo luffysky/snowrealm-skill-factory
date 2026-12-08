@@ -1,6 +1,12 @@
 # SnowRealm Skill Factory | 專案接手手冊
 
-## 2026-12-08 P00 宿主綁定及公開範圍盤點（最新）
+## 2026-12-08 P01 公開樹與語法檢查閘門（最新）
+
+基準 main 2e08c8671f03cb52778628f9a392b770e4cdc125，[CI run 48011318204](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48011318204) SUCCESS；取得其 artifact 16145957147，152 個追蹤檔 path/blob 摘要 d1363bfd4a554d16 與 remote tree 一致。P00 外部宿主真實驗收仍 open，Owner 帳號/設備留 P09-T004/T005；可獨立完成的 P01 工作不等待。
+
+P01-T001/T014 新增 packaging/audit_public_tree.py：讀取 git archive，不解壓、不執行其內容；白名單限制公開路徑、拒絕不安全路徑、大小異常、重名/大小寫衝突、符號連結、加密、非 UTF-8、已知憑證特徵；結果不輸出匹配秘密。實際掃描上述 152 檔 base：PASS，零 findings。CI 加入 git archive audit 與 compileall 語法檢查；新 CI 以實際 run 結果為準。Linux 本地 459 Python tests OK（25.179s），14 Chromium groups PASS，compileall 成功，六個新增安全測試。詳 [P01-public-tree-gate.md](docs/evidence/P01-public-tree-gate.md)。這不是完整秘密偵測、歷史掃描、授權審核或原始本地原型全同步證明；公開 commit 不能藉 CI 事後撤回。未新增正式 TODO 勾選，36/115（31.30%）。P01-T001/T014 繼續；依原順序進入依賴與核心路由/授權驗收，P00 剩餘實際可用外部宿主驗收仍需完成。
+
+## 2026-12-08 P00 宿主綁定及公開範圍盤點
 
 基準 main e1925e0b56948cf6eed46faf4cec237456491c72；[run 48010191360](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48010191360) SUCCESS，448 Python OK（13.998s），13 Chromium PASS，實際 HTTPS fixture=VERIFIED、scope=PINNED_PUBLIC_HTTPS_FIXTURE_ONLY。從該 run artifact 取得完整 source，150 個檔案與 GitHub tree 的 path/blob 摘要 db6db04bbdca3363 一致。
 
