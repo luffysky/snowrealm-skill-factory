@@ -17,6 +17,9 @@ on:
       - 'src/snowrealm_factory/discovery.py'
       - 'tests/test_discovery.py'
       - 'tests/test_discovery_market.py'
+      - 'src/snowrealm_factory/presentation.py'
+      - 'src/snowrealm_factory/host_setup.py'
+      - 'tests/test_presentation.py'
       - 'pyproject.toml'
       - '.github/workflows/locked-runtime.yml'
   pull_request:
@@ -35,6 +38,9 @@ on:
       - 'src/snowrealm_factory/discovery.py'
       - 'tests/test_discovery.py'
       - 'tests/test_discovery_market.py'
+      - 'src/snowrealm_factory/presentation.py'
+      - 'src/snowrealm_factory/host_setup.py'
+      - 'tests/test_presentation.py'
       - 'pyproject.toml'
       - '.github/workflows/locked-runtime.yml'
   workflow_dispatch:

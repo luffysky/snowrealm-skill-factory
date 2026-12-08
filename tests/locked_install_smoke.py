@@ -42,4 +42,6 @@ with tempfile.TemporaryDirectory(prefix='srf-lock-qa-') as tmp:
     print(interface.stderr)
     discovery=run([p,'-m','unittest','discover','-s',ROOT/'tests','-p','test_discovery*.py','-v'],root)
     print(discovery.stderr)
+    presentation=run([p,'-m','unittest','discover','-s',ROOT/'tests','-p','test_presentation.py','-v'],root)
+    print(presentation.stderr)
     print('LOCKED_INSTALL_PASS '+sys.platform+' '+sys.version.split()[0])

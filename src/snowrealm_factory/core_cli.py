@@ -13,7 +13,7 @@ from . import licensing
 from .onboarding import MODE_ROUTES, MODULE_ROUTES, task_route
 
 
-def _finish(root, command, result, *, logged=False, emit=True):
+def _finish(root, command, result, *, logged=False, emit=True, human_language=None):
     """One redacted event per parsed command, retaining existing response shapes."""
     ok=result.get('ok') is not False
     if root is not None and not logged:
@@ -24,6 +24,9 @@ def _finish(root, command, result, *, logged=False, emit=True):
         except (OSError,ValueError,sqlite3.Error):
             result={**result,'audit_warning':'AUDIT_WRITE_FAILED'}
     if emit: print(json.dumps(result,ensure_ascii=False,indent=2))
+    if human_language:
+        from .presentation import human_summary
+        print(human_summary(human_language,result)['text'],file=sys.stderr)
     return 0 if ok else 1
 
 
@@ -51,6 +54,8 @@ def _parser():
     p=_JSONParser(prog='srf')
     p.add_argument('--workspace',type=Path,required=True)
     p.add_argument('--license',type=Path)
+    from .locales import LANGUAGES
+    p.add_argument('--human-language',choices=tuple(LANGUAGES),help='Localized human summary on stderr; stdout remains JSON')
     sub=p.add_subparsers(dest='cmd',required=True)
     def command(name, **kwargs):
         return sub.add_parser(name, aliases=[k for k,v in ALIASES.items() if v==name], **kwargs)
@@ -176,7 +181,7 @@ def main(argv=None, *, confirm=None):
         root=a.workspace.resolve();root.mkdir(parents=True,exist_ok=True)
         if a.cmd=='gui':
             from .gui import launch
-            launch(root,a.license); return _finish(root,a.cmd,{'ok':True},emit=False)
+            launch(root,a.license); return _finish(root,a.cmd,{'ok':True},emit=False,human_language=a.human_language)
         if a.cmd=='audit-log': result={'events':AuditStore(root/'logs').recent(a.limit),'authority':'LOCAL_HISTORY_ONLY'}
         elif a.cmd in ('doctor','env'): result=setup(root,load_preferences(root/'profiles/preferences.json'),network_probe=a.network)
         elif a.cmd=='language-options':
@@ -475,7 +480,7 @@ def main(argv=None, *, confirm=None):
                     audit=None
                 result=dispatch_logged(service,req,audit,authorize=lambda op,job:job==a.job,license_path=a.license)
                 logged=True
-        return _finish(root,a.cmd,result,logged=logged)
+        return _finish(root,a.cmd,result,logged=logged,human_language=a.human_language)
     except PermissionError:
         code='FORBIDDEN'
     except FileNotFoundError:
@@ -486,6 +491,6 @@ def main(argv=None, *, confirm=None):
         code='IO_ERROR'
     except Exception:
         code='INTERNAL_ERROR'
-    return _finish(root,a.cmd,{'ok':False,'error':{'code':code}},logged=logged)
+    return _finish(root,a.cmd,{'ok':False,'error':{'code':code}},logged=logged,human_language=a.human_language)
 
 if __name__=='__main__': raise SystemExit(main())

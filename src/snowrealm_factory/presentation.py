@@ -1691,6 +1691,84 @@ SWITCH_NOTICE={
 for _language, _notice in SWITCH_NOTICE.items():
     STRINGS[_language]['switch_notice']=_notice
 
+LIMITATIONS={
+  "en": [
+    "Provide market sources; live research is unverified",
+    "Text handover only; no file creation claimed",
+    "Script tests not run"
+  ],
+  "zh-TW": [
+    "提供市場資料，暫不宣稱已查證",
+    "僅提供文字交接，不宣稱已生成檔案",
+    "程式測試尚未執行"
+  ],
+  "zh-CN": [
+    "提供市场资料，暂不宣称已查证",
+    "仅提供文字交接，不宣称已生成文件",
+    "程序测试尚未执行"
+  ],
+  "ja": [
+    "市場資料が必要です。実際の調査は未検証です。",
+    "テキスト引き継ぎのみ。ファイル作成は未実行です。",
+    "スクリプト試験は未実行です。"
+  ],
+  "ko": [
+    "시장 자료가 필요합니다. 실제 조사는 검증되지 않았습니다.",
+    "텍스트 인계만 제공합니다. 파일 생성은 실행되지 않았습니다.",
+    "스크립트 테스트는 실행되지 않았습니다."
+  ],
+  "es": [
+    "Aporta fuentes de mercado; la investigación real no está verificada.",
+    "Solo entrega en texto; no se han creado archivos.",
+    "Pruebas de scripts no ejecutadas."
+  ],
+  "pt": [
+    "Forneça fontes de mercado; a pesquisa real não foi verificada.",
+    "Somente entrega em texto; não houve criação de arquivos.",
+    "Testes de scripts não executados."
+  ],
+  "fr": [
+    "Fournissez des sources de marché ; la recherche réelle n’est pas vérifiée.",
+    "Transfert texte uniquement ; aucun fichier créé.",
+    "Tests de scripts non exécutés."
+  ],
+  "de": [
+    "Marktquellen bereitstellen; tatsächliche Recherche ist nicht verifiziert.",
+    "Nur Textübergabe; keine Dateierstellung behauptet.",
+    "Skripttests nicht ausgeführt."
+  ],
+  "id": [
+    "Berikan sumber pasar; riset langsung belum diverifikasi.",
+    "Hanya serah terima teks; pembuatan berkas belum dilakukan.",
+    "Tes skrip belum dijalankan."
+  ],
+  "vi": [
+    "Cung cấp nguồn thị trường; nghiên cứu thực tế chưa được xác minh.",
+    "Chỉ bàn giao văn bản; chưa tạo tệp.",
+    "Chưa chạy kiểm thử script."
+  ],
+  "th": [
+    "ระบุแหล่งข้อมูลตลาด ยังไม่ได้ตรวจสอบงานวิจัยจริง",
+    "ส่งต่อข้อความเท่านั้น ยังไม่ได้สร้างไฟล์",
+    "ยังไม่ได้รันการทดสอบสคริปต์"
+  ],
+  "hi": [
+    "बाज़ार स्रोत दें; वास्तविक शोध सत्यापित नहीं है।",
+    "केवल पाठ हस्तांतरण; फ़ाइल बनाने का दावा नहीं।",
+    "स्क्रिप्ट परीक्षण नहीं चले।"
+  ],
+  "ar": [
+    "قدّم مصادر السوق؛ البحث الفعلي غير متحقق منه.",
+    "تسليم نصي فقط؛ لا ادعاء بإنشاء ملفات.",
+    "لم تُنفذ اختبارات البرامج النصية."
+  ],
+  "ru": [
+    "Предоставьте рыночные источники; фактическое исследование не проверено.",
+    "Только текстовая передача; создание файлов не заявляется.",
+    "Тесты скриптов не запускались."
+  ]
+}
+
 ERROR_KEYS={'FORBIDDEN':'error_forbidden','NOT_FOUND':'error_not_found','INVALID_OR_CONFLICT':'error_invalid',
             'IO_ERROR':'error_io','INTERNAL_ERROR':'error_internal','CHECK_FAILED':'error_check',
             'AUDIT_WRITE_FAILED':'error_io'}
@@ -1767,9 +1845,12 @@ def human_summary(language,result):
     if not isinstance(result,dict):raise ValueError('result object required')
     w=words(language);lines=[w['report']]
     if result.get('ok') is False:
-        code=(result.get('error') or {}).get('code','CHECK_FAILED')
+        err=result.get('error')
+        code=err.get('code','CHECK_FAILED') if isinstance(err,dict) else 'CHECK_FAILED'
+        if not isinstance(code,str):code='CHECK_FAILED'
         lines.append(error_message(language,code)+' ['+code+']')
     payload=result.get('result',result)
+    if not isinstance(payload,dict):payload={}
     for key in ('status','decision','research_status','operation_status','evidence_status'):
         value=payload.get(key)
         if isinstance(value,str):
@@ -1778,7 +1859,8 @@ def human_summary(language,result):
     if isinstance(progress,dict) and type(progress.get('done')) is int and type(progress.get('total')) is int:
         lines.append(w['progress']+': '+number(language,progress['done'])+'/'+number(language,progress['total']))
     lines.append(w['scope'])
-    return {'language':language,'direction':direction(language),'text':'\n'.join(lines),'result':result}
+    return {'language':language,'direction':direction(language),'text':'\n'.join(lines),'result':result,
+            'presentation_basis':'PROVIDED_RESULT_ONLY','production_authorized':False,'release_authorized':False}
 
 
 def quickstart(language):

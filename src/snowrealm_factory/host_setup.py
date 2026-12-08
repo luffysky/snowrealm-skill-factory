@@ -1,6 +1,6 @@
 """Host-independent onboarding. Reports are not authorization."""
 from .onboarding import route, task_route, STATUSES
-from .locales import resource_language
+from .locales import choose
 
 CAPABILITIES = frozenset({"host_ai","network","archive_download","mcp","github_write",
                          "native_forms","gui","cli","config","workspace_read",
@@ -37,7 +37,11 @@ def negotiate(reports=None, *, verified_probes=None):
 def first_run(capabilities, *, idea=None, preference="auto", github_opt_in=False,
               language="zh-TW", has_references=False, requested_mode=None, requested_module=None):
     """Return a beginner-friendly plan; no installation or external action."""
-    message_language = resource_language(language)
+    message_language = choose(language)
+    from .presentation import words,LIMITATIONS
+    from .interaction import MODULE_NAMES
+    tr=words(language)
+    common=message_language if message_language in ('en','zh-TW','zh-CN') else 'en'
     if type(github_opt_in) is not bool:
         raise ValueError("GitHub consent must be boolean")
     if set(capabilities)-CAPABILITIES:
@@ -52,13 +56,19 @@ def first_run(capabilities, *, idea=None, preference="auto", github_opt_in=False
                 "仅提供文字交接，不宣称已生成文件", "程序测试尚未执行"),
       "en": ("Explore product ideas", "Plan the requested product", "Provide market sources; live research is unverified",
              "Text handover only; no file creation claimed", "Script tests not run")
-    }[message_language]
+    }[common]
+    if language not in ('en','zh-TW','zh-CN'):
+        labels=(MODULE_NAMES[language][1],tr['requirements'],*LIMITATIONS[language])
     mode = task_route(idea, has_references=has_references, requested_mode=requested_mode, requested_module=requested_module)
     mode_labels = {
         'zh-TW': ('審查參考文件', '審查批次任務', '檢查既有商品', '診斷失敗', '規劃基準測試', '檢查發行閘門', '審查回饋'),
         'zh-CN': ('审查参考文件', '审查批次任务', '检查现有商品', '诊断失败', '规划基准测试', '检查发布关卡', '审查反馈'),
         'en': ('Review reference documents', 'Review batch jobs', 'Inspect existing product', 'Diagnose failure', 'Plan benchmark', 'Review release gates', 'Review feedback'),
-    }[message_language]
+    }[common]
+    if language not in ('en','zh-TW','zh-CN'):
+        names=MODULE_NAMES[language]
+        mode_labels=(tr['refs']+' / '+tr['status_review'],tr['jobs']+' / '+tr['status_review'],
+                     names[4],names[7],names[6]+' / '+tr['requirements'],names[10]+' / '+tr['status_review'],names[12])
     ref, batch, inspect, repair, benchmark, release, maintain = mode_labels
     actions = {'DISCOVER':labels[0], 'CREATE':ref if has_references else labels[1],
                'REFERENCE_INTAKE':ref, 'BATCH':batch, 'CONVERT':inspect, 'UPGRADE':inspect,
@@ -69,7 +79,7 @@ def first_run(capabilities, *, idea=None, preference="auto", github_opt_in=False
     if not plan["can_run_scripts"]: limitations.append(labels[4])
     return {**plan,"schema_version":1,"mode":mode["mode"], "mode_route":mode,
             "idea":mode["idea"],
-            "next_action":({"zh-TW":"確認所選模組的任務範圍","zh-CN":"确认所选模块的任务范围","en":"Review selected module scope"}[message_language] if requested_module is not None else actions[mode["mode"]]),
+            "next_action":(tr["scope"] if requested_module is not None else actions[mode["mode"]]),
             "limitations":limitations,"requires_installation":False,
             "approval_required_before_production":True,
             "language":language,"message_language":message_language,

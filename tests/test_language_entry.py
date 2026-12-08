@@ -16,7 +16,7 @@ class LanguageEntryTests(unittest.TestCase):
         self.assertEqual(r['step'],'SELECT_LANGUAGE');self.assertFalse(calls)
     def test_confirmed_host(self):
         r=launch('chatgpt',confirmed_language='ja',idea='Example',probes={'network':lambda:True})
-        self.assertTrue(r['can_research_live']);self.assertTrue(r['approval_required_before_production']);self.assertEqual(r['message_language'],'en');self.assertEqual(r['language'],'ja')
+        self.assertTrue(r['can_research_live']);self.assertTrue(r['approval_required_before_production']);self.assertEqual(r['message_language'],'ja');self.assertEqual(r['language'],'ja')
     def test_cli_setup(self):
         with tempfile.TemporaryDirectory() as tmp:
             def call(*args,confirm=None):

@@ -94,6 +94,11 @@ class PresentationTests(unittest.TestCase):
                     label=next(w for w in walk(panel) if isinstance(w,ttk.Label) and '[language]' in w['text'])
                     self.assertEqual(label.grid_info()['column'],2)
                 self.assertTrue(any(isinstance(w,ttk.Button) and w['text']==words(lang)['run'] for w in walk(panel)))
+                combo=next(w for w in walk(panel) if isinstance(w,ttk.Combobox) and any(v.endswith('[market-research]') for v in w['values']))
+                combo.set(next(v for v in combo['values'] if v.endswith('[competitor]')))
+                button.invoke();root.update()
+                result=json.loads(next(w for w in walk(panel) if isinstance(w,tk.Text)).get('1.0','end'))
+                self.assertEqual(result['module'],'competitor');self.assertFalse(result['production_authorized'])
                 frame.destroy()
             save_preferences(profile,{'language':'en','language_confirmed':True,'product_language':'de','research_language':'ja'})
             frame=build_window(root,c);root.update()
@@ -104,3 +109,26 @@ class PresentationTests(unittest.TestCase):
             self.assertEqual(after['language'],'ar');self.assertEqual(after['product_language'],'de');self.assertEqual(after['research_language'],'ja')
             self.assertEqual(c.jobs()[0]['job_id'],'a')
         finally:root.destroy()
+
+    def test_native_onboarding_and_cli_error_all_locales(self):
+        from snowrealm_factory.host_setup import first_run
+        from snowrealm_factory.host_profiles import text_entry
+        from snowrealm_factory.discovery import start_research
+        from snowrealm_factory.presentation import LIMITATIONS
+        for lang in LANGUAGES:
+            r=first_run({},language=lang)
+            self.assertEqual(r['message_language'],lang)
+            self.assertEqual(r['limitations'],LIMITATIONS[lang])
+            self.assertFalse(r['production_authorized'])
+            native=text_entry(lang,module='opportunity')
+            self.assertEqual(native['route']['module'],'opportunity')
+            self.assertTrue(native['profile']['market_first_available'])
+            plan=start_research(language=lang,answers={'skills':{'status':'NONE'}},limits={'budget_minor':0,'currency':'USD','free_ai_only':True})
+            self.assertEqual(plan['research_status'],'BLOCKED_LIVE_RESEARCH')
+            self.assertFalse(plan['production_authorized'])
+            out=io.StringIO();err=io.StringIO()
+            with contextlib.redirect_stdout(out),contextlib.redirect_stderr(err):
+                rc=main(['--workspace',str(self.root),'--human-language',lang,'status','missing'])
+            self.assertNotEqual(rc,0)
+            self.assertEqual(json.loads(out.getvalue())['error']['code'],'NOT_FOUND')
+            self.assertIn(error_message(lang,'NOT_FOUND'),err.getvalue())

@@ -26,7 +26,7 @@ class Controller:
         licensing.require('gui', self.license_path)
         if not args or args[0] not in allowed_commands():
             raise ValueError('unsupported local operation')
-        if len(args)>150 or any(str(a).split('=',1)[0] in ('--workspace','--license','--help','-h') for a in args[1:]):
+        if len(args)>150 or any(str(a).split('=',1)[0] in ('--workspace','--license','--human-language','--help','-h') for a in args[1:]):
             raise ValueError('global option or help not permitted in desktop operation')
         argv = ['--workspace', str(self.workspace)]
         if self.license_path is not None:
@@ -213,9 +213,10 @@ def build_operation_panel(parent, controller):
     frame=ttk.Frame(parent,padding=8);frame.pack(fill='both',expand=True)
     ttk.Label(frame,text=labels[10]).pack(anchor=edge)
     row=ttk.Frame(frame);row.pack(fill='x',pady=4)
-    module=tk.StringVar(value='opportunity')
+    module_labels={r['label']+' ['+r['id']+']':r['id'] for r in menu(lang)['modules']}
+    module=tk.StringVar(value=next(label for label,key in module_labels.items() if key=='opportunity'))
     ttk.Label(row,text=labels[0]).pack(side=side)
-    ttk.Combobox(row,textvariable=module,values=list(MODULE_GROUPS),state='readonly',width=24).pack(side=side,padx=4)
+    ttk.Combobox(row,textvariable=module,values=list(module_labels),state='readonly',width=36).pack(side=side,padx=4)
     group=tk.StringVar(value='research');command=tk.StringVar(value='discover')
     row2=ttk.Frame(frame);row2.pack(fill='x',pady=4)
     ttk.Label(row2,text=labels[2]).pack(side=side)
@@ -260,13 +261,14 @@ def build_operation_panel(parent, controller):
         command.set(choices[0]);rebuild()
     def open_module():
         # No job ID or production action is required merely to choose a module.
-        _,route=controller.run_form('mode-route',{'module':module.get()});show(route)
-        group.set(MODULE_GROUPS[module.get()]);select_group()
+        selected=module_labels[module.get()]
+        _,route=controller.run_form('mode-route',{'module':selected});show(route)
+        group.set(MODULE_GROUPS[selected]);select_group()
         preferred={'pricing':'economics','quality':'audit','repair':'quality-diagnose',
                    'upgrade':'artifact-preview','convert':'blueprint-preview',
                    'package':'delivery-preview','maintenance':'catalog-list'}
-        if module.get() in preferred:
-            command.set(preferred[module.get()]);rebuild()
+        if selected in preferred:
+            command.set(preferred[selected]);rebuild()
         if command.get()=='discover':
             pref=load_preferences(controller.workspace/'profiles/preferences.json')
             variables['mode'].set(route['research_mode'] or 'market')

@@ -38,7 +38,7 @@ def selector(hint=None):
     return {'step': 'SELECT_LANGUAGE', 'recommended': recommended,
             'prompt': LANGUAGES[recommended][1], 'confirmed': False,
             'options': [{'code': code, 'name': name, 'direction': 'rtl' if code == 'ar' else 'ltr',
-                         'core_messages': 'PARTIAL' if code in LOCALIZED_CORE else 'ENGLISH_FALLBACK'}
+                         'core_messages': 'LOCALIZED_PRIMARY_UI' if code in LANGUAGES else 'ENGLISH_FALLBACK'}
                         for code, (name, _) in LANGUAGES.items()],
             'production_authorized': False}
 
