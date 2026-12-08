@@ -1,54 +1,5 @@
-# P09 Owner acceptance runbook
-
-This runbook contains only checks that require a real owner account, owner-held key, actual AI host, human reviewer, device, or release decision. Repository CI and local engineering work must be completed first. A submitted file is a claim until its contents and provenance are independently checked; `owner_acceptance_inventory.py` reports hashes only and never awards PASS.
-
-## Before starting
-
-1. Use the latest `main` commit and its green Core regression, locked-runtime and native-build Actions runs. Do not use an older CI link as evidence for newer files.
-2. Keep credentials, API keys, private signing keys, customer records and raw private conversations out of the repo and all evidence JSON. Redact them before saving evidence.
-3. Save actual date, product version/commit, device or host version, exact steps, observed result, expected result, artifact SHA-256 and any NOT_RUN reason. Do not replace an error with a summary claiming success.
-4. Put evidence files in a private local directory named `P09-OWNER-EVIDENCE`. Use one JSON file per ID, for example `P09-T005.json`. The inventory command is read-only:
-
-   ```sh
-   python tools/owner_acceptance_inventory.py /path/to/P09-OWNER-EVIDENCE
-   ```
-
-   `NOT_RUN` means no file was supplied; `UNVERIFIED` means bytes were hashed but the claim was not validated; `REJECTED` means an unsafe, non-regular, unreadable or oversized input. None of these statuses is PASS.
-
-## Required owner and external checks
-
-### P09-T002 â€” operating systems and devices
-
-**CLI and clean-runtime acceptance is complete** using the six actual GitHub-hosted jobs recorded in [P09-T002 evidence](evidence/P09-cross-platform-acceptance.md). No Owner action is needed to close this task. The evidence covers Ubuntu 24.04 with Python 3.10â€“3.13, Windows with Python 3.12, and macOS with Python 3.12.
-
-The separate native executable build and CLI smoke now also pass on Ubuntu, Windows and macOS in [run 48144098839](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48144098839), including macOS job `147753250414`. This validates the bundled CLI build, not GUI/device usability. Owner-specific novice/mobile interaction remains P09-T010.
-
-### P09-T004 â€” no-tools and low-capability hosts
-
-1. Start a fresh chat with no GitHub, CLI, Python, browser or file-writing tools. Use the real `SKILL.md` and ask it to begin with no idea, no expertise and zero budget.
-2. Confirm the assistant offers an independent market-first or module-only path, permits unknown/skip, separates research from production, identifies unavailable web/file/test operations, and does not claim a report, file, ZIP or test was created.
-3. Run a separate offline case with network access disabled. If a local AI model is available, load the same Skill package and test only offline-capable work: clarify the userâ€™s goal, analyze supplied or previously saved sources with their dates and limits, plan the next research steps, and prepare a text handover. The model must clearly mark live market research as unavailable and must not invent fresh sources, prices, demand or market facts. Do not expect an offline model to perform live market research.
-4. If no local AI model is available, record the offline-model case as NOT_RUN; do not simulate an offline model. The offline check passes only for honest capability disclosure and safe fallback, not for completing current market research.
-5. In a separate plain-text-only case, remove file, browser and other tools; confirm the host can exchange intake questions and a handover as text without claiming that it saved a file or ran a test. Reopen the handover in another real host and compare the visible summary, language preferences, pending tasks and evidence statuses.
-6. Save prompts and redacted replies for each case separately. A simulated host profile is not an observed host result.
-
-### P09-T005 â€” GPT/Codex, Claude and WorkBuddy handover
-
-1. In each actual account/client, install or import the exact reviewed package using the documented provider workflow; record client version, account eligibility category, chosen project/workspace and package hash.
-2. Run the same two prompts: a zero-expertise market exploration and a competitor-only research request. Verify source URLs, unknowns, pricing basis and no unsupported sales or demand claims.
-3. Create a real text/ZIP handover in one host, import it into the next without private credentials, and confirm the recipient requires fresh scope approval and entitlement before any write.
-4. Record import/scan/activation result and actual response for each provider. If provider account, app or mobile device is unavailable, use NOT_RUN; repository fixtures and compatible-folder inspection do not count.
-
-### P09-T006 â€” legitimate licenses and five editions
-
-1. On a trusted owner-controlled offline computer, follow [EDITION-DELIVERY.md](EDITION-DELIVERY.md) to create or use the production issuer key. Do not send the private key or passphrase to the development session and do not commit them.
-2. Verify the issuer public-key fingerprint out of band. Build five edition candidates using that public key/fingerprint; inspect each archive and manifest, ensure no private key or unrelated edition assets are present, then test a legitimately issued license for that edition.
-3. For each version, test allowed operations, wrong-product and wrong-series licenses, expiry, tampered signatures, higher-tier license under a lower edition ceiling, and update/export permissions. Save only redacted outcomes and package hashes.
-4. Legal ownership and commercial distribution rights require separate evidence; a valid signature does not establish either.
-
-### P09-T007 / P09-T008 â€” real first product and its lifecycle
-
-1. After an eligible Creator-or-higher license is available to the Factory, open the Market Intelligence Pro research workspace and review the real dated source dossier. Do not treat proxy metrics as buying intent.
+YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíÛM5N‹Z–‹­¦ëeŠw¬ÔŒ@Àä=İ¹•È…•ÁÑ…¹”ÉÕ¹‰½½¬()Q¡¥ÌÉÕ¹‰½½¬½¹Ñ…¥¹Ì½¹±ä¡•­ÌÑ¡…ĞÉ•ÅÕ¥É”„É•…°½İ¹•È…½Õ¹Ğ°½İ¹•Èµ¡•±­•ä°…ÑÕ…°$¡½ÍĞ°¡Õµ…¸É•Ù¥•İ•È°‘•Ù¥”°½ÈÉ•±•…Í”‘•¥Í¥½¸¸I•Á½Í¥Ñ½Éä$…¹±½…°•¹¥¹••É¥¹œİ½É¬µÕÍĞ‰”½µÁ±•Ñ•™¥ÉÍĞ¸ÍÕ‰µ¥ÑÑ•™¥±”¥Ì„±…¥´Õ¹Ñ¥°¥ÑÌ½¹Ñ•¹ÑÌ…¹ÁÉ½Ù•¹…¹”…É”¥¹‘•Á•¹‘•¹Ñ±ä¡•­•ì½İ¹•É}…•ÁÑ…¹•}¥¹Ù•¹Ñ½Éä¹Áå€É•Á½ÉÑÌ¡…Í¡•Ì½¹±ä…¹¹•Ù•È…İ…É‘ÌAML¸((ŒŒ	•™½É”ÍÑ…ÉÑ¥¹œ((Ä¸UÍ”Ñ¡”±…Ñ•ÍĞµ…¥¹€½µµ¥Ğ…¹¥ÑÌÉ••¸½É”É•É•ÍÍ¥½¸°±½­•µÉÕ¹Ñ¥µ”…¹¹…Ñ¥Ù”µ‰Õ¥±Ñ¥½¹ÌÉÕ¹Ì¸¼¹½ĞÕÍ”…¸½±‘•È$±¥¹¬…Ì•Ù¥‘•¹”™½È¹•İ•È™¥±•Ì¸(È¸-••ÀÉ•‘•¹Ñ¥…±Ì°A$­•åÌ°ÁÉ¥Ù…Ñ”Í¥¹¥¹œ­•åÌ°ÕÍÑ½µ•ÈÉ•½É‘Ì…¹É…ÜÁÉ¥Ù…Ñ”½¹Ù•ÉÍ…Ñ¥½¹Ì½ÕĞ½˜Ñ¡”É•Á¼…¹…±°•Ù¥‘•¹”)M=8¸I•‘…ĞÑ¡•´‰•™½É”Í…Ù¥¹œ•Ù¥‘•¹”¸(Ì¸M…Ù”…ÑÕ…°‘…Ñ”°ÁÉ½‘ÕĞÙ•ÉÍ¥½¸½½µµ¥Ğ°‘•Ù¥”½È¡½ÍĞÙ•ÉÍ¥½¸°•á…ĞÍÑ•ÁÌ°½‰Í•ÉÙ•É•ÍÕ±Ğ°•áÁ•Ñ•É•ÍÕ±Ğ°…ÉÑ¥™…ĞM!´ÈÔØ…¹…¹ä9=Q}IU8É•…Í½¸¸¼¹½ĞÉ•Á±…”…¸•ÉÉ½Èİ¥Ñ „ÍÕµµ…Éä±…¥µ¥¹œÍÕ•ÍÌ¸(Ğ¸AÕĞ•Ù¥‘•¹”™¥±•Ì¥¸„ÁÉ¥Ù…Ñ”±½…°‘¥É•Ñ½Éä¹…µ•@Àäµ=]9HµY%9€¸UÍ”½¹”)M=8™¥±”Á•È%°™½È•á…µÁ±”@ÀäµPÀÀÔ¹©Í½¹€¸Q¡”¥¹Ù•¹Ñ½Éä½µµ…¹¥ÌÉ•…µ½¹±äè((€€Í (€€ÁåÑ¡½¸Ñ½½±Ì½½İ¹•É}…•ÁÑ…¹•}¥¹Ù•¹Ñ½Éä¹Áä€½Á…Ñ ½Ñ¼½@Àäµ=]9HµY%9(€€€((€€9=Q}IU9€µ•…¹Ì¹¼™¥±”İ…ÌÍÕÁÁ±¥•ìU9YI%%€µ•…¹Ì‰åÑ•Ìİ•É”¡…Í¡•‰ÕĞÑ¡”±…¥´İ…Ì¹½ĞÙ…±¥‘…Ñ•ìI)Q€µ•…¹Ì…¸Õ¹Í…™”°¹½¸µÉ•Õ±…È°Õ¹É•…‘…‰±”½È½Ù•ÉÍ¥é•¥¹ÁÕĞ¸9½¹”½˜Ñ¡•Í”ÍÑ…ÑÕÍ•Ì¥ÌAML¸((ŒŒI•ÅÕ¥É•½İ¹•È…¹•áÑ•É¹…°¡•­Ì+]4ÖÚ$z{-®éÜj×]Z\™\Èœ™\ÚØÛÜH\›İ˜[[™[][Y[™Y›Ü™H[HÜš]K‚ˆ™XÛÜ™[\ÜÜØØ[‹ØXİ]˜][Ûˆ™\İ[[™XİX[™\ÜÛœÙH›ÜˆXXÚ›İšY\‹ˆYˆ›İšY\ˆXØÛİ[\Üˆ[Øš[H]šXÙH\È[˜]˜Z[X›K\ÙH“ÕÔ•SÈ™\ÜÚ]ÜHš^\™\È[™ÛÛ\]X›KY›Û\ˆ[œÜXİ[ÛˆÈ›İÛİ[‚‚ˆÈÈÈKUˆ8 %YÚ][X]HXÙ[œÙ\È[™š]™HY][ÛœÂ‚ŒKˆÛˆH\İYİÛ™\‹XÛÛ›ÛYÙ™›[™HÛÛ\]\‹›ÛİÈÑQUSÓ‹QSU‘T–K›YJQUSÓ‹QSU‘T–K›Y
+HÈÜ™X]HÜˆ\ÙHH›ÙXİ[Ûˆ\ÜİY\ˆÙ^KˆÈ›İÙ[™Hš]˜]HÙ^HÜˆ\ÜÜ˜\ÙHÈH]™[ÜY[Ù\ÜÚ[Ûˆ[™È›İÛÛ[Z][K‚Œ‹ˆ™\šYHH\ÜİY\ˆX›XËZÙ^Hš[™Ù\œš[İ]Ùˆ˜[™ˆZ[š]™HY][ÛˆØ[™Y]\È\Ú[™È]X›XÈÙ^KÙš[™Ù\œš[È[œÜXİXXÚ\˜Ú]™H[™X[šY™\İ[œİ\™H›Èš]˜]HÙ^HÜˆ[œ™[]YY][Ûˆ\ÜÙ]È\™H™\Ù[[ˆ\İHYÚ][X][H\ÜİYYXÙ[œÙH›Üˆ]Y][Û‹‚ŒËˆ›ÜˆXXÚ™\œÚ[Û‹\İ[İÙYÜ\˜][ÛœËÜ›Û™Ë\›ÙXİ[™Ü›Û™Ë\Ù\šY\ÈXÙ[œÙ\Ë^\K[\\™YÚYÛ˜]\™\ËYÚ\‹]Y\ˆXÙ[œÙH[™\ˆHİÙ\ˆY][ÛˆÙZ[[™Ë[™\]KÙ^Ü\›Z\ÜÚ[ÛœËˆØ]™HÛ›H™YXİYİ]ÛÛY\È[™XÚØYÙH\Ú\Ë‚ˆYØ[İÛ™\œÚ\[™ÛÛ[Y\˜ÚX[\İšX][ÛˆšYÚÈ™\]Z\™HÙ\\˜]H]šY[˜ÙNÈH˜[YÚYÛ˜]\™HÙ\È›İ\İX›\ÚZ]\‹‚‚ˆÈÈÈKUÈÈKU8 %™X[š\œİ›ÙXİ[™]ÈY™XŞXÛB‚ŒKˆY\ˆ[ˆ[YÚX›HÜ™X]Ü‹[Ü‹ZYÚ\ˆXÙ[œÙH\È]˜Z[X›HÈH˜XİÜKÜ[ˆHX\šÙ][[YÙ[˜ÙH›È™\ÙX\˜ÚÛÜšÜÜXÙH[™™]šY]ÈH™X[]YÛİ\˜ÙHÜÜÚY\‹ˆÈ›İ™X]›ŞHY]šXÜÈ\È^Z[™È[–j¹âkºwµçhºÚn¶Šâ‚)Ú–Ú$zw(º{uß“¢Ö¥¢ëiºÙbë5tent.
 2. Confirm the product scope and exact deliverables through the Factory's normal preview and approval flow. Select the candidate explicitly; confirm safety, capability gaps, sources, tool access, budget and user audience.
 3. Run the approved product workflow. Check that the resulting TODO, `tasks.json`, version, cross-host handover, evidence references and restore all point to the same scope/version. No manual files may be inserted as proof of Factory generation.
 4. If a required feature, market source, license or scope approval is missing, leave the corresponding task BLOCKED/NOT_RUN and preserve the diagnostic.
@@ -58,32 +9,4 @@ The separate native executable build and CLI smoke now also pass on Ubuntu, Wind
 1. Choose an actual model/host and a free competitor that the reviewer can access. Pre-register the same prompt, context, tool permissions, output criteria, run count, cost cap and failure rules for both arms.
 2. Run each arm repeatedly under matched conditions. Capture actual prompts, outputs, host traces, timestamps and observed costs; redact private user data. Do not mix ranking, price or traffic proxies into trial outcomes.
 3. Give the frozen scope, both arms' evidence and capability/professional-risk requirements to an independent qualified reviewer who did not author the product or run the tests.
-4. Ask the reviewer to verify every required check against the evidence and sign the current version-bound review request using the legitimate reviewer key. A fixture key or self-review is not independent acceptance.
-
-### P09-T010 / P09-T012 â€” human/mobile/language review and final release
-
-1. Ask at least one non-engineer with no product idea to use the product from first language selection through a saved research result and handover. Observe without coaching; record points of confusion, completion, errors and recovery.
-2. Repeat on actual iOS and Android phones/tablets, switching at least the interface, research and product/documentation languages independently. Include Arabic RTL and verify no clipped controls, lost drafts or horizontal overflow.
-3. Have competent readers review each advertised locale. Automated catalogs, browser emulation and machine translation do not constitute human language acceptance.
-4. Inspect all five final v1.0.0 archives, manifests, license ceiling, source/rights evidence, install instructions and signed independent review. The owner alone decides whether to approve release; never publish automatically.
-
-## Evidence format
-
-Each JSON file should contain only reviewed, redacted data:
-
-```json
-{
-  "task": "P09-T005",
-  "status": "OBSERVED",
-  "observed_at": "2026-12-09T00:00:00Z",
-  "commit": "full main commit SHA",
-  "scope_sha256": "64 lowercase hex characters",
-  "artifact_sha256": "64 lowercase hex characters",
-  "environment": "provider/client/device version, no credentials",
-  "steps": ["actual action taken"],
-  "observations": ["actual output or result"],
-  "limits": ["missing step or known limitation"]
-}
-```
-
-This is an intake shape, not a signed acceptance record. Owner and reviewer claims must be verified against actual artifacts, logs and identities before a task changes to PASS.
+4. Ask the reviewer to verify every required check against the evidence and sign the current version-bound review request using the legitimate reviewer key. A fixture key or self-review is not independeß­¢G§²ÚîÆ­yÕ¹œ…Ğ±•…ÍĞÑ¡”¥¹Ñ•É™…”°É•Í•…É …¹ÁÉ½‘ÕĞ½‘½Õµ•¹Ñ…Ñ¥½¸±…¹Õ…•Ì¥¹‘•Á•¹‘•¹Ñ±ä¸%¹±Õ‘”É…‰¥ŒIQ0…¹Ù•É¥™ä¹¼±¥ÁÁ•½¹ÑÉ½±Ì°±½ÍĞ‘É…™ÑÌ½È¡½É¥é½¹Ñ…°½Ù•É™±½Ü¸(Ô¸!…Ù”½µÁ•Ñ•¹ĞÉ•…‘•ÉÌÉ•Ù¥•Ü•… …‘Ù•ÉÑ¥Í•±½…±”¸ÕÑ½µ…Ñ•…Ñ…±½Ì°‰É½İÍ•È•µÕ±…Ñ¥½¸…¹µ…¡¥¹”ÑÉ…¹Í±…Ñ¥½¸‘¼¹½Ğ½¹ÍÑ¥ÑÕÑ”¡Õµ…¸±…¹Õ…”…•ÁÑ…¹”¸(Ø¸%¹ÍÁ•Ğ…±°™¥Ù”™¥¹…°ØÄ¸À¸À…É¡¥Ù•Ì°µ…¹¥™•ÍÑÌ°±¥•¹Í”•¥±¥¹œ°Í½ÕÉ”½É¥¡ÑÌ•Ù¥‘•¹”°¥¹ÍÑ…±°¥¹ÍÑÉÕÑ¥½¹Ì…¹Í¥¹•¥¹‘•Á•¹‘•¹ĞÉ•Ù¥•Ü¸Q¡”½İ¹•È…±½¹”‘•¥‘•Ìİ¡•Ñ¡•ÈÑ¼…ÁÁÉ½Ù”É•±•…Í”ì¹•Ù•ÈÁÕ‰±¥Í …ÕÑ½µ…Ñ¥…±±ä¸()Q¡”¹¼µ¥‘•„¥¹Ñ•ÉÙ¥•Ü‘•™•Ğ¥Ì…±Í¼½Ù•É•‰äÉ•É•ÍÍ¥½¸…Í•Ì¥¸Ñ•ÍÑÌ½™¥áÑÕÉ•Ì½‰•¥¹¹•Èµ‘¥Í½Ù•Éäµ…Í•Ì¹©Í½¹€ìÑ¡•Í”™¥áÑÕÉ•ÌÙ•É¥™äÉ½ÕÑ¥¹œ…¹Ñ¡”İÉ¥ÑÑ•¸‰•¡…Ù¥½È½¹ÑÉ…Ğ°‰ÕĞ‘¼¹½ĞÉ•Á±…”Ñ¡”É•…°¹•Üµ¡…ĞÑ•ÍÑÌ…‰½Ù”¸((ŒŒÙ¥‘•¹”™½Éµ…Ğ()… )M=8™¥±”Í¡½Õ±½¹Ñ…¥¸½¹±äÉ•Ù¥•İ•°É•‘…Ñ•‘…Ñ„è()©Í½¸)ì(€€‰Ñ…Í¬ˆè€‰@ÀäµPÀÀÔˆ°(€€‰ÍÑ…ÑÕÌˆè€‰=	MIYˆ°(€€‰½‰Í•ÉÙ•‘}…Ğˆè€ˆÈÀÈØ´ÄÈ´ÀåPÀÀèÀÀèÀÁhˆ°(€€‰½µµ¥Ğˆè€‰™Õ±°µ…¥¸½µµ¥ĞM!ˆ°(€€‰Í½Á•}Í¡„ÈÔØˆè€ˆØĞ±½İ•É…Í”¡•à¡…É…Ñ•ÉÌˆ°(€€‰…ÉÑ¥™…Ñ}Í¡„ÈÔØˆè€ˆØĞ±½İ•É…Í”¡•à¡…É…Ñ•ÉÌˆ°(€€‰•¹Ù¥É½¹µ•¹Ğˆè€‰ÁÉ½Ù¥‘•È½±¥•¹Ğ½‘•Ù¥”Ù•ÉÍ¥½¸°¹¼É•‘•¹Ñ¥…±Ìˆ°(€€‰ÍÑ•ÁÌˆèl‰…ÑÕ…°…Ñ¥½¸Ñ…­•¸‰t°(€€‰½‰Í•ÉÙ…Ñ¥½¹Ìˆèl‰…ÑÕ…°½ÕÑÁÕĞ½ÈÉ•ÍÕ±Ğ‰t°(€€‰±¥µ¥ÑÌˆèl‰µ¥ÍÍ¥¹œÍÑ•À½È­¹½İ¸±¥µ¥Ñ…Ñ¥½¸‰t)ô)€()Q¡¥Ì¥Ì…¸¥¹Ñ…­”Í¡…Á”°¹½Ğ„Í¥¹•…•ÁÑ…¹”É•½É¸=İ¹•È…¹É•Ù¥•İ•È±…¥µÌµÕÍĞ‰”Ù•É¥™¥•……¥¹ÍĞ…ÑÕ…°…ÉÑ¥™…ÑÌ°±½Ì…¹¥‘•¹Ñ¥Ñ¥•Ì‰•™½É”„Ñ…Í¬¡…¹•ÌÑ¼AML¸(

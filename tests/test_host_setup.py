@@ -7,8 +7,16 @@ class HostSetupTests(unittest.TestCase):
     def test_no_tools(self):
         p=first_run(negotiate())
         self.assertEqual((p['mode'],p['storage'],p['interaction']),('DISCOVER','text','text'))
+        self.assertEqual(p['step'],'DISCOVERY_INTERVIEW')
+        self.assertFalse(p['discovery_interview']['research_allowed'])
+        self.assertEqual(p['discovery_interview']['prior_context'],'UNCONFIRMED_UNTIL_USER_CONFIRMS')
         self.assertEqual(len(p['limitations']),3)
         self.assertFalse(p['requires_installation'])
+    def test_explicit_module_bypasses_beginner_interview(self):
+        p=first_run(negotiate(),requested_module='market-research')
+        self.assertEqual(p['step'],'REVIEW_MODULE_SCOPE')
+        self.assertFalse(p['discovery_interview']['required'])
+        self.assertTrue(p['discovery_interview']['research_allowed'])
     def test_untrusted_claim(self):
         p=first_run(negotiate({'github_write':'VERIFIED'}),github_opt_in=True)
         self.assertEqual(p['storage'],'text')
@@ -31,7 +39,7 @@ class HostSetupTests(unittest.TestCase):
         self.assertEqual([c[k] for k in ['network','mcp','gui']],['UNKNOWN','UNAVAILABLE','UNKNOWN'])
     def test_native_forms(self):
         p=first_run(negotiate(verified_probes={'native_forms':lambda:True}),language='en')
-        self.assertEqual(p['interaction'],'native_forms');self.assertEqual(p['next_action'],'Explore product ideas')
+        self.assertEqual(p['interaction'],'native_forms');self.assertEqual(p['next_action'],'Start guided opportunity interview')
     def test_invalid(self):
         with self.assertRaises(ValueError): negotiate({'fake':'VERIFIED'})
         with self.assertRaises(ValueError): first_run({},github_opt_in='false')

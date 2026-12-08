@@ -1,103 +1,31 @@
-"""Host delivery structure and actual safe project placement tests.
+YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíÛM5N‹Z–‹­¦ëeŠw¬Ôˆˆ‰!½ÍĞ‘•±¥Ù•ÉäÍÑÉÕÑÕÉ”…¹…ÑÕ…°Í…™”ÁÉ½©•ĞÁ±…•µ•¹ĞÑ•ÍÑÌ¸()…¹‘¥‘…Ñ”…É¡¥Ù”…¹™¥±•ÍåÍÑ•´Á±…•µ•¹Ğ¹•Ù•È¥µÁ±äÁÉ½Ù¥‘•È…Ñ¥Ù…Ñ¥½¸¸(ˆˆˆ)¥µÁ½ÉĞ½¹Ñ•áÑ±¥ˆ)¥µÁ½ÉĞ¡…Í¡±¥ˆ)¥µÁ½ÉĞ¥µÁ½ÉÑ±¥ˆ¹ÕÑ¥°)¥µÁ½ÉĞ¥¼)¥µÁ½ÉĞ©Í½¸)™É½´Á…Ñ¡±¥ˆ¥µÁ½ÉĞA…Ñ )¥µÁ½ÉĞÑ•µÁ™¥±”)¥µÁ½ÉĞÕ¹¥ÑÑ•ÍĞ)™É½´Õ¹¥ÑÑ•ÍĞ¹µ½¬¥µÁ½ÉĞÁ…Ñ )¥µÁ½ÉĞé¥Á™¥±”()™É½´Í¹½İÉ•…±µ}™…Ñ½Éä¹½É•}±¤¥µÁ½ÉĞµ…¥¸)™É½´Í¹½İÉ•…±µ}™…Ñ½Éä¹¡½ÍÑ}ÁÉ½™¥±•Ì¥µÁ½ÉĞÁÉ½™¥±”±½µÁ…Ñ¥‰¥±¥Ñä±Ñ•áÑ}•¹ÑÉä±95±AI=)Q}%IL±UA1=L)™É½´Í¹½İÉ•…±µ}™…Ñ½Éä¹¡½ÍÑ}…‘…ÁÑ•È¥µÁ½ÉĞ!=MQL)™É½´Í¹½İÉ•…±µ}™…Ñ½Éä¹±½…±•Ì¥µÁ½ÉĞ19UL()I==PõA…Ñ ¡}}™¥±•}|¤¹É•Í½±Ù” ¤¹Á…É•¹ÑÍlÅt)ÍÁ•Œõ¥µÁ½ÉÑ±¥ˆ¹ÕÑ¥°¹ÍÁ•}™É½µ}™¥±•}±½…Ñ¥½¸ ¡½ÍÑ}¹…Ñ¥Ù•}­¥Ğœ±I==P¼Á…­…¥¹œ½‰Õ¥±‘}¡½ÍÑ}­¥Ğ¹Áäœ¤)­¥Ğõ¥µÁ½ÉÑ±¥ˆ¹ÕÑ¥°¹µ½‘Õ±•}™É½µ}ÍÁ•Œ¡ÍÁ•Œ¤íÍÁ•Œ¹±½…‘•È¹•á•}µ½‘Õ±”¡­¥Ğ¤(()±…ÍÌ!½ÍÑ•±¥Ù•ÉåQ•ÍÑÌ¡Õ¹¥ÑÑ•ÍĞ¹Q•ÍÑ…Í”¤è(€€€‘•˜Í•ÑUÀ¡Í•±˜¤è(€€€€€€€ÑµÀõÑ•µÁ™¥±”¹Q•µÁ½É…Éå¥É•Ñ½Éä ¤íÍ•±˜¹…‘‘±•…¹ÕÀ¡ÑµÀ¹±•…¹ÕÀ¤íÍ•±˜¹É½½ĞõA…Ñ ¡ÑµÀ¹¹…µ”¤(€€€‘•˜Ñ•ÍÑ}…±±}¡½ÍÑ}ÁÉ½™¥±•Í}¹•Ù•É}…ÍÍ•ÉÑ}…•ÍÌ¡Í•±˜¤è(€€€€€€€Í•±˜¹…ÍÍ•ÉÑÅÕ…°¡íÉl¡½ÍĞt™½ÈÈ¥¸½µÁ…Ñ¥‰¥±¥Ñä ¥ô±Í•Ğ¡!=MQL¤¤(€€€€€€€™½È¡½ÍĞ¥¸!=MQLè(€€€€€€€€€€€ÀõÁÉ½™¥±”¡¡½ÍĞ¤(€€€€€€€€€€€Í•±˜¹…ÍÍ•ÉÑ…±Í”¡Ál…ÕÑ½µ…Ñ¥}¥¹ÍÑ…±°t¤íÍ•±˜¹…ÍÍ•ÉÑ…±Í”¡Ál…ÕÑ½µ…Ñ¥}ÕÁ±½…t¤(€€€€€€€€€€€™½È­•ä¥¸€ ¥¹ÍÑ…±±…Ñ¥½¹}ÍÑ…ÑÕÌœ°ÑÉ¥•É}ÍÑ…ÑÕÌœ°ÍÉ¥ÁÑ}ÍÑ…ÑÕÌœ°½ÕÑÁÕÑ}ÍÑ…ÑÕÌœ°¡½ÍÑ}…•ÁÑ…¹”œ¤è(€€€€€€€€€€€€€€€Í•±˜¹…ÍÍ•ÉÑÅÕ…°¡Ám­•åt°9=Q}IU8œ¤(€€€€€€€Í•±˜¹…ÍÍ•ÉÑÅÕ…°¡ÁÉ½™¥±” ½‘•àœ¥lÁÉ½©•Ñ}Á…É•¹Ğt°œ¹…•¹ÑÌ½Í­¥±±Ìœ¤(€€€€€€€Í•±˜¹…ÍÍ•ÉÑÅÕ…°£]4ÖÚ$z{-®éÜj×İÉÙš[\É×Kš][\Ê
+N‚ˆÙ[‹˜\ÜÙ\\]X[
+\ÚX‹œÚLMŠ
+\İ[˜][Û‹Û˜[YJKœ™XYØ]\Ê
+JKš^YÙ\İ
 
-A candidate archive and filesystem placement never imply provider activation.
-"""
-import contextlib
-import hashlib
-import importlib.util
-import io
-import json
-from pathlib import Path
-import tempfile
-import unittest
-from unittest.mock import patch
-import zipfile
+K™XÛÜ™ÉÜÚLM‰×JBˆ™Y›Ü™OJ\İ[˜][Û‹ÉÔÒÒS›Y	ÊKœ™XYØ]\Ê
+BˆÚ]Ù[‹˜\ÜÙ\˜Z\Ù\Êš[Q^\İÑ\œ›ÜŠNšÚ]š[œİ[Ü›Ú™Xİ
+Üİ›Ú™XİÛÛ™š\›O[[X™HÎ•YJBˆÙ[‹˜\ÜÙ\\]X[
 
-from snowrealm_factory.core_cli import main
-from snowrealm_factory.host_profiles import profile,compatibility,text_entry,NAME,PROJECT_DIRS,UPLOADS
-from snowrealm_factory.host_adapter import HOSTS
-from snowrealm_factory.locales import LANGUAGES
+\İ[˜][Û‹ÉÔÒÒS›Y	ÊKœ™XYØ]\Ê
+K™Y›Ü™JBˆYˆ\İÜ›Ú™XİÙ\İ[˜][Û—ØÚ[™ÙYØ]ØÛÛ™š\›X][ÛŠÙ[ŠN‚ˆ›Ú™Xİ\Ù[‹œ›ÛİÉÜ›Ú™Xİ	ÎÜ›Ú™Xİ›ZÙ\Š
+Bˆ\™Ù]\›Ú™XİÉË˜YÙ[ËÜÚÚ[ÉËÓSQBˆYˆ™\XÙJÊN‚ˆ\™Ù]›ZÙ\Š\™[ÏUYJNÊ\™Ù]Éİ\Ù\‹	ÊKÜš]Wİ^
+	Ü™\Ù\™IÊNÜ™]\›ˆYBˆÚ]Ù[‹˜\ÜÙ\˜Z\Ù\Êš[Q^\İÑ\œ›ÜŠNšÚ]š[œİ[Ü›Ú™Xİ
+	ØÛÙ^	Ë›Ú™XİÛÛ™š\›O\™\XÙJBˆÙ[‹˜\ÜÙ\\]X[
 
-ROOT=Path(__file__).resolve().parents[1]
-spec=importlib.util.spec_from_file_location('host_native_kit',ROOT/'packaging/build_host_kit.py')
-kit=importlib.util.module_from_spec(spec);spec.loader.exec_module(kit)
+\™Ù]Éİ\Ù\‹	ÊKœ™XYİ^
 
-
-class HostDeliveryTests(unittest.TestCase):
-    def setUp(self):
-        tmp=tempfile.TemporaryDirectory();self.addCleanup(tmp.cleanup);self.root=Path(tmp.name)
-    def test_all_host_profiles_never_assert_access(self):
-        self.assertEqual({r['host'] for r in compatibility()},set(HOSTS))
-        for host in HOSTS:
-            p=profile(host)
-            self.assertFalse(p['automatic_install']);self.assertFalse(p['automatic_upload'])
-            for key in ('installation_status','trigger_status','script_status','output_status','host_acceptance'):
-                self.assertEqual(p[key],'NOT_RUN')
-        self.assertEqual(profile('codex')['project_parent'],'.agents/skills')
-        self.assertEqual(profile('claude-code')['project_parent'],'.claude/skills')
-        self.assertEqual(profile('workbuddy')['upload_layout'],'ROOT_SKILL_CANDIDATE')
-        with self.assertRaises(ValueError):profile('unknown')
-    def test_native_candidates_exact_bytes_and_format(self):
-        common=(ROOT/'SKILL.md').read_bytes()
-        for host in sorted(set(PROJECT_DIRS)|set(UPLOADS)):
-            out=self.root/(host+'-DEVELOPMENT.zip')
-            report=kit.build_native(host,out)
-            prefix=NAME+'/' if host=='claude' or host in PROJECT_DIRS else ''
-            self.assertEqual(report['host_acceptance'],'NOT_RUN')
-            self.assertFalse(report['release_authorized'])
-            with zipfile.ZipFile(out) as z:
-                self.assertIsNone(z.testzip())
-                entry=z.read(prefix+'SKILL.md')
-                if host=='openclaw':
-                    self.assertEqual(entry.splitlines()[3:],common.splitlines()[3:])
-                    self.assertLessEqual(len(entry.splitlines()[2].removeprefix(b'description: ')),160)
-                else:self.assertEqual(entry,common)
-                manifest=json.loads(z.read(prefix+'manifest.json'))
-                self.assertEqual(set(z.namelist()),{prefix+n for n in manifest['files']}|{prefix+'manifest.json'})
-                for n,record in manifest['files'].items():
-                    raw=z.read(prefix+n)
-                    self.assertEqual(record,{'sha256':hashlib.sha256(raw).hexdigest(),'bytes':len(raw)})
-                    self.assertFalse(n.startswith(('owner-tools/','tests/','docs/evidence/')))
-                self.assertEqual(prefix+'src/snowrealm_factory/core_cli.py' in z.namelist(),host in PROJECT_DIRS)
-                self.assertFalse(any(n.endswith('.pem') for n in z.namelist()))
-            again=self.root/(host+'-again-DEVELOPMENT.zip')
-            self.assertEqual(kit.build_native(host,again)['archive_sha256'],report['archive_sha256'])
-            with self.assertRaises(FileExistsError):kit.build_native(host,out)
-    def test_project_install_consent_and_real_bytes(self):
-        for host,parent in PROJECT_DIRS.items():
-            project=self.root/host;project.mkdir()
-            destination=project/parent/NAME
-            with self.assertRaises(PermissionError):kit.install_project(host,project,confirm=lambda _:False)
-            self.assertFalse(destination.exists())
-            proposed=[]
-            result=kit.install_project(host,project,confirm=lambda p:proposed.append(p) or True)
-            self.assertEqual(result['destination'],str(destination.resolve()))
-            self.assertEqual(result['installation_status'],'FILES_PLACED')
-            self.assertEqual(result['host_acceptance'],'NOT_RUN')
-            self.assertEqual(len(proposed),1)
-            self.assertEqual((destination/'SKILL.md').read_bytes(),kit._native_payload(host,ROOT)['SKILL.md'])
-            manifest=json.loads((destination/'manifest.json').read_text(encoding='utf-8'))
-            for name,record in manifest['files'].items():
-                self.assertEqual(hashlib.sha256((destination/name).read_bytes()).hexdigest(),record['sha256'])
-            before=(destination/'SKILL.md').read_bytes()
-            with self.assertRaises(FileExistsError):kit.install_project(host,project,confirm=lambda _:True)
-            self.assertEqual((destination/'SKILL.md').read_bytes(),before)
-    def test_project_destination_changed_at_confirmation(self):
-        project=self.root/'project';project.mkdir()
-        target=project/'.agents/skills'/NAME
-        def replace(_):
-            target.mkdir(parents=True);(target/'user.txt').write_text('preserve');return True
-        with self.assertRaises(FileExistsError):kit.install_project('codex',project,confirm=replace)
-        self.assertEqual((target/'user.txt').read_text(),'preserve')
-        self.assertFalse((target/'SKILL.md').exists())
-    def test_install_unsafe_target_and_unsupported_format(self):
-        project=self.root/'project';project.mkdir();outside=self.root/'outside';outside.mkdir()
-        # A regular file in a project-parent position is always rejected.
-        (project/'.agents').write_text('not a directory')
-        with self.assertRaises(ValueError):kit.install_project('codex',project,confirm=lambda _:True)
-        with self.assertRaises(ValueError):kit.install_project('chatgpt',outside,confirm=lambda _:True)
-        with self.assertRaises(ValueError):kit.build_native('deepseek',self.root/'deepseek-DEVELOPMENT.zip')
-        self.assertFalse((self.root/'deepseek-DEVELOPMENT.zip').exists())
+K	Ü™\Ù\™IÊBˆÙ[‹˜\ÜÙ\˜[ÙJ
+\™Ù]ÉÔÒÒS›Y	ÊK™^\İÊ
+JBˆYˆ\İÚ[œİ[İ[œØY™Wİ\™Ù]Ø[™İ[œİ\ÜYÙ›Ü›X]
+Ù[ŠN‚ˆ›Ú™Xİ\Ù[‹œ›ÛİÉÜ›Ú™Xİ	ÎÜ›Ú™Xİ›ZÙ\Š
+NÛİ]ÚYO\Ù[‹œ›ÛİÉÛİ]ÚYIÎÛİ]ÚYK›ZÙ\Š
+BˆÈH™Yİ[\ˆš[H[ˆH›Ú™Xİ\\™[ÜÚ][Ûˆ\È[Ø^\È™Z™XİY‚ˆ
+›Ú™XİÉË˜YÙ[ÉÊKÜš]Wİ^
+	Û›İH\™XİÜIÊBˆÚ]Ù[‹˜\ÜÙ\˜Z\Ù\Ê˜[YQ\œ›ÜŠNšÚ]š[œİ[Ü›Ú™Xİ
+	ØÛÙ^	Ë›Ú™XİÛÛ™š\›O[[X™HÎ•YJBˆÚ]Ù[‹˜\ÜÙ\˜Z\Ù\Ê˜[YQ\œ›ÜŠNšÚ]š[œİ[Ü›Ú™Xİ
+	ØÚ]Ü	Ëİ]ÚYKÛÛ™š\›O[[X™HÎ•YJBˆÚ]Ù[‹˜\ÜÙ\˜Z\Ù\Ê˜[YQ\œ›ÜŠNšÚ]˜Z[Û˜]]™J	ÙY\ÙYZÉËÙ[‹œ›ÛİÉÙY\ÙYZËQU‘SÔQS•š\	ÊBˆÙ[‹˜\ÜÖj¹âkºwµçhºÚn¶Šâ‚)Ú–Ú$zw(º{uóÏ¢Ö¥¢ëiºÙbë5ertFalse((self.root/'deepseek-DEVELOPMENT.zip').exists())
         self.assertEqual(list(outside.iterdir()),[])
     def test_pure_text_all_locales_no_tools_or_job(self):
         with patch('socket.socket.connect',side_effect=AssertionError('no network')),patch('subprocess.run',side_effect=AssertionError('no script')):
@@ -110,68 +38,11 @@ class HostDeliveryTests(unittest.TestCase):
                 for key in ('file_creation','script_execution','live_research','persistence','archive_download','host_acceptance'):
                     self.assertEqual(p[key],'NOT_RUN')
             r=text_entry('zh-TW',message='æˆ‘ä»€éº¼éƒ½ä¸æœƒ')
+            self.assertEqual(r['profile']['answers'],{})
+            self.assertEqual(len(r['profile']['unanswered_fields']),6)
             self.assertTrue(r['profile']['market_first_available'])
             self.assertEqual(r['profile']['ability_verification'],'NOT_RUN')
+            self.assertEqual(r['step'],'DISCOVERY_INTERVIEW')
+            self.assertFalse(r['discovery_interview']['research_allowed'])
         self.assertEqual(list(self.root.iterdir()),[])
-    def test_cli_profile_matrix_and_text(self):
-        def call(*args):
-            out=io.StringIO()
-            with contextlib.redirect_stdout(out):rc=main(['--workspace',str(self.root),*args])
-            self.assertEqual(rc,0);return json.loads(out.getvalue())
-        self.assertEqual(call('host-profile','chatgpt'),profile('chatgpt'))
-        self.assertEqual(call('host-matrix')['hosts'],compatibility())
-        self.assertEqual(call('host-text','--language','ar','--module','pricing'),text_entry('ar',module='pricing'))
-
-    def test_all_documented_project_paths(self):
-        paths={'codex':'.agents/skills','claude-code':'.claude/skills','codebuddy':'.codebuddy/skills',
-               'cursor':'.cursor/skills','gemini-cli':'.gemini/skills','opencode':'.opencode/skills',
-               'openclaw':'skills','antigravity':'.agents/skills','copilot':'.github/skills','cline':'.cline/skills'}
-        self.assertEqual(PROJECT_DIRS,paths)
-        self.assertIn('LEGACY_UNVERIFIED',profile('cursor')['documentation_scope'])
-        self.assertIn('eligible Business',profile('chatgpt')['installation_guidance'])
-        for host in HOSTS:self.assertTrue(profile(host)['text_fallback_supported'])
-
-    def test_stage_upload_real_folder_and_no_provider_claim(self):
-        for host in UPLOADS:
-            parent=self.root/host;parent.mkdir()
-            with self.assertRaises(PermissionError):kit.stage_upload(host,parent,confirm=lambda _:False)
-            self.assertFalse((parent/NAME).exists())
-            r=kit.stage_upload(host,parent,confirm=lambda _:True)
-            self.assertEqual(r['upload_status'],'NOT_RUN')
-            self.assertEqual(r['host_acceptance'],'NOT_RUN')
-            dest=parent/NAME
-            expected=kit._native_payload(host,ROOT)
-            self.assertEqual({p.relative_to(dest).as_posix() for p in dest.rglob('*') if p.is_file()},set(expected))
-            self.assertEqual({n:(dest/n).read_bytes() for n in expected},expected)
-            self.assertFalse((dest/'src').exists())
-            with self.assertRaises(FileExistsError):kit.stage_upload(host,parent,confirm=lambda _:True)
-    def test_staging_declines_conflict_and_bad_manifest(self):
-        parent=self.root/'stage';parent.mkdir()
-        def conflict(_):
-            (parent/NAME).mkdir();(parent/NAME/'user.txt').write_text('keep');return True
-        with self.assertRaises(ValueError):kit.stage_upload('chatgpt',parent,confirm=conflict)
-        self.assertEqual((parent/NAME/'user.txt').read_text(),'keep')
-        files=kit._native_payload('workbuddy',ROOT)
-        files['SKILL.md']+=b'altered'
-        with self.assertRaises(ValueError):kit._validate_payload(files,'workbuddy')
-
-    def test_portable_upload_standard_layout(self):
-        for host in ('workbuddy','chatgpt','claude'):
-            path=self.root/(host+'-portable-DEVELOPMENT.zip')
-            result=kit.build_portable_upload(host,path)
-            self.assertEqual(result['upload_status'],'NOT_RUN')
-            self.assertFalse(result['release_authorized'])
-            self.assertEqual(result['archive_layout'],'STANDARD_NAMED_FOLDER')
-            with zipfile.ZipFile(path) as z:
-                self.assertEqual(set(z.namelist()),{NAME+'/'+n for n in result['files']})
-                self.assertNotIn(NAME+'/manifest.json',z.namelist())
-                self.assertFalse(any('/src/' in n or '/tests/' in n for n in z.namelist()))
-                for n,rec in result['files'].items():
-                    raw=z.read(NAME+'/'+n);self.assertEqual(hashlib.sha256(raw).hexdigest(),rec['sha256'])
-                entry=z.read(NAME+'/SKILL.md');common=(ROOT/'SKILL.md').read_bytes()
-                if host=='workbuddy':self.assertEqual(entry.splitlines()[3:],common.splitlines()[3:])
-                else:self.assertEqual(entry,common)
-            second=self.root/(host+'-portable2-DEVELOPMENT.zip')
-            self.assertEqual(kit.build_portable_upload(host,second)['archive_sha256'],result['archive_sha256'])
-            with self.assertRaises(FileExistsError):kit.build_portable_upload(host,path)
-        with self.assertRaises(ValueError):kit.build_portable_upload('deepseek',self.root/'bad-DEVELOPMENT.zip')
+    def test_cli_profile_matrix_and_texóÏ-¢G§²ÚîÆ­yĞ‘•˜Ñ•ÍÑ}Á½ÉÑ…‰±•}ÕÁ±½…‘}ÍÑ…¹‘…É‘}±…å½ÕĞ¡Í•±˜¤è(€€€€€€€™½È¡½ÍĞ¥¸€ İ½É­‰Õ‘‘äœ°¡…ÑÁĞœ°±…Õ‘”œ¤è(€€€€€€€€€€€Á…Ñ õÍ•±˜¹É½½Ğ¼¡¡½ÍĞ¬œµÁ½ÉÑ…‰±”µY1=A59P¹é¥Àœ¤(€€€€€€€€€€€É•ÍÕ±Ğõ­¥Ğ¹‰Õ¥±‘}Á½ÉÑ…‰±•}ÕÁ±½…¡¡½ÍĞ±Á…Ñ ¤(€€€€€€€€€€€Í•±˜¹…ÍÍ•ÉÑÅÕ…°¡É•ÍÕ±ÑlÕÁ±½…‘}ÍÑ…ÑÕÌt°9=Q}IU8œ¤(€€€€€€€€€€€Í•±˜¹…ÍÍ•ÉÑ…±Í”¡É•ÍÕ±ÑlÉ•±•…Í•}…ÕÑ¡½É¥é•t¤(€€€€€€€€€€€Í•±˜¹…ÍÍ•ÉÑÅÕ…°¡É•ÍÕ±Ñl…É¡¥Ù•}±…å½ÕĞt°MQ9I}95}=1Hœ¤(€€€€€€€€€€€İ¥Ñ é¥Á™¥±”¹i¥Á¥±”¡Á…Ñ ¤…Ìèè(€€€€€€€€€€€€€€€Í•±˜¹…ÍÍ•ÉÑÅÕ…°¡Í•Ğ¡è¹¹…µ•±¥ÍĞ ¤¤±í95¬œ¼œ­¸™½È¸¥¸É•ÍÕ±Ñl™¥±•Ìuô¤(€€€€€€€€€€€€€€€Í•±˜¹…ÍÍ•ÉÑ9½Ñ%¸¡95¬œ½µ…¹¥™•ÍĞ¹©Í½¸œ±è¹¹…µ•±¥ÍĞ ¤¤(€€€€€€€€€€€€€€€Í•±˜¹…ÍÍ•ÉÑ…±Í”¡…¹ä œ½ÍÉŒ¼œ¥¸¸½È€œ½Ñ•ÍÑÌ¼œ¥¸¸™½È¸¥¸è¹¹…µ•±¥ÍĞ ¤¤¤(€€€€€€€€€€€€€€€™½È¸±É•Œ¥¸É•ÍÕ±Ñl™¥±•Ìt¹¥Ñ•µÌ ¤è(€€€€€€€€€€€€€€€€€€€É…Üõè¹É•…¡95¬œ¼œ­¸¤íÍ•±˜¹…ÍÍ•ÉÑÅÕ…°¡¡…Í¡±¥ˆ¹Í¡„ÈÔØ¡É…Ü¤¹¡•á‘¥•ÍĞ ¤±É•lÍ¡„ÈÔØt¤(€€€€€€€€€€€€€€€•¹ÑÉäõè¹É•…¡95¬œ½M-%10¹µœ¤í½µµ½¸ô¡I==P¼M-%10¹µœ¤¹É•…‘}‰åÑ•Ì ¤(€€€€€€€€€€€€€€€¥˜¡½ÍĞôôİ½É­‰Õ‘‘äœéÍ•±˜¹…ÍÍ•ÉÑÅÕ…°¡•¹ÑÉä¹ÍÁ±¥Ñ±¥¹•Ì ¥lÌét±½µµ½¸¹ÍÁ±¥Ñ±¥¹•Ì ¥lÌét¤(€€€€€€€€€€€€€€€•±Í”éÍ•±˜¹…ÍÍ•ÉÑÅÕ…°¡•¹ÑÉä±½µµ½¸¤(€€€€€€€€€€€Í•½¹õÍ•±˜¹É½½Ğ¼¡¡½ÍĞ¬œµÁ½ÉÑ…‰±”ÈµY1=A59P¹é¥Àœ¤(€€€€€€€€€€€Í•±˜¹…ÍÍ•ÉÑÅÕ…°¡­¥Ğ¹‰Õ¥±‘}Á½ÉÑ…‰±•}ÕÁ±½…¡¡½ÍĞ±Í•½¹¥l…É¡¥Ù•}Í¡„ÈÔØt±É•ÍÕ±Ñl…É¡¥Ù•}Í¡„ÈÔØt¤(€€€€€€€€€€€İ¥Ñ Í•±˜¹…ÍÍ•ÉÑI…¥Í•Ì¡¥±•á¥ÍÑÍÉÉ½È¤é­¥Ğ¹‰Õ¥±‘}Á½ÉÑ…‰±•}ÕÁ±½…¡¡½ÍĞ±Á…Ñ ¤(€€€€€€€İ¥Ñ Í•±˜¹…ÍÍ•ÉÑI…¥Í•Ì¡Y…±Õ•ÉÉ½È¤é­¥Ğ¹‰Õ¥±‘}Á½ÉÑ…‰±•}ÕÁ±½… ‘••ÁÍ••¬œ±Í•±˜¹É½½Ğ¼‰…µY1=A59P¹é¥Àœ¤(

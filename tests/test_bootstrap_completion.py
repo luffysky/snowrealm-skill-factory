@@ -1,67 +1,1 @@
-import os
-import tempfile
-import unittest
-from pathlib import Path
-from unittest.mock import patch
-from snowrealm_factory.host_adapter import HOSTS, launch
-from snowrealm_factory.host_setup import negotiate
-from snowrealm_factory.locales import LANGUAGES
-
-
-class BootstrapCompletionTests(unittest.TestCase):
-    def test_all_text_hosts(self):
-        reports = {name: 'UNAVAILABLE' for name in ('network','cli','python','shell','workspace_read','workspace_write','archive_download','github_write','mcp','native_forms','script_execution')}
-        for host in HOSTS:
-            for idea in (None, 'Invoice helper'):
-                with self.subTest(host=host, idea=idea):
-                    plan = launch(host, confirmed_language='zh-TW', reports=reports, idea=idea, preference='cli')
-                    self.assertEqual(plan['storage'], 'text')
-                    self.assertEqual(plan['interface'], 'native')
-                    self.assertEqual(plan['interaction'], 'text')
-                    self.assertEqual(plan['step'], 'CHOOSE_PRODUCT_PATH')
-                    self.assertEqual(plan['mode'], 'CREATE' if idea else 'DISCOVER')
-                    self.assertEqual(plan['live_research'], 'NOT_RUN')
-                    self.assertEqual(plan['script_tests'], 'NOT_RUN')
-                    self.assertFalse(plan['can_export_files'])
-                    self.assertFalse(plan['requires_installation'])
-                    self.assertFalse(plan['production_authorized'])
-                    self.assertEqual(plan['host_acceptance'], 'NOT_RUN')
-    def test_language_first_all_locales(self):
-        calls=[]
-        for language in LANGUAGES:
-            plan=launch('other',locale_hint=language,probes={'network':lambda:calls.append(1) or True})
-            self.assertEqual(plan['recommended'],language)
-            self.assertEqual(plan['step'],'SELECT_LANGUAGE')
-        self.assertEqual(calls,[])
-    def test_no_github_probe_without_opt_in(self):
-        calls=[]
-        probes={'github_write':lambda:calls.append('github') or True,'mcp':lambda:calls.append('mcp') or True}
-        plan=launch('other',confirmed_language='en',probes=probes)
-        self.assertEqual(calls,['mcp']);self.assertEqual(plan['skipped_probes'],['github_write'])
-        self.assertEqual(plan['storage'],'text');self.assertEqual(plan['capabilities']['mcp'],'VERIFIED')
-        plan=launch('other',confirmed_language='en',probes=probes,github_opt_in=True)
-        self.assertEqual(plan['storage'],'github');self.assertFalse(plan['production_authorized'])
-    def test_invalid_batch_does_not_execute(self):
-        calls=[]
-        with self.assertRaises(ValueError):negotiate(verified_probes={'network':lambda:calls.append(1),'invalid':lambda:True})
-        with self.assertRaises(ValueError):launch('other',confirmed_language='en',github_opt_in='yes',probes={'network':lambda:calls.append(1)})
-        self.assertEqual(calls,[])
-    @unittest.skipUnless(os.environ.get('DISPLAY'),'display unavailable')
-    def test_gui_language_confirmation(self):
-        import tkinter as tk
-        from tkinter import ttk
-        from snowrealm_factory.gui import Controller, build_language_selector
-        from snowrealm_factory.bootstrap import load_preferences
-        with tempfile.TemporaryDirectory() as tmp, patch('snowrealm_factory.licensing.verify',return_value={'edition':'creator'}):
-            controller=Controller(tmp); path=Path(tmp)/'profiles/preferences.json'; calls=[]
-            root=tk.Tk()
-            try:
-                frame=build_language_selector(root,controller,lambda:calls.append('confirmed'))
-                root.update()
-                self.assertFalse(path.exists());self.assertEqual(calls,[])
-                combo=next(w for w in frame.winfo_children() if isinstance(w,ttk.Combobox))
-                self.assertEqual(len(combo['values']),15);combo.set('æ—¥æœ¬èª')
-                next(w for w in frame.winfo_children() if isinstance(w,ttk.Button)).invoke()
-                self.assertEqual(calls,['confirmed']);self.assertTrue(load_preferences(path)['language_confirmed'])
-                self.assertEqual(load_preferences(path)['language'],'ja')
-            finally:root.destroy()
+YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éí×;N‹Z–‹­¦ëeŠw¬Õ¥µÁ½ÉĞ½Ì)¥µÁ½ÉĞÑ•µÁ™¥±”)¥µÁ½ÉĞÕ¹¥ÑÑ•ÍĞ)™É½´Á…Ñ¡±¥ˆ¥µÁ½ÉĞA…Ñ )™É½´Õ¹¥ÑÑ•ÍĞ¹µ½¬¥µÁ½ÉĞÁ…Ñ )™É½´Í¹½İÉ•…±µ}™…Ñ½Éä¹¡½ÍÑ}…‘…ÁÑ•È¥µÁ½ÉĞ!=MQL°±…Õ¹ )™É½´Í¹½İÉ•…±µ}™…Ñ½Éä¹¡½ÍÑ}Í•ÑÕÀ¥µÁ½ÉĞ¹•½Ñ¥…Ñ”)™É½´Í¹½İÉ•…±µ}™…Ñ½Éä¹±½…±•Ì¥µÁ½ÉĞ19UL(()±…ÍÌ	½½ÑÍÑÉ…Á½µÁ±•Ñ¥½¹Q•ÍÑÌ¡Õ¹¥ÑÑ•ÍĞ¹Q•ÍÑ…Í”¤è(€€€‘•˜Ñ•ÍÑ}…±±}Ñ•áÑ}¡½ÍÑÌ¡Í•±˜¤è(€€€€€€€É•Á½ÉÑÌ€ôí¹…µ”è€U9Y%1	1œ™½È¹…µ”¥¸€ ¹•Ñİ½É¬œ°±¤œ°ÁåÑ¡½¸œ°Í¡•±°œ°İ½É­ÍÁ…•}É•…œ°İ½É­ÍÁ…•}İÉ¥Ñ”œ°…É¡¥Ù•}‘½İ¹±½…œ°¥Ñ¡Õ‰}İÉ¥Ñ”œ°µÀœ°¹…Ñ¥Ù•}™½ÉµÌœ°ÍÉ¥ÁÑ}•á•ÕÑ¥½¸œ¥ô(€€€€€€€™½È¡½ÍĞ¥¸!=MQLè(€€€€€€€€€€€™½È¥‘•„¥¸€¡9½¹”°€%¹Ù½¥”¡•±Á•Èœ¤è(€€€€€€€€€€€€€€€İ¥Ñ Í•±˜¹ÍÕ‰Q•ÍĞ¡¡½ÍĞõ¡½ÍĞ°¥‘•„õ¥‘•„¤è(€€€€€€€€€€€€€€€€€€€Á±…¸€ô±…Õ¹ ¡¡½ÍĞ°½¹™¥Éµ•‘}±…¹Õ…”ôé µQ\œ°É•Á½ÉÑÌõÉ•Á½ÉÑÌ°¥‘•„õ¥‘•„°ÁÉ•™•É•¹”ô±¤œ¤(€€€€€€€€€€€€€€€€€€€Í•±˜¹…ÍÍ•ÉÑÅÕ…°¡Á±…¹lÍÑ½É…”t°€Ñ•áĞœ¤(€€€€€€€€€€€€€€€€€€€Í•±˜¹…ÍÍ•ÉÑÅÕ…°¡Á±…¹l¥¹Ñ•É™…”t°€¹…Ñ¥Ù”œ¤(€€€€€€€€€€€€€€€€€€€Í•±˜¹…ÍÍ•ÉÑÅÕ…°¡Á±…¹l¥¹Ñ•É…Ñ¥½¸t°€Ñ•áĞœ¤(€€€€€€€€€€€€€€€€€€€Í•±˜¹…ÍÍ•ÉÑÅÕ…°¡Á±…¹lÍÑ•Àt°€%M=YIe}%9QIY%\œ¥˜¥‘•„¥Ì9½¹”•±Í”€!==M}AI=UQ}AQ œ¤(€€€€€€€€€€€€€€€€€€€Í•±˜¹…ÍÍ•ÉÑÅÕ…°¡Á±…¹l‘¥Í½Ù•Éå}¥¹Ñ•ÉÙ¥•ÜulÉ•ÅÕ¥É•t±¥‘•„¥Ì9½¹”¤(€€€€€€€€€€€€€€€€€€€Í•±˜¹…ÍÍ•ÉÑÅÕ…°¡Á±…¹lµ½‘”t°€IQœ¥˜¥‘•„•±Í”€%M=YHœ¤(€€€€€€€€€€€€€€€€€€€Í•±˜¹…ÍÍ•ÉÑÅÕ…°¡Á±…¹l±¥Ù•}É•Í•…É t°€9=Q}IU8œ¤(€€€€€€€€€€€€€€€€€€€Í•±˜¹…ÍÍ•ÉÑÅÕ…°¡Á±…¹lÍÉ¥ÁÑ}Ñ•ÍÑÌt°€9=Q}IU8œ¤(€€€€€€€€€€€€€€€€€€€Í•±˜¹…ÍÍ•ÉÑ…±Í”¡Á±…¹l…¹}•áÁ½ÉÑ}™¥±•Ìt¤(€€€€€€€€€€€€€€€€€€€Í—;¶‰ËkºwµçG2æVæBƒ’Âv–çfÆ–Bs¦ÆÖ&F¥G'VWÒ¢v—F‚6VÆbæ76W'E&—6W2…fÇVTW'&÷"“¦ÆVæ6‚‚v÷F†W"rÆ6öæf—&ÖVEöÆæwVvSÒvVârÆv—F‡V%ö÷Eö–ãÒw–W2rÇ&ö&W3×²væWGv÷&²s¦ÆÖ&F¦6ÆÇ2æVæBƒ—Ò¢6VÆbæ76W'DWVÂ†6ÆÇ2ÅµÒ¢Væ—GFW7Bç6¶—VæÆW72†÷2æVçf—&öâævWB‚tD•5Ä’r’ÂvF—7Æ’Væf–Æ&ÆRr¢FVbFW7EöwV•öÆæwVvUö6öæf—&ÖF–öâ‡6VÆb“ ¢–×÷'BF¶–çFW"2F°¢g&öÒF¶–çFW"–×÷'BGF°¢g&öÒ6æ÷w&VÆÕöf7F÷'’æwV’–×÷'B6öçG&öÆÆW"Â'V–ÆEöÆæwVvU÷6VÆV7F÷ ¢g&öÒ6æ÷w&VÆÕöf7F÷'’æ&ö÷G7G&–×÷'BÆöE÷&VfW&Væ6W0¢v—F‚FV×f–ÆRåFV×÷&'”F—&V7F÷'’‚’2F×ÂF6‚‚w6æ÷w&VÆÕöf7F÷'’æÆ–6Vç6–ærçfW&–g’rÇ&WGW&å÷fÇVS×²vVF—F–öâs¢v7&VF÷"wÒ“ ¢6öçG&öÆÆW#Ô6öçG&öÆÆW"‡F×“²FƒÕF‚‡F×’òw&öf–ÆW2÷&VfW&Væ6W2æ§6öâs²6ÆÇ3ÕµĞ¢&ö÷C×F²åF²‚¢G'“ ¢g&ÖSÖ'V–ÆEöÆæwVvU÷6VÆV7F÷"‡&ö÷BÆ6öçG&öÆÆW"ÆÆÖ&F¦6ÆÇ2æVæB‚v6öæf—&ÖVBr’¢&ö÷BçWFFR‚¢6VÆbæ76W'DfÇ6R‡F‚æW†—7G2‚’“·6VÆbæ76W'DWVÂ†6ÆÇ2ÅµÒ¢6öÖ&óÖæW‡B‡rf÷"r–âg&ÖRçv–æfõö6†–ÆG&Vâ‚’–b—6–ç7Fæ6R‡rÇGF²ä6öÖ&ö&÷‚’¢6VÆbæ76W'DWVÂ†ÆVâ†6öÖ&õ²wfÇVW2uÒ’ÃR“¶6öÖ&òç6WB‚~iz^iÊÎŠ©âr¢æW‡B‡rf÷"r–âg&ÖRçv–æfõö6†–ÆG&Vâ‚’–b—6–ç7Fæ6R‡rÇGF²ä'WGFöâ’’æ–çfö¶R‚¢6VÆbæ76W'DWVÂ†6ÆÇ2Å²v6öæf—&ÖVBuÒ“·6VÆbæ76W'EG'VR†ÆöE÷&VfW&Væ6W2‡F‚•²vÆæwVvUö6öæf—&ÖVBuÒ¢6VÆbæ76W'DWVÂ†ÆöE÷&VfW&Væ6W2‡F‚•²vÆæwVvRuÒÂv¦r¢f–æÆÇ“§&ö÷BæFW7G&÷’‚

@@ -1,251 +1,81 @@
-"""Shared native/local form, module session and bounded batch interface.
-
-This is an interface to existing services, not a new production engine.
-No imported configuration can grant authorization or execute a shell.
-"""
-import contextlib
-import io
-import json
-import re
-import uuid
-from pathlib import Path
-from . import licensing
-from .bootstrap import _atomic_json
-from .intake_service import IntakeService, digest
-from .locales import choose, selector
-from .onboarding import MODULE_ROUTES, task_route
-from .workbench import schema, arguments, GROUPS, MODULE_GROUPS
-
-READ_ONLY = frozenset({
-    'mode-route','language-options','config','entitlements','list','status','next',
-    'progress','planning','ledger','localized-summary','localized-guide','discover','research-brief','discovery-start','commercial-report','library-load','library-list','research-preview',
-    'research-history','research-compare','research-portfolio','economics','economics-scenarios',
-    'validate','artifact-verify','audit','quality-check','acceptance-plan','benchmark-plan','host-trial-plan','host-trial-report',
-    'quality-diagnose','test-capture-plan','rights-review','retest-plan','retest-compare','report','quality-summary','catalog-list','feedback-list','feedback-history','repair-brief','update-preview',
-    'delivery-preview','commercial-guide','marketplace-guide','commercial-materials','listing-preview','archive-verify','github-release-plan','blueprint-preview','blueprint-amend-preview','engineering-report','product-mode-preview','product-originality','product-preview','artifact-preview','browser-preview',
-    'checkpoints','compare','handover-diff','handover-text-preview'
-})
-META = frozenset({'gui','form-run','form-schema','native-turn','batch-preview','batch-run',
-                  'module-open','module-status','module-action','module-run'})
-LIMIT = 2 * 1024 * 1024
-SESSION_ID = re.compile(r'[a-f0-9]{32}')
-MODES = ('guided','expert','auto')
-ACTIONS = ('END','SAVE','CONTINUE','CHOOSE_MODULE')
-QUESTIONS = ('interests','daily_life','experience','skills','assets','pain_points')
-ANSWERS = ('UNKNOWN','NONE','SKIPPED','SELF_REPORTED')
-LABELS = {
-    'en': ('Select a module','Required','Optional','End','Save','Continue','Choose another module','Unknown','None','Skip','Self-reported'),
-    'zh-TW': ('é¸æ“‡æ¨¡çµ„','å¿…å¡«','é¸å¡«','çµæŸ','ä¿å­˜','ç¹¼çºŒ','åˆ‡æ›æ¨¡çµ„','ä¸çŸ¥é“','æ²’æœ‰','è·³é','è‡ªè¿°'),
-    'zh-CN': ('é€‰æ‹©æ¨¡å—','å¿…å¡«','é€‰å¡«','ç»“æŸ','ä¿å­˜','ç»§ç»­','åˆ‡æ¢æ¨¡å—','ä¸çŸ¥é“','æ²¡æœ‰','è·³è¿‡','è‡ªè¿°'),
-    'ja': ('ãƒ¢ã‚¸ãƒ¥ãƒ¼ãƒ«ã‚’é¸æŠ','å¿…é ˆ','ä»»æ„','çµ‚äº†','ä¿å­˜','ç¶šè¡Œ','åˆ¥ã®ãƒ¢ã‚¸ãƒ¥ãƒ¼ãƒ«','ä¸æ˜','ãªã—','ã‚¹ã‚­ãƒƒãƒ—','è‡ªå·±ç”³å‘Š'),
-    'ko': ('ëª¨ë“ˆ ì„ íƒ','í•„ìˆ˜','ì„ íƒ','ì¢…ë£Œ','ì €ì¥','ê³„ì†','ë‹¤ë¥¸ ëª¨ë“ˆ','ëª¨ë¦„','ì—†ìŒ','ê±´ë„ˆë›°ê¸°','ìê¸° ë³´ê³ '),
-    'es': ('Seleccionar mÃ³dulo','Obligatorio','Opcional','Finalizar','Guardar','Continuar','Otro mÃ³dulo','No sÃ©','Ninguno','Omitir','Autodeclarado'),
-    'pt': ('Selecionar mÃ³dulo','ObrigatÃ³rio','Opcional','Encerrar','Salvar','Continuar','Outro mÃ³dulo','NÃ£o sei','Nenhum','Pular','Autodeclarado'),
-    'fr': ('Choisir un module','Obligatoire','Facultatif','Terminer','Enregistrer','Continuer','Autre module','Inconnu','Aucun','Passer','DÃ©clarÃ©'),
-    'de': ('Modul auswÃ¤hlen','Pflicht','Optional','Beenden','Speichern','Fortsetzen','Anderes Modul','Unbekannt','Keine','Ãœberspringen','Selbstauskunft'),
-    'id': ('Pilih modul','Wajib','Opsional','Akhiri','Simpan','Lanjutkan','Modul lain','Tidak tahu','Tidak ada','Lewati','Laporan sendiri'),
-    'vi': ('Chá»n mÃ´-Ä‘un','Báº¯t buá»™c','TÃ¹y chá»n','Káº¿t thÃºc','LÆ°u','Tiáº¿p tá»¥c','MÃ´-Ä‘un khÃ¡c','KhÃ´ng biáº¿t','KhÃ´ng cÃ³','Bá» qua','Tá»± khai'),
-    'th': ('à¹€à¸¥à¸·à¸­à¸à¹‚à¸¡à¸”à¸¹à¸¥','à¸ˆà¸³à¹€à¸›à¹‡à¸™','à¹„à¸¡à¹ˆà¸šà¸±à¸‡à¸„à¸±à¸š','à¸ˆà¸š','à¸šà¸±à¸™à¸—à¸¶à¸','à¸”à¸³à¹€à¸™à¸´à¸™à¸à¸²à¸£à¸•à¹ˆà¸­','à¹‚à¸¡à¸”à¸¹à¸¥à¸­à¸·à¹ˆà¸™','à¹„à¸¡à¹ˆà¸—à¸£à¸²à¸š','à¹„à¸¡à¹ˆà¸¡à¸µ','à¸‚à¹‰à¸²à¸¡','à¸£à¸²à¸¢à¸‡à¸²à¸™à¸•à¸™à¹€à¸­à¸‡'),
-    'hi': ('à¤®à¥‰à¤¡à¥à¤¯à¥‚à¤² à¤šà¥à¤¨à¥‡à¤‚','à¤†à¤µà¤¶à¥à¤¯à¤•','à¤µà¥ˆà¤•à¤²à¥à¤ªà¤¿à¤•','à¤¸à¤®à¤¾à¤ªà¥à¤¤','à¤¸à¤¹à¥‡à¤œà¥‡à¤‚','à¤œà¤¾à¤°à¥€ à¤°à¤–à¥‡à¤‚','à¤…à¤¨à¥à¤¯ à¤®à¥‰à¤¡à¥à¤¯à¥‚à¤²','à¤…à¤œà¥à¤à¤¾à¤¤','à¤•à¥‹à¤ˆ à¤¨à¤¹à¥€à¤‚','à¤›à¥‹à¤¡à¤¼à¥‡à¤‚','à¤¸à¥à¤µ-à¤°à¤¿à¤ªà¥‹à¤°à¥à¤Ÿ'),
-    'ar': ('Ø§Ø®ØªØ± ÙˆØ­Ø¯Ø©','Ù…Ø·Ù„ÙˆØ¨','Ø§Ø®ØªÙŠØ§Ø±ÙŠ','Ø¥Ù†Ù‡Ø§Ø¡','Ø­ÙØ¸','Ù…ØªØ§Ø¨Ø¹Ø©','ÙˆØ­Ø¯Ø© Ø£Ø®Ø±Ù‰','ØºÙŠØ± Ù…Ø¹Ø±ÙˆÙ','Ù„Ø§ ÙŠÙˆØ¬Ø¯','ØªØ®Ø·ÙŠ','Ø¥ÙØ§Ø¯Ø© Ø°Ø§ØªÙŠØ©'),
-    'ru': ('Ğ’Ñ‹Ğ±ĞµÑ€Ğ¸Ñ‚Ğµ Ğ¼Ğ¾Ğ´ÑƒĞ»ÑŒ','ĞĞ±ÑĞ·Ğ°Ñ‚ĞµĞ»ÑŒĞ½Ğ¾','ĞĞµĞ¾Ğ±ÑĞ·Ğ°Ñ‚ĞµĞ»ÑŒĞ½Ğ¾','Ğ—Ğ°Ğ²ĞµÑ€ÑˆĞ¸Ñ‚ÑŒ','Ğ¡Ğ¾Ñ…Ñ€Ğ°Ğ½Ğ¸Ñ‚ÑŒ','ĞŸÑ€Ğ¾Ğ´Ğ¾Ğ»Ğ¶Ğ¸Ñ‚ÑŒ','Ğ”Ñ€ÑƒĞ³Ğ¾Ğ¹ Ğ¼Ğ¾Ğ´ÑƒĞ»ÑŒ','ĞĞµ Ğ·Ğ½Ğ°Ñ','ĞĞµÑ‚','ĞŸÑ€Ğ¾Ğ¿ÑƒÑÑ‚Ğ¸Ñ‚ÑŒ','Ğ¡Ğ°Ğ¼Ğ¾Ğ¾Ñ†ĞµĞ½ĞºĞ°'),
-}
-MODULE_NAMES = {
-    'en': ('Market research','Opportunity discovery','Competitor analysis','Demand gaps','Commercial assessment','Pricing','Quality','Repair','Upgrade','Convert','Packaging','Marketplace research','Maintenance'),
-    'zh-TW': ('å¸‚å ´ç ”ç©¶','å•†æ©Ÿæ¢ç´¢','ç«¶å“åˆ†æ','éœ€æ±‚ç¼ºå£','å•†æ¥­åŒ–è©•ä¼°','å®šåƒ¹','å“è³ªé©—è­‰','ä¿®å¾©','å‡ç´š','è½‰æ›','äº¤ä»˜åŒ…','è²©å”®å¹³å°ç ”ç©¶','å•†å“ç¶­è­·'),
-    'zh-CN': ('å¸‚åœºç ”ç©¶','å•†æœºæ¢ç´¢','ç«å“åˆ†æ','éœ€æ±‚ç¼ºå£','å•†ä¸šåŒ–è¯„ä¼°','å®šä»·','è´¨é‡éªŒè¯','ä¿®å¤','å‡çº§','è½¬æ¢','äº¤ä»˜åŒ…','é”€å”®å¹³å°ç ”ç©¶','å•†å“ç»´æŠ¤'),
-    'ja': ('å¸‚å ´èª¿æŸ»','äº‹æ¥­æ©Ÿä¼šæ¢ç´¢','ç«¶åˆåˆ†æ','éœ€è¦ã®ã‚®ãƒ£ãƒƒãƒ—','å•†æ¥­åŒ–è©•ä¾¡','ä¾¡æ ¼è¨­å®š','å“è³ªæ¤œè¨¼','ä¿®å¾©','ã‚¢ãƒƒãƒ—ã‚°ãƒ¬ãƒ¼ãƒ‰','å¤‰æ›','ç´å“ãƒ‘ãƒƒã‚±ãƒ¼ã‚¸','è²©å£²å…ˆèª¿æŸ»','è£½å“ä¿å®ˆ'),
-    'ko': ('ì‹œì¥ ì¡°ì‚¬','ê¸°íšŒ íƒìƒ‰','ê²½ìŸ ë¶„ì„','ìˆ˜ìš” ê²©ì°¨','ì‚¬ì—…í™” í‰ê°€','ê°€ê²© ì„¤ì •','í’ˆì§ˆ ê²€ì¦','ë³µêµ¬','ì—…ê·¸ë ˆì´ë“œ','ë³€í™˜','ë‚©í’ˆ íŒ¨í‚¤ì§€','íŒë§¤ í”Œë«í¼ ì¡°ì‚¬','ì œí’ˆ ìœ ì§€ê´€ë¦¬'),
-    'es': ('InvestigaciÃ³n de mercado','Explorar oportunidades','AnÃ¡lisis de competidores','Brechas de demanda','EvaluaciÃ³n comercial','Precios','Calidad','ReparaciÃ³n','ActualizaciÃ³n','ConversiÃ³n','Paquete de entrega','Plataformas de venta','Mantenimiento'),
+YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíÛM5N‹Z–‹­¦ëeŠw¬Ôˆˆ‰M¡…É•¹…Ñ¥Ù”½±½…°™½É´°µ½‘Õ±”Í•ÍÍ¥½¸…¹‰½Õ¹‘•‰…Ñ ¥¹Ñ•É™…”¸()Q¡¥Ì¥Ì…¸¥¹Ñ•É™…”Ñ¼•á¥ÍÑ¥¹œÍ•ÉÙ¥•Ì°¹½Ğ„¹•ÜÁÉ½‘ÕÑ¥½¸•¹¥¹”¸)9¼¥µÁ½ÉÑ•½¹™¥ÕÉ…Ñ¥½¸…¸É…¹Ğ…ÕÑ¡½É¥é…Ñ¥½¸½È•á•ÕÑ”„Í¡•±°¸(ˆˆˆ)¥µÁ½ÉĞ½¹Ñ•áÑ±¥ˆ)¥µÁ½ÉĞ¥¼)¥µÁ½ÉĞ©Í½¸)¥µÁ½ÉĞÉ”)¥µÁ½ÉĞÕÕ¥)™É½´Á…Ñ¡±¥ˆ¥µÁ½ÉĞA…Ñ )™É½´€¸¥µÁ½ÉĞ±¥•¹Í¥¹œ)™É½´€¹‰½½ÑÍÑÉ…À¥µÁ½ÉĞ}…Ñ½µ¥}©Í½¸)™É½´€¹¥¹Ñ…­•}Í•ÉÙ¥”¥µÁ½ÉĞ%¹Ñ…­•M•ÉÙ¥”°‘¥•ÍĞ)™É½´€¹±½…±•Ì¥µÁ½ÉĞ¡½½Í”°Í•±•Ñ½È)™É½´€¹½¹‰½…É‘¥¹œ¥µÁ½ÉĞ5=U1}I=UQL°Ñ…Í­}É½ÕÑ”)™É½´€¹İ½É­‰•¹ ¥µÁ½ÉĞÍ¡•µ„°…ÉÕµ•¹ÑÌ°I=UAL°5=U1}I=UAL()I}=91d€ô™É½é•¹Í•Ğ¡ì(€€€€µ½‘”µÉ½ÕÑ”œ°±…¹Õ…”µ½ÁÑ¥½¹Ìœ°½¹™¥œœ°•¹Ñ¥Ñ±•µ•¹ÑÌœ°±¥ÍĞœ°ÍÑ…ÑÕÌœ°¹•áĞœ°(€€€€ÁÉ½É•ÍÌœ°Á±…¹¹¥¹œœ°±•‘•Èœ°±½…±¥é•µÍÕµµ…Éäœ°±½…±¥é•µÕ¥‘”œ°‘¥Í½Ù•Èœ°É•Í•…É µ‰É¥•˜œ°‘¥Í½Ù•ÉäµÍÑ…ÉĞœ°½µµ•É¥…°µÉ•Á½ÉĞœ°±¥‰É…Éäµ±½…œ°±¥‰É…Éäµ±¥ÍĞœ°É•Í•…É µÁÉ•Ù¥•Üœ°(€€€€É•Í•…É µ¡¥ÍÑ½Éäœ°É•Í•…É µ½µÁ…É”œ°É•Í•…É µÁ½ÉÑ™½±¥¼œ°•½¹½µ¥Ìœ°•½¹½µ¥ÌµÍ•¹…É¥½Ìœ°(€€€€Ù…±¥‘…Ñ”œ°…ÉÑ¥™…ĞµÙ•É¥™äœ°…Õ‘¥Ğœ°ÅÕ…±¥Ñäµ¡•¬œ°…•ÁÑ…¹”µÁ±…¸œ°‰•¹¡µ…É¬µÁ±…¸œ°¡½ÍĞµÑÉ¥…°µÁ±…¸œ°¡½ÍĞµÑÉ¥…°µÉ•Á½ÉĞœ°(€€€€ÅÕ…±¥Ñäµ‘¥…¹½Í”œ°Ñ•ÍĞµ…ÁÑÕÉ”µÁ±…¸œ°É¥¡ÑÌµÉ•Ù¥•Üœ°É•Ñ•ÍĞµÁ±…¸œ°É•Ñ•ÍĞµ½µÁ…É”œ°É•Á½ÉĞœ°ÅÕ…±¥ÑäµÍÕµµ…Éäœ°…Ñ…±½œµ±¥ÍĞœ°™••‘‰…¬µ±¥ÍĞœ°™••‘‰…¬µ¡¥ÍÑ½Éäœ°É•Á…¥Èµ‰É¥•˜œ°ÕÁ‘…Ñ”µÁÉ•Ù¥•Üœ°(€€€€‘•±¥Ù•ÉäµÁÉ•Ù¥•Üœ°½µµ•É¥…°µÕ¥‘”œ°µ…É­•ÑÁ±…”µÕ¥‘”œ°½µµ•É¥…°µµ…Ñ•É¥…±Ìœ°±¥ÍÑ¥¹œµÁÉ•Ù¥•Üœ°…É¡¥Ù”µÙ•É¥™äœ°¥Ñ¡ÕˆµÉ•±•…Í”µÁ±…¸œ°‰±Õ•ÁÉ¥¹ĞµÁÉ•Ù¥•Üœ°‰±Õ•ÁÉ¥¹Ğµ…µ•¹µÁÉ•Ù¥•Üœ°•¹¥¹••É¥¹œµÉ•Ã]4ÖÚ$z{-®éÜj×Ë	öa6)È6b¶b6+6+ÉË	ö*¶+¶-öb‰Ë	ö)v`v)ö+ö*H6,6)ö*¶b¶*IÊKˆ	ÜIÎˆ
+	ô$´bô,t-t`4.4`´-H4/4/´-4`ô.ôc	Ë	ô'´,tcô-ô,4`´-t.ôc4/t/‰Ë	ô't-t/´,tcô-ô,4`´-t.ôc4/t/‰Ë	ô%ô,4,´-t`4b4.4`´c	Ë	ô(t/´at`4,4/t.4`´c	Ë	ô'ô`4/´-4/´.ô-´.4`´c	Ë	ô%4`4`ô,ô/´.H4/4/´-4`ô.ôc	Ë	ô't-H4-ô/t,4c‰Ë	ô't-t`‰Ë	ô'ô`4/´/ô`ô`t`´.4`´c	Ë	ô(t,4/4/´/´a´-t/t.´,	ÊKŸB“SÑSWÓSQTÈHÂˆ	Ù[‰Îˆ
+	ÓX\šÙ]™\ÙX\˜Ú	Ë	ÓÜÜ[š]H\ØÛİ™\IË	ĞÛÛ\]]Üˆ[˜[\Ú\ÉË	Ñ[X[™Ø\ÉË	ĞÛÛ[Y\˜ÚX[\ÜÙ\ÜÛY[	Ë	ÔšXÚ[™ÉË	Ô]X[]IË	Ô™\Z\‰Ë	Õ\Ü˜YIË	ĞÛÛ™\	Ë	ÔXÚØYÚ[™ÉË	ÓX\šÙ]XÙH™\ÙX\˜Ú	Ë	ÓXZ[[˜[˜ÙIÊKˆ	ŞšUÉÎˆ
+	ùn ¹h-9è%9êm‰Ë	ùea¹ªgù£¨¹í(‰Ë	ùêí¹dàyb!¹§¤	Ë	úg 9¬`¹ï.¹cèÉË	ùea¹©kyc%º*ey/,	Ë	ùk¦¹`îIË	ùdàz,êºjeú+bIË	ù/ë¹oªIË	ùcaùí&‰Ë	ú/by£æÉË	ù.©9.æ9c!IË	ú,ªye+¹nlùcì9è%9êm‰Ë	ùea¹dàyí«z+mÉÊKˆ	ŞšPÓ‰Îˆ
+	ùn ¹g.¹è%9êm‰Ë	ùea¹§.¹£¨¹í(‰Ë	ùêç¹dàyb!¹§¤	Ë	úg 9¬`¹ï.¹cèÉË	ùea¹.&¹c%º+á9/,	Ë	ùk¦¹.íÉË	ú-*:aãúj£:+àIË	ù/ë¹i#IË	ùcaùî©ÉË	ú/k9£h‰Ë	ù.©9.æ9c!IË	úe 9e+¹nlùcì9è%9êm‰Ë	ùea¹dàyîí9¢©	ÊKˆ	Ú˜IÎˆ
+	ùn ¹h-:*¯ù§îÉË	ù.¢ù©kyªgù/&¹£¨¹í(‰Ë	ùêí¹d"9b!¹§¤	Ë	úg :) xàk¸à«¸àèøààøàåÉË	ùea¹©kyc%º*ey/¨IË	ù/¨y¨/:*+yk¦‰Ë	ùdàz,ê¹©':*/	Ë	ù/ë¹oªIË	øà¨¸ààøàåøà¬8àë8àï8àâIË	ùi"y£æÉË	ùí#ydàxàäxààøà¬xàï8à®	Ë	ú,ªyhì¹ab:*¯ù§îÉË	ú(ïydày/çyk¢	ÊKˆ	ÚÛÉÎˆ
+	û"ç;'©H;(l; «	Ë	ú®,;f£;`ä; âIË	ú¬¯{'àH:í¡;!'IË	û"&;&¥:¬ª{,*	Ë	û «;%á{fe;câz¬ 	Ë	ú¬ :¬ªH;!);(%IË	ûd¢;)â:¬ ;)§IË	úìíz­k	Ë	û%áz­î:è";'m:äç	Ë	úìà;ff	Ë	úàª{d¢;c*;`©;)à	Ë	ûc$:éé;e#:çªûcï;(l; «	Ë	û(';d¢;'(;)à:­ :é«	ÊKˆ	Ù\ÉÎˆ
+	Ò[™\İYØXÚpìÛˆHY\˜ØYÉË	Ñ^Ü˜\ˆÜÜ[šYY\ÉË	Ğ[°è[\Ú\ÈHÛÛ\]YÜ™\ÉË	Ğœ™XÚj¹âkºwµçhºÚn¶Šâ‚)Ú–Ú$zw(º{vÓMS¢Ö¥¢ëiºÙbë5as de demanda','EvaluaciÃ³n comercial','Precios','Calidad','ReparaciÃ³n','ActualizaciÃ³n','ConversiÃ³n','Paquete de entrega','Plataformas de venta','Mantenimiento'),
     'pt': ('Pesquisa de mercado','Explorar oportunidades','AnÃ¡lise de concorrentes','Lacunas de demanda','AvaliaÃ§Ã£o comercial','PreÃ§os','Qualidade','Reparo','AtualizaÃ§Ã£o','ConversÃ£o','Pacote de entrega','Plataformas de venda','ManutenÃ§Ã£o'),
     'fr': ('Ã‰tude de marchÃ©','Recherche dâ€™opportunitÃ©s','Analyse concurrentielle','Besoins non satisfaits','Ã‰valuation commerciale','Tarification','QualitÃ©','RÃ©paration','Mise Ã  niveau','Conversion','Dossier de livraison','Plateformes de vente','Maintenance'),
     'de': ('Marktforschung','Chancenanalyse','Wettbewerbsanalyse','NachfragelÃ¼cken','Kommerzielle Bewertung','Preisgestaltung','QualitÃ¤t','Reparatur','Upgrade','Konvertierung','Lieferpaket','Verkaufsplattformen','Wartung'),
     'id': ('Riset pasar','Pencarian peluang','Analisis pesaing','Kesenjangan permintaan','Evaluasi komersial','Penetapan harga','Kualitas','Perbaikan','Peningkatan','Konversi','Paket penyerahan','Platform penjualan','Pemeliharaan'),
     'vi': ('NghiÃªn cá»©u thá»‹ trÆ°á»ng','KhÃ¡m phÃ¡ cÆ¡ há»™i','PhÃ¢n tÃ­ch Ä‘á»‘i thá»§','Khoáº£ng trá»‘ng nhu cáº§u','ÄÃ¡nh giÃ¡ thÆ°Æ¡ng máº¡i','Äá»‹nh giÃ¡','Cháº¥t lÆ°á»£ng','Sá»­a lá»—i','NÃ¢ng cáº¥p','Chuyá»ƒn Ä‘á»•i','GÃ³i bÃ n giao','Ná»n táº£ng bÃ¡n hÃ ng','Báº£o trÃ¬'),
-    'th': ('à¸§à¸´à¸ˆà¸±à¸¢à¸•à¸¥à¸²à¸”','à¸„à¹‰à¸™à¸«à¸²à¹‚à¸­à¸à¸²à¸ª','à¸§à¸´à¹€à¸„à¸£à¸²à¸°à¸«à¹Œà¸„à¸¹à¹ˆà¹à¸‚à¹ˆà¸‡','à¸Šà¹ˆà¸­à¸‡à¸§à¹ˆà¸²à¸‡à¸„à¸§à¸²à¸¡à¸•à¹‰à¸­à¸‡à¸à¸²à¸£','à¸›à¸£à¸°à¹€à¸¡à¸´à¸™à¹€à¸Šà¸´à¸‡à¸à¸²à¸“à¸´à¸Šà¸¢à¹Œ','à¸à¸³à¸«à¸™à¸”à¸£à¸²à¸„à¸²','à¸•à¸£à¸§à¸ˆà¸„à¸¸à¸“à¸ à¸²à¸','à¹à¸à¹‰à¹„à¸‚','à¸­à¸±à¸›à¹€à¸à¸£à¸”','à¹à¸›à¸¥à¸‡','à¹à¸à¹‡à¸à¹€à¸à¸ˆà¸ªà¹ˆà¸‡à¸¡à¸­à¸š','à¸§à¸´à¸ˆà¸±à¸¢à¹à¸à¸¥à¸•à¸Ÿà¸­à¸£à¹Œà¸¡à¸‚à¸²à¸¢','à¸šà¸³à¸£à¸¸à¸‡à¸£à¸±à¸à¸©à¸²'),
-    'hi': ('à¤¬à¤¾à¤œà¤¼à¤¾à¤° à¤…à¤¨à¥à¤¸à¤‚à¤§à¤¾à¤¨','à¤…à¤µà¤¸à¤° à¤–à¥‹à¤œ','à¤ªà¥à¤°à¤¤à¤¿à¤¸à¥à¤ªà¤°à¥à¤§à¥€ à¤µà¤¿à¤¶à¥à¤²à¥‡à¤·à¤£','à¤®à¤¾à¤‚à¤— à¤•à¥€ à¤•à¤®à¥€','à¤µà¥à¤¯à¤¾à¤µà¤¸à¤¾à¤¯à¤¿à¤• à¤®à¥‚à¤²à¥à¤¯à¤¾à¤‚à¤•à¤¨','à¤®à¥‚à¤²à¥à¤¯ à¤¨à¤¿à¤°à¥à¤§à¤¾à¤°à¤£','à¤—à¥à¤£à¤µà¤¤à¥à¤¤à¤¾','à¤¸à¥à¤§à¤¾à¤°','à¤…à¤ªà¤—à¥à¤°à¥‡à¤¡','à¤°à¥‚à¤ªà¤¾à¤‚à¤¤à¤°à¤£','à¤¡à¤¿à¤²à¥€à¤µà¤°à¥€ à¤ªà¥ˆà¤•à¥‡à¤œ','à¤¬à¤¿à¤•à¥à¤°à¥€ à¤ªà¥à¤²à¥‡à¤Ÿà¤«à¤¼à¥‰à¤°à¥à¤®','à¤°à¤–à¤°à¤–à¤¾à¤µ'),
-    'ar': ('Ø£Ø¨Ø­Ø§Ø« Ø§Ù„Ø³ÙˆÙ‚','Ø§Ø³ØªÙƒØ´Ø§Ù Ø§Ù„ÙØ±Øµ','ØªØ­Ù„ÙŠÙ„ Ø§Ù„Ù…Ù†Ø§ÙØ³ÙŠÙ†','ÙØ¬ÙˆØ§Øª Ø§Ù„Ø·Ù„Ø¨','Ø§Ù„ØªÙ‚ÙŠÙŠÙ… Ø§Ù„ØªØ¬Ø§Ø±ÙŠ','Ø§Ù„ØªØ³Ø¹ÙŠØ±','Ø§Ù„Ø¬ÙˆØ¯Ø©','Ø§Ù„Ø¥ØµÙ„Ø§Ø­','Ø§Ù„ØªØ±Ù‚ÙŠØ©','Ø§Ù„ØªØ­ÙˆÙŠÙ„','Ø­Ø²Ù…Ø© Ø§Ù„ØªØ³Ù„ÙŠÙ…','Ù…Ù†ØµØ§Øª Ø§Ù„Ø¨ÙŠØ¹','Ø§Ù„ØµÙŠØ§Ù†Ø©'),
-    'ru': ('Ğ˜ÑÑĞ»ĞµĞ´Ğ¾Ğ²Ğ°Ğ½Ğ¸Ğµ Ñ€Ñ‹Ğ½ĞºĞ°','ĞŸĞ¾Ğ¸ÑĞº Ğ²Ğ¾Ğ·Ğ¼Ğ¾Ğ¶Ğ½Ğ¾ÑÑ‚ĞµĞ¹','ĞĞ½Ğ°Ğ»Ğ¸Ğ· ĞºĞ¾Ğ½ĞºÑƒÑ€ĞµĞ½Ñ‚Ğ¾Ğ²','ĞŸÑ€Ğ¾Ğ±ĞµĞ»Ñ‹ ÑĞ¿Ñ€Ğ¾ÑĞ°','ĞšĞ¾Ğ¼Ğ¼ĞµÑ€Ñ‡ĞµÑĞºĞ°Ñ Ğ¾Ñ†ĞµĞ½ĞºĞ°','Ğ¦ĞµĞ½Ğ¾Ğ¾Ğ±Ñ€Ğ°Ğ·Ğ¾Ğ²Ğ°Ğ½Ğ¸Ğµ','ĞšĞ°Ñ‡ĞµÑÑ‚Ğ²Ğ¾','Ğ˜ÑĞ¿Ñ€Ğ°Ğ²Ğ»ĞµĞ½Ğ¸Ğµ','ĞĞ±Ğ½Ğ¾Ğ²Ğ»ĞµĞ½Ğ¸Ğµ','ĞŸÑ€ĞµĞ¾Ğ±Ñ€Ğ°Ğ·Ğ¾Ğ²Ğ°Ğ½Ğ¸Ğµ','ĞŸĞ°ĞºĞµÑ‚ Ğ¿Ğ¾ÑÑ‚Ğ°Ğ²ĞºĞ¸','ĞŸĞ»Ğ¾Ñ‰Ğ°Ğ´ĞºĞ¸ Ğ¿Ñ€Ğ¾Ğ´Ğ°Ğ¶','Ğ¡Ğ¾Ğ¿Ñ€Ğ¾Ğ²Ğ¾Ğ¶Ğ´ĞµĞ½Ğ¸Ğµ'),
-}
-QUESTION_NAMES = {
-    'en': ('Interests','Daily life','Experience','Skills','Existing assets','Problems encountered'),
-    'zh-TW': ('èˆˆè¶£','æ—¥å¸¸ç”Ÿæ´»','ç¶“é©—','æŠ€èƒ½','æ—¢æœ‰ç´ æ','é‡éçš„å•é¡Œ'),
-    'zh-CN': ('å…´è¶£','æ—¥å¸¸ç”Ÿæ´»','ç»éªŒ','æŠ€èƒ½','å·²æœ‰ç´ æ','é‡è¿‡çš„é—®é¢˜'),
-    'ja': ('èˆˆå‘³','æ—¥å¸¸ç”Ÿæ´»','çµŒé¨“','æŠ€èƒ½','æ—¢å­˜ç´ æ','å›°ã£ãŸã“ã¨'),
-    'ko': ('ê´€ì‹¬ì‚¬','ì¼ìƒìƒí™œ','ê²½í—˜','ê¸°ìˆ ','ê¸°ì¡´ ìë£Œ','ê²ªì€ ë¬¸ì œ'),
-    'es': ('Intereses','Vida diaria','Experiencia','Habilidades','Recursos existentes','Problemas encontrados'),
-    'pt': ('Interesses','Vida diÃ¡ria','ExperiÃªncia','Habilidades','Recursos existentes','Problemas encontrados'),
-    'fr': ('IntÃ©rÃªts','Vie quotidienne','ExpÃ©rience','CompÃ©tences','Ressources existantes','ProblÃ¨mes rencontrÃ©s'),
-    'de': ('Interessen','Alltag','Erfahrung','FÃ¤higkeiten','Vorhandene Ressourcen','Erlebte Probleme'),
-    'id': ('Minat','Kehidupan sehari-hari','Pengalaman','Keterampilan','Aset yang ada','Masalah yang dialami'),
-    'vi': ('Sá»Ÿ thÃ­ch','Cuá»™c sá»‘ng háº±ng ngÃ y','Kinh nghiá»‡m','Ká»¹ nÄƒng','TÃ i nguyÃªn sáºµn cÃ³','Váº¥n Ä‘á» tá»«ng gáº·p'),
-    'th': ('à¸„à¸§à¸²à¸¡à¸ªà¸™à¹ƒà¸ˆ','à¸Šà¸µà¸§à¸´à¸•à¸›à¸£à¸°à¸ˆà¸³à¸§à¸±à¸™','à¸›à¸£à¸°à¸ªà¸šà¸à¸²à¸£à¸“à¹Œ','à¸—à¸±à¸à¸©à¸°','à¸—à¸£à¸±à¸à¸¢à¸²à¸à¸£à¸—à¸µà¹ˆà¸¡à¸µ','à¸›à¸±à¸à¸«à¸²à¸—à¸µà¹ˆà¹€à¸„à¸¢à¸à¸š'),
-    'hi': ('à¤°à¥à¤šà¤¿à¤¯à¤¾à¤','à¤¦à¥ˆà¤¨à¤¿à¤• à¤œà¥€à¤µà¤¨','à¤…à¤¨à¥à¤­à¤µ','à¤•à¥Œà¤¶à¤²','à¤‰à¤ªà¤²à¤¬à¥à¤§ à¤¸à¤‚à¤¸à¤¾à¤§à¤¨','à¤¸à¤¾à¤®à¤¨à¥‡ à¤†à¤ˆ à¤¸à¤®à¤¸à¥à¤¯à¤¾à¤à¤'),
-    'ar': ('Ø§Ù„Ø§Ù‡ØªÙ…Ø§Ù…Ø§Øª','Ø§Ù„Ø­ÙŠØ§Ø© Ø§Ù„ÙŠÙˆÙ…ÙŠØ©','Ø§Ù„Ø®Ø¨Ø±Ø©','Ø§Ù„Ù…Ù‡Ø§Ø±Ø§Øª','Ø§Ù„Ù…ÙˆØ§Ø±Ø¯ Ø§Ù„Ù…ØªØ§Ø­Ø©','Ø§Ù„Ù…Ø´ÙƒÙ„Ø§Øª Ø§Ù„ØªÙŠ ÙˆØ§Ø¬Ù‡ØªÙ‡Ø§'),
-    'ru': ('Ğ˜Ğ½Ñ‚ĞµÑ€ĞµÑÑ‹','ĞŸĞ¾Ğ²ÑĞµĞ´Ğ½ĞµĞ²Ğ½Ğ°Ñ Ğ¶Ğ¸Ğ·Ğ½ÑŒ','ĞĞ¿Ñ‹Ñ‚','ĞĞ°Ğ²Ñ‹ĞºĞ¸','Ğ˜Ğ¼ĞµÑÑ‰Ğ¸ĞµÑÑ Ñ€ĞµÑÑƒÑ€ÑÑ‹','Ğ’Ğ¾Ğ·Ğ½Ğ¸ĞºÑˆĞ¸Ğµ Ğ¿Ñ€Ğ¾Ğ±Ğ»ĞµĞ¼Ñ‹'),
-}
-# Exact aliases only. A real AI host interprets other natural-language requests
-# and proposes a stable module ID for user confirmation.
-INTENTS = {
-    'åªç ”ç©¶å¸‚å ´':'market-research','åªåšå¸‚å ´ç ”ç©¶':'market-research','ç ”ç©¶å°èªªå‰µä½œé¡ skill çš„å…¨çƒå¸‚å ´':'market-research',
-    'åªåˆ†æç«¶å“':'competitor','åªåšå®šåƒ¹':'pricing','åªæ¸¬è©¦å“è³ª':'quality','æˆ‘ä»€éº¼éƒ½ä¸æœƒ':'opportunity',
-    'åªç ”ç©¶å¸‚åœº':'market-research','åªåˆ†æç«å“':'competitor','åªåšå®šä»·':'pricing','æˆ‘ä»€ä¹ˆéƒ½ä¸ä¼š':'opportunity',
-    'market research only':'market-research','competitor analysis only':'competitor',
-    'pricing only':'pricing','quality only':'quality','i have no skills':'opportunity'
-}
+    'th': ('à¸§à¸´à¸ˆà¸±à¸¢à¸•à¸¥à¸²à¸”','à¸„à¹‰à¸™à¸«à¸²à¹‚à¸­à¸à×M5¶‰ËkºwµçKRrÂ~‰¾‹ˆŞŠ¾‹.‰~‹^˜˜ˆNŠ.‰î‰¢r’À¢v†’s¢‚~
+K
+X
+I®
+Kş
+Jş
+Kî
+HrÂ~
+Jn
+X
+J
+Kş
+IR
+IÎ
+X
+K^
+J‚rÂ~
+H^
+J
+X
+JŞ
+KRrÂ~
+I^
+XÎ
+Kn
+K"rÂ~
+H
+J®
+K.
+JÎ
+XŞ
+Jr
+K
+H.
+K
+Kî
+J~
+J‚rÂ~
+K
+Kî
+Jî
+J
+Xr
+Hn
+H‚
+K
+Jî
+K
+XŞ
+Jş
+Kî
+Hş
+Hr’À¢v"s¢‚}Š}˜MŠ}˜}Š­˜]Š}˜]Š}Š¢rÂ}Š}˜MŠİ˜­Š}Š’Š}˜M˜­˜˜]˜­Š’rÂ}Š}˜MŠíŠ‹Š’rÂ}Š}˜M˜]˜}Š}‹Š}Š¢rÂ}Š}˜M˜]˜Š}‹ŠòŠ}˜M˜]Š­Š}ŠİŠ’rÂ}Š}˜M˜]‹M˜=˜MŠ}Š¢Š}˜MŠ­˜¢˜Š}ŠÍ˜}Š­˜}Šrr’À¢w'Rs¢‚}	İ-]]²rÂ}	ıí-]Mİ]-İòm}İÂrÂ}	íı½"rÂ}	İ-½­‚rÂ}	Í]í]ò]=²rÂ}	-í}İ­Rıí½]Í²r’À§Ğ¢2W†7BÆ–6W2öæÇ’â&VÂ’†÷7B–çFW'&WG2÷F†W"æGW&ÂÖÆæwVvR&WVW7G0¢2æB&÷÷6W27F&ÆRÖöGVÆR”Bf÷"W6W"6öæf—&ÖF–öâà¤”åDTåE2Ò°¢~Xú®z	Nz›n[ˆ.ZBs¢vÖ&¶WB×&W6V&6‚rÂ~Xú®X®[ˆ.ZNz	Nz›bs¢vÖ&¶WB×&W6V&6‚rÂ~z	Nz›n[şŠª®X›^KÙÎšâ6¶–ÆÂy¨NXZy>[ˆ.ZBs¢vÖ&¶WB×&W6V&6‚rÀ¢~Xú®z	Nz›n[şŠª®X›^KÙÎšâ6¶–ÆÂy¨NXZy>[ˆ.ZNûÈÎKˆŞX®YXnY8™h¾y›Âs¢vÖ&¶WB×&W6V&6‚rÀ¢~Xú®Xˆniéz»nY8s¢v6ö×WF—F÷"rÂ~Xú®X®Zé®X;’s¢w&–6–ærrÂ~Xú®kŠÎŠšnY8‹:¢s¢wVÆ—G’rÂ~h‰K¸›«Î˜;ŞKˆŞiÈ2s¢v÷÷'GVæ—G’rÀ¢~Xú®z	Nz›n[ˆ.YË¢s¢vÖ&¶WB×&W6V&6‚rÂ~Xú®Xˆniéz¹îY8s¢v6ö×WF—F÷"rÂ~Xú®X®Zé®K»rs¢w&–6–ærrÂ~h‰K¸K˜˜;ŞKˆŞKÉ¢s¢v÷÷'GVæ—G’rÀ¢~h‰h;>X§6¶–ÆÎKØnh‰KˆŞyú^˜>X®K¸K˜Z[Òs¢v÷÷'GVæ—G’rÂ~h‰h;>X§6¶–ÆÎKØnh‰KˆŞyú^˜>X®K¸›«ÎZ[Òs¢v÷÷'GVæ—G’rÀ¢~h‰h;>X¢6¶–ÆÂKØnKˆŞyú^˜>X®K¸›«Âs¢v÷÷'GVæ—G’rÂ~h‰KˆŞyú^˜>X®K¸›«ÎZ[Òs¢v÷÷'GVæ—G’rÂ~h‰KˆŞyú^˜>X®K¸K˜Z[Òs¢v÷÷'GVæ—G’rÀ¢vÖ&¶Uš®x§‚ÚîÆ­yÚ.¶›­¢¸ Šv¥¶‰Ê.İ´ÓTèµ©hºÚn¶X§zÍ]™\ÙX\˜ÚÛ›IÎ‰ÛX\šÙ]\™\ÙX\˜Ú	Ë	ØÛÛ\]]Üˆ[˜[\Ú\ÈÛ›IÎ‰ØÛÛ\]]Ü‰Ëˆ	ÜšXÚ[™ÈÛ›IÎ‰ÜšXÚ[™ÉË	Ü]X[]HÛ›IÎ‰Ü]X[]IË	ÚH]™H›ÈÚÚ[ÉÎ‰ÛÜÜ[š]IÂŸB‚™YˆÛ›×ÚYXWÚ[[
+˜\ÙJN‚ˆÛÛ\XİWÚ[[ÚÙ^J˜\ÙJBˆ™]\›ˆ[JÚÙ[ˆ[ˆÛÛ\Xİ›ÜˆÚÙ[ˆ[ˆ
+ˆ	ù¢$y.#yçéz`dù`f¹.à9.b9ioIË	ù¢$y.#yçéz`dù`f¹.à:n¯9ioIË	ù¢$y.#yçéz`dù`f¹.à9.b	Ë	ù¢$y.#yçéz`dù`f¹.à:n¯	Ëˆ	ú/æ9¬¨y§"y ìù¬åIË	ú`¡9¬¤¹§"y ìù¬åIË	ù.#yçéz`dù`f¹.à9.b	Ë	ù.#yçéz`dù`f¹.à:n¯	ÊJB‚™YˆÚ[[ÚÙ^J^
+N‚ˆ™]\›ˆ™KœİXŠ‰Ö×ûï#8à ‹ˆ{ï Oûï'ûï&Îøà N»ï&—JÉË	ÉË^˜Ø\ÙY›Û
 
-
-def menu(language):
-    language=choose(language);labels=LABELS[language]
-    names=MODULE_NAMES[language]
-    return {'language':language,'direction':'rtl' if language=='ar' else 'ltr',
-            'prompt':labels[0],'module_label_language':language,
-            'modules':[{'id':m,'label':name} for m,name in zip(MODULE_ROUTES,names)],
-            'completion_actions':[{'id':a,'label':label} for a,label in zip(ACTIONS,labels[3:7])],
-            'optional_answers':[{'id':a,'label':label} for a,label in zip(ANSWERS,labels[7:11])],
-            'optional_questions':[{'id':q,'label':label,'required':False} for q,label in zip(QUESTIONS,QUESTION_NAMES[language])],
-            'production_authorized':False}
-
-
-def optional_profile(values=None):
-    if values is None: values={}
-    if not isinstance(values,dict) or set(values)-set(QUESTIONS): raise ValueError('unknown profile question')
-    result={}
-    for key in QUESTIONS:
-        item=values.get(key,{'status':'SKIPPED'})
-        if not isinstance(item,dict) or item.get('status') not in ANSWERS: raise ValueError('invalid profile answer')
-        status=item['status']
-        if status=='SELF_REPORTED':
-            if set(item)!={'status','text'} or not isinstance(item['text'],str) or not item['text'].strip() or len(item['text'])>1000: raise ValueError('invalid self report')
-        elif set(item)!={'status'}: raise ValueError('unknown or skipped answer cannot contain claims')
-        result[key]=dict(item)
-    return {'answers':result,'ability_verification':'NOT_RUN','market_first_available':True,'production_authorized':False}
-
-
-def native_turn(*, language=None, hint=None, message=None, module=None, interaction='guided', native_forms=False, profile=None):
-    if language is None: return selector(hint)
-    language=choose(language)
-    if interaction not in MODES or type(native_forms) is not bool: raise ValueError('invalid interaction')
-    if message is not None and (not isinstance(message,str) or len(message)>20000): raise ValueError('invalid message')
-    phrase=(message or '').strip().casefold()
-    names={label.casefold():key for key,label in zip(MODULE_ROUTES,MODULE_NAMES[language])}
-    selected=module if module is not None else INTENTS.get(phrase,names.get(phrase,phrase if phrase in MODULE_ROUTES else None))
-    info=menu(language)
-    if selected is None:
-        return {**info,'step':'SELECT_MODULE','interaction':interaction,'presentation':'native_forms' if native_forms else 'text',
-                'operation_status':'NOT_RUN','profile':optional_profile(profile) if interaction=='guided' else None}
-    route=task_route(requested_module=selected)
-    return {**info,'step':'REVIEW_MODULE_SCOPE','interaction':interaction,'presentation':'native_forms' if native_forms else 'text',
-            'route':route,'operations':list(GROUPS[MODULE_GROUPS[selected]]),
-            'profile':optional_profile(profile) if interaction=='guided' and selected=='opportunity' else None,
-            'operation_status':'NOT_RUN','auto_execute':False}
-
-
-def form(command, language='en'):
-    language=choose(language);labels=LABELS[language]
-    result=schema(command)
-    from .presentation import field_label
-    fields=[{**f,'label':field_label(language,f['name']),'requirement_label':labels[1 if f['required'] else 2]} for f in result['fields']]
-    return {**result,'fields':fields,'language':language,'direction':'rtl' if language=='ar' else 'ltr',
-            'field_identifiers':'STABLE_CLI_NAMES','text': '\n'.join([command]+[
-                f"{i+1}. {f['label']} ({f['kind']}; {f['requirement_label']})"+(' ['+', '.join(map(str,f['choices']))+']' if f['choices'] else '')
-                for i,f in enumerate(fields)])}
-
-
-def _proposal(value):
-    if not isinstance(value,dict) or set(value)!={'command','values'}: raise ValueError('operation form required')
-    command=value['command']
-    if not isinstance(command,str) or command in META: raise ValueError('recursive or meta operation forbidden')
-    return arguments(command,value['values'])
-
-
-def _call(workspace, license_path, argv, confirm):
-    from .core_cli import main
-    args=['--workspace',str(workspace)]
-    if license_path is not None: args+=['--license',str(license_path)]
-    out=io.StringIO()
-    # Default deny on any protected handler requiring confirmation.
-    with contextlib.redirect_stdout(out):
-        code=main(args+argv,confirm=confirm or (lambda *_:False))
-    return {'exit_code':code,'result':json.loads(out.getvalue())}
-
-
-def execute_form(workspace, proposal, *, authorize, confirm=None, license_path=None):
-    argv=_proposal(proposal);sha=digest(proposal)
-    if not callable(authorize) or authorize(sha) is not True: raise PermissionError('operation confirmation required')
-    # Revalidate after user confirmation; caller-owned dict must not change.
-    if argv!=_proposal(proposal) or digest(proposal)!=sha: raise ValueError('operation changed during confirmation')
-    return _call(workspace,license_path,argv,confirm)
-
-
-def _read(path):
-    path=Path(path)
-    if path.is_symlink() or not path.is_file(): raise ValueError('unsafe configuration file')
-    with path.open('rb') as stream: raw=stream.read(LIMIT+1)
-    if len(raw)>LIMIT: raise ValueError('configuration too large')
-    return raw
-
-
-def _unique(pairs):
-    result={}
-    for key,value in pairs:
-        if key in result: raise ValueError('duplicate key')
-        result[key]=value
-    return result
-
-
-def _invalid_constant(value):
-    raise ValueError('non-finite number')
-
-
-def _json(text):
-    try: return json.loads(text,object_pairs_hook=_unique,parse_constant=_invalid_constant)
-    except RecursionError as exc: raise ValueError('configuration nesting limit') from exc
-
-
-def _scalar(text):
-    # Deliberately restricted YAML 1.2 JSON-compatible configuration subset.
-    # No tags, aliases, implicit dates, multi-line or executable constructors.
-    if not text or text.startswith(('!','&','*','|','>','%')): raise ValueError('unsupported YAML value')
-    if text[0] in '"[{' or text in ('true','false','null') or re.fullmatch(r'-?(0|[1-9][0-9]*)',text):
-        return _json(text)
-    if not re.fullmatch(r'[A-Za-z0-9_./:@+ -]{1,1000}',text): raise ValueError('quote YAML value as JSON string')
-    return text
-
-
-def _yaml(text):
-    lines=[line.rstrip() for line in text.splitlines() if line.strip() and not line.lstrip().startswith('#')]
-    if not lines or lines[:2]!=['version: 1','operations:']: raise ValueError('unsupported YAML batch header')
-    operations=[];current=None;in_values=False
-    for line in lines[2:]:
-        if line.startswith('  - command: '):
-            if current is not None and not in_values: raise ValueError('YAML values mapping required')
-            current={'command':_scalar(line[13:]),'values':{}};operations.append(current);in_values=False
-        elif line=='    values:' and current is not None and not in_values:
-            in_values=True
-        elif line.startswith('    values: ') and current is not None and not in_values:
-            value=_scalar(line[12:])
-            if not isinstance(value,dict): raise ValueError('YAML values mapping required')
-            current['values']=value;in_values=True
-        elif line.startswith('      ') and current is not None and in_values:
-            match=re.fullmatch(r'      ([a-z_][a-z0-9_]*): (.+)',line)
-            if not match or match[1] in current['values']: raise ValueError('invalid or duplicate YAML field')
-            current['values'][match[1]]=_scalar(match[2])
-        else: raise ValueError('unsupported YAML layout')
-    if current is not None and not in_values: raise ValueError('YAML values mapping required')
-    return {'version':1,'operations':operations}
-
-
-def read_batch(path):
-    path=Path(path);raw=_read(path);text=raw.decode('utf-8-sig')
-    if path.suffix.lower()=='.json' or text.lstrip().startswith('{'): value=_json(text)
-    elif path.suffix.lower() in ('.yaml','.yml'): value=_yaml(text)
-    else: raise ValueError('JSON or YAML required')
-    if not isinstance(value,dict) or set(value)!={'version','operations'} or type(value['version']) is not int or value['version']!=1 or not isinstance(value['operations'],list) or not 1<=len(value['operations'])<=32:
-        raise ValueError('invalid batch envelope')
-    for op in value['operations']:
-        _proposal(op)
-        if op['command'] not in READ_ONLY: raise PermissionError('batch restricted to read-only operations')
+JB‚‚™YˆY[J[™İXYÙJN‚ˆ[™İXYÙOXÚÛÜÙJ[™İXYÙJNÛX™[ÏSP‘SÖÛ[™İXYÙWBˆ˜[Y\ÏSSÑSWÓSQTÖÛ[™İXYÙWBˆ™]\›ˆÉÛ[™İXYÙIÎ›[™İXYÙK	Ù\™Xİ[Û‰Î‰Ü	ÈYˆ[™İXYÙOOIØ\‰È[ÙH	Û‰Ëˆ	Ü›Û\	Î›X™[ÖÌK	Û[Ù[WÛX™[Û[™İXYÙIÎ›[™İXYÙKˆ	Û[Ù[\ÉÎ–ŞÉÚY	Î›K	ÛX™[	Î›˜[Y_H›ÜˆK˜[YH[ˆš\
+SÑSWÔ“ÕUTË˜[Y\ÊWKˆ	ØÛÛ\][Û—ØXİ[ÛœÉÎ–ŞÉÚY	Î˜K	ÛX™[	Î›X™[H›ÜˆKX™[[ˆš\
+PÕSÓ”ËX™[ÖÌÎ×JWKˆ	ÛÜ[Û˜[Ø[œİÙ\œÉÎ–ŞÉÚY	Î˜K	ÛX™[	Î›X™[H›ÜˆKX™[[ˆš\
+S”ÕÑT”ËX™[ÖÍÎŒLWJWKˆ	ÛÜ[Û˜[Ü]Y\İ[ÛœÉÎ–ŞÉÚY	ÎœK	ÛX™[	Î›X™[	Ü™\]Z\™Y	Î‘˜[Ù_H›ÜˆKX™[[ˆš\
+UQTÕSÓ”ËUQTÕSÓ—ÓSQTÖÛ[™İXYÙWJWKˆ	Ü›ÙXİ[Û—Ø]]Üš^™Y	Î‘˜[Ù_B‚‚™YˆÜ[Û˜[Ü›Ùš[J˜[Y\ÏS›Û™JN‚ˆYˆ˜[Y\È\È›Û™Nˆ˜[Y\Ï^ßBˆYˆ›İ\Ú[œİ[˜ÙJ˜[Y\ËXİ
+HÜˆÙ]
+˜[Y\ÊK\Ù]
+UQTÕSÓ”ÊNˆ˜Z\ÙH˜[YQ\œ›ÜŠ	İ[šÛ›İÛˆ›Ùš[H]Y\İ[Û‰ÊBˆ™\İ[^ßBˆ›ÜˆÙ^H[ˆUQTÕSÓµÓMm¢G§²ÚîÆ­yĞ€€€€€€½¹™¥Éµ•‘}½¹‘¥Ñ¥½¹Ìœé¥¹Ñ•ÉÙ¥•İ}…¹Íİ•ÉÍl…¹Íİ•É•‘}™¥•±‘Ìt¥˜‰•¥¹¹•É}¥¹Ñ•ÉÙ¥•Ü•±Í”mt°(€€€€€€€€€€€€€€€€½Á•¹}Õ¹­¹½İ¹Ìœél½…°œ°Ñ…É•Ñ}µ…É­•Ğœ°‰Õ‘•Ñ}…¹‘}É•Í½ÕÉ•Ìt­¥¹Ñ•ÉÙ¥•İ}…¹Íİ•ÉÍlÕ¹…¹Íİ•É•‘}™¥•±‘Ìt¥˜‰•¥¹¹•É}¥¹Ñ•ÉÙ¥•Ü•±Í”mt°(€€€€€€€€€€€€€€€€ÅÕ•ÍÑ¥½¹}Á½±¥äœè=9}AQ%Y}EUMQ%=9}AI}QUI8œ°(€€€€€€€€€€€€€€€€ÁÉ¥½É}½¹Ñ•áĞœèU9=9%I5}U9Q%1}UMI}=9%I5Lœ¥˜‰•¥¹¹•É}¥¹Ñ•ÉÙ¥•Ü•±Í”€UMI}MA%%œ°(€€€€€€€€€€€€€€€€É•Í•…É¡}…±±½İ•œé¹½Ğ‰•¥¹¹•É}¥¹Ñ•ÉÙ¥•Ü°(€€€€€€€€€€€€€€€€…Ù…¥±…‰±•}½¹ÑÉ½±ÌœélU9-9=]8œ°9=9œ°M-%AAœ°	,œ°1Q}$t¥˜‰•¥¹¹•É}¥¹Ñ•ÉÙ¥•Ü•±Í”muô°(€€€€€€€€€€€€½Á•É…Ñ¥½¹}ÍÑ…ÑÕÌœè9=Q}IU8œ°…ÕÑ½}•á•ÕÑ”œé…±Í•ô(()‘•˜™½É´¡½µµ…¹°±…¹Õ…”ô•¸œ¤è(€€€±…¹Õ…”õ¡½½Í”¡±…¹Õ…”¤í±…‰•±Ìõ1	1Mm±…¹Õ…•t(€€€É•ÍÕ±ĞõÍ¡•µ„¡½µµ…¹¤(€€€™É½´€¹ÁÉ•Í•¹Ñ…Ñ¥½¸¥µÁ½ÉĞ™¥•±‘}±…‰•°(€€€™¥•±‘Ìõmì¨©˜°±…‰•°œé™¥•±‘}±…‰•°¡±…¹Õ…”±™l¹…µ”t¤°É•ÅÕ¥É•µ•¹Ñ}±…‰•°œé±…‰•±ÍlÄ¥˜™lÉ•ÅÕ¥É•t•±Í”€Éuô™½È˜¥¸É•ÍÕ±Ñl™¥•±‘Ìut(€€€É•ÑÕÉ¸ì¨©É•ÍÕ±Ğ°™¥•±‘Ìœé™¥•±‘Ì°±…¹Õ…”œé±…¹Õ…”°‘¥É•Ñ¥½¸œèÉÑ°œ¥˜±…¹Õ…”ôô…Èœ•±Í”€±ÑÈœ°(€€€€€€€€€€€€™¥•±‘}¥‘•¹Ñ¥™¥•ÉÌœèMQ	1}1%}95Lœ°Ñ•áĞœè€q¸œ¹©½¥¸¡m½µµ…¹‘t­l(€€€€€€€€€€€€€€€˜‰í¤¬Åô¸í™l±…‰•°uô€¡í™l­¥¹uôìí™lÉ•ÅÕ¥É•µ•¹Ñ}±…‰•°uô¤ˆ¬ œlœ¬œ°€œ¹©½¥¸¡µ…À¡ÍÑÈ±™l¡½¥•Ìt¤¤¬tœ¥˜™l¡½¥•Ìt•±Í”€œœ¤(€€€€€€€€€€€€€€€™½È¤±˜¥¸•¹Õµ•É…Ñ”¡™¥•±‘Ì¥t¥ô(()‘•˜}ÁÉ½Á½Í…°¡Ù…±Õ”¤è(€€€¥˜¹½Ğ¥Í¥¹ÍÑ…¹”¡Ù…±Õ”±‘¥Ğ¤½ÈÍ•Ğ¡Ù…±Õ”¤„õì½µµ…¹œ°Ù…±Õ•ÌôèÉ…¥Í”Y…±Õ•ÉÉ½È ½Á•É…Ñ¥½¸™½É´É•ÅÕ¥É•œ¤(€€€½µµ…¹õÙ…f«)à¶»§q«^v‹­¦ëh®("©m¢G§r‹§·m4Õ:-jZ.¶›­–)Ş³VÇVU²v6öÖÖæBuĞ¢–bæ÷B—6–ç7Fæ6R†6öÖÖæBÇ7G"’÷"6öÖÖæB–âÔUD¢&—6RfÇVTW'&÷"‚w&V7W'6—fR÷"ÖWF÷W&F–öâf÷&&–FFVâr¢&WGW&â&wVÖVçG2†6öÖÖæBÇfÇVU²wfÇVW2uÒ  ¦FVbö6ÆÂ‡v÷&·76RÂÆ–6Vç6U÷F‚Â&wbÂ6öæf—&Ò“ ¢g&öÒæ6÷&Uö6Æ’–×÷'BÖ–à¢&w3Õ²rÒ×v÷&·76RrÇ7G"‡v÷&·76R•Ğ¢–bÆ–6Vç6U÷F‚—2æ÷BæöæS¢&w2³Õ²rÒÖÆ–6Vç6RrÇ7G"†Æ–6Vç6U÷F‚•Ğ¢÷WCÖ–òå7G&–æt”ò‚¢2FVfVÇBFVç’öâç’&÷FV7FVB†æFÆW"&WV—&–ær6öæf—&ÖF–öâà¢v—F‚6öçFW‡FÆ–"ç&VF—&V7E÷7FF÷WB†÷WB“ ¢6öFSÖÖ–â†&w2¶&wbÆ6öæf—&ÓÖ6öæf—&Ò÷"†ÆÖ&F¥ó¤fÇ6R’¢&WGW&â²vW†—Eö6öFRs¦6öFRÂw&W7VÇBs¦§6öâæÆöG2†÷WBævWGfÇVR‚’—Ğ  ¦FVbW†V7WFUöf÷&Ò‡v÷&·76RÂ&÷÷6ÂÂ¢ÂWF†÷&—¦RÂ6öæf—&ÓÔæöæRÂÆ–6Vç6U÷FƒÔæöæR“ ¢&wcÕ÷&÷÷6Â‡&÷÷6Â“·6†ÖF–vW7B‡&÷÷6Â¢–bæ÷B6ÆÆ&ÆR†WF†÷&—¦R’÷"WF†÷&—¦R‡6†’—2æ÷BG'VS¢&—6RW&Ö—76–öäW'&÷"‚v÷W&F–öâ6öæf—&ÖF–öâ&WV—&VBr¢2&WfÆ–FFRgFW"W6W"6öæf—&ÖF–öã²6ÆÆW"Ö÷væVBF–7B×W7Bæ÷B6†ævRà¢–b&wbÕ÷&÷÷6Â‡&÷÷6Â’÷"F–vW7B‡&÷÷6Â’×6†¢&—6RfÇVTW'&÷"‚v÷W&F–öâ6†ævVBGW&–ær6öæf—&ÖF–öâr¢&WGW&âö6ÆÂ‡v÷&·76RÆÆ–6Vç6U÷F‚Æ&wbÆ6öæf—&Ò  ¦FVb÷&VB‡F‚“ ¢FƒÕF‚‡F‚¢–bF‚æ—5÷7–ÖÆ–æ²‚’÷"æ÷BF‚æ—5öf–ÆR‚“¢&—6RfÇVTW'&÷"‚wVç6fR6öæf–wW&F–öâf–ÆRr¢v—F‚F‚æ÷Vâ‚w&"r’27G&VÓ¢&s×7G&VÒç&VB„Ä”Ô•B³¢–bÆVâ‡&r“äÄ”Ô•C¢&—6RfÇVTW'&÷"‚v6öæf–wW&F–öâFöòÆ&vRr¢&WGW&â&p  ¦FVb÷Væ—VR‡—'2“ ¢&W7VÇC×·Ğ¢f÷"¶W’ÇfÇVR–â—'3 ¢–b¶W’–â&W7]tÓ[h‘éì¶»§q«^umand'] not in READ_ONLY: raise PermissionError('batch restricted to read-only operations')
     return value
 
 
@@ -276,78 +106,4 @@ def batch_run(workspace,path,*,expected_sha256,authorize,license_path=None):
 
 
 class ModuleSessions:
-    """Local standalone session history, outside production job directories."""
-    def __init__(self,workspace):
-        self.service=IntakeService(workspace)
-        self.root=self.service.store.root.parent/'module-sessions'
-        if self.root.is_symlink(): raise ValueError('unsafe session directory')
-        self.root.mkdir(exist_ok=True)
-
-    def _path(self,session):
-        if not isinstance(session,str) or not SESSION_ID.fullmatch(session): raise ValueError('invalid session id')
-        path=self.root/(session+'.json')
-        if self.root.is_symlink() or path.is_symlink(): raise ValueError('unsafe session path')
-        return path
-
-    def _load(self,session):
-        path=self._path(session)
-        value=_json(_read(path).decode('utf-8'))
-        if not isinstance(value,dict) or set(value)!={'version','session_id','module','language','interaction','revision','status','history'} or value['version']!=1 or value['session_id']!=session or value['module'] not in MODULE_ROUTES or value['interaction'] not in MODES or value['status'] not in ('ACTIVE','SAVED','ENDED') or type(value['revision']) is not int or value['revision']<0 or not isinstance(value['history'],list) or len(value['history'])>32:
-            raise ValueError('invalid session')
-        choose(value['language'])
-        return value
-
-    def _save(self,value):
-        if len(licensing.canonical(value))>LIMIT//2: raise ValueError('session result limit')
-        _atomic_json(self._path(value['session_id']),value)
-
-    @staticmethod
-    def _view(value):
-        return {**value,'history_basis':'LOCAL_HISTORY_ONLY','production_authorized':False,'release_authorized':False,'auto_advance':False}
-
-    def open(self,module,language,interaction='guided'):
-        choose(language)
-        if module not in MODULE_ROUTES or interaction not in MODES: raise ValueError('invalid session selection')
-        session=uuid.uuid4().hex
-        value={'version':1,'session_id':session,'module':module,'language':language,'interaction':interaction,
-               'revision':0,'status':'ACTIVE','history':[]}
-        with self.service.store._exclusive(self.root/(session+'.lock')):
-            if self._path(session).exists(): raise ValueError('session already exists')
-            self._save(value)
-        return self._view(value)
-
-    def status(self,session):
-        return self._view(self._load(session))
-
-    def action(self,session,action,*,revision,module=None):
-        if action not in ACTIONS or type(revision) is not int: raise ValueError('invalid session action')
-        if (action=='CHOOSE_MODULE' and module not in MODULE_ROUTES) or (action!='CHOOSE_MODULE' and module is not None): raise ValueError('invalid module change')
-        self._path(session)
-        with self.service.store._exclusive(self.root/(session+'.lock')):
-            value=self._load(session)
-            if value['revision']!=revision or value['status']=='ENDED': raise ValueError('stale or ended session')
-            if action=='SAVE': value['status']='SAVED'
-            elif action=='END': value['status']='ENDED'
-            else:
-                value['status']='ACTIVE'
-                if action=='CHOOSE_MODULE': value['module']=module
-            value['revision']+=1;self._save(value)
-        return self._view(value)
-
-    def run(self,session,proposal,*,revision,license_path=None):
-        argv=_proposal(proposal)
-        if proposal['command'] not in READ_ONLY or type(revision) is not int: raise PermissionError('session operation must be read-only')
-        self._path(session)
-        with self.service.store._exclusive(self.root/(session+'.lock')):
-            value=self._load(session)
-            if value['status']!='ACTIVE' or value['revision']!=revision: raise ValueError('inactive or stale session')
-            if proposal['command'] not in GROUPS[MODULE_GROUPS[value['module']]]: raise PermissionError('choose relevant module')
-            if len(value['history'])>=32: raise ValueError('session history full; save and create another')
-            result=_call(self.service.store.root.parent,license_path,argv,None)
-            value['history'].append({'module':value['module'],'command':proposal['command'],**result})
-            value['revision']+=1;self._save(value)
-        return {**self._view(value),'ok':result['exit_code']==0}
-
-
-def read_form(path):
-    return _json(_read(path).decode('utf-8-sig'))
+    """Local standalone session hiYªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éí×{N‹Z–‹­¦ëeŠw¬ÕÍÑ½Éä°½ÕÑÍ¥‘”ÁÉ½‘ÕÑ¥½¸©½ˆ‘¥É•Ñ½É¥•Ì¸ˆˆˆ(€€€‘•˜}}¥¹¥Ñ}|¡Í•±˜±İ½É­ÍÁ…”¤è(€€€€€€€Í•±˜¹Í•ÉÙ¥”õ%¹Ñ…­•M•ÉÙ¥”¡İ½É­ÍÁ…”¤(€€€€€€€Í•±˜¹É½½ĞõÍ•±˜¹Í•ÉÙ¥”¹ÍÑ½É”¹É½½Ğ¹Á…É•¹Ğ¼µ½‘Õ±”µÍ•ÍÍ¥½¹Ìœ(€€€€€€€¥˜Í•±˜¹É½½Ğ¹¥Í}Íåµ±¥¹¬ ¤èÉ…¥Í”Y…±Õ•ÉÉ½È Õ¹Í…™”Í•ÍÍ¥½¸‘¥É•Ñ½Éäœ¤(€€€€€€€Í•±˜¹É½½Ğ¹µ­‘¥È¡•á¥ÍÑ}½¬õQÉÕ”¤((€€€‘•˜}Á…Ñ ¡Í•±˜±Í•ÍÍ¥½¸¤è(€€€€€€€¥˜¹½Ğ¥Í¥¹ÍÑ…¹”¡Í•ÍÍ¥½¸±ÍÑÈ¤½È¹½ĞMMM%=9}%¹™Õ±±µ…Ñ ¡Í•ÍÍ¥½¸¤èÉ…¥Í”Y…±Õ•ÉÉ½È ¥¹Ù…±¥Í•ÍÍ¥½¸¥œ¤(€€€€€€€Á…Ñ õÍ•±˜¹É½½Ğ¼¡Í•ÍÍ¥½¸¬œ¹©Í½¸œ¤(€€€€€€€¥˜Í•±˜¹É½½Ğ¹¥Í}Íåµ±¥¹¬ ¤½ÈÁ…Ñ ¹¥Í}Íåµ±¥¹¬ ¤èÉ…¥Í”Y…±Õ•ÉÉ½È Õ¹Í…™”Í•ÍÍ¥½¸Á…Ñ œ¤(€€€€€€€É•ÑÕÉ¸Á…Ñ ((€€€‘•˜}±½…¡Í•±˜±Í•ÍÍ¥½¸¤è(€€€€€€€Á…Ñ õÍ•±˜¹}Á…Ñ ¡Í•ÍÍ¥½¸¤(€€€€€€€Ù…±Õ”õ}©Í½¸¡}É•…¡Á…Ñ ¤¹‘•½‘” ÕÑ˜´àœ¤¤(€€€€€€€¥˜¹½Ğ¥Í¥¹ÍÑ…¹”¡Ù…±Õ”±‘¥Ğ¤½ÈÍ•Ğ¡Ù…±Õ”¤„õìÙ•ÉÍ¥½¸œ°Í•ÍÍ¥½¹}¥œ°µ½‘Õ±”œ°±…¹Õ…”œ°¥¹Ñ•É…Ñ¥½¸œ°É•Ù¥Í¥½¸œ°ÍÑ…ÑÕÌœ°¡¥ÍÑ½Éäô½ÈÙ…±Õ•lÙ•ÉÍ¥½¸t„ôÄ½ÈÙ…±Õ•lÍ•ÍÍ¥½¹}¥t„õÍ•ÍÍ¥½¸½ÈÙ…±Õ•lµ½‘Õ±”t¹½Ğ¥¸5=U1}I=UQL½ÈÙ…±Õ•l¥¹Ñ•É…Ñ¥½¸t¹½Ğ¥¸5=L½ÈÙ…±Õ•lÍÑ…ÑÕÌt¹½Ğ¥¸€ Q%Yœ°MYœ°9œ¤½ÈÑåÁ”¡Ù…±Õ•lÉ•Ù¥Í¥½¸t¤¥Ì¹½Ğ¥¹Ğ½ÈÙ…±Õ•lÉ•Ù¥Í¥½¸tğÀ½È¹½Ğ¥Í¥¹ÍÑ…¹”¡Ù…±Õ•l¡¥ÍÑ½Éät±±¥ÍĞ¤½È±•¸¡Ù…±Õ•l¡¥ÍÑ½Éät¤øÌÈè(€€€€€€€€€€€É…¥Í”Y…±Õ•ÉÉ½È ¥¹Ù…±¥Í•ÍÍ¥½¸œ¤(€€€€€€€¡½½Í”¡Ù…±Õ•l±…¹Õ…”t¤(€€€€€€€É•ÑÕÉ¸Ù…±Õ”((€€€‘•˜}Í…Ù”¡Í•±˜±Ù…±Õ”¤è(€€€€€€€¥˜±•¸¡±¥•¹Í¥¹œ¹…¹½¹¥…°¡Ù…±Õ”¤¤ù1%5%P¼¼ÈèÉ…¥Í”Y…±Õ•ÉÉ½È Í•ÍÍ¥½¸É•ÍÕ±Ğ±¥µ¥Ğœ¤(€€€€€€€}…Ñ½µ¥}©Í½¸¡Í•±˜¹}Á…Ñ ¡Ù…±Õ•lÍ•ÍÍ¥½¹}¥t¤±Ù…±Õ”¤((€€€ÍÑ…Ñ¥µ•Ñ¡½(€€€‘•˜}Ù§{¶‰ËkºwµçbfÇVU²w7FGW2uÓÓÒtTäDTBs¢&—6RfÇVTW'&÷"‚w7FÆR÷"VæFVB6W76–öâr¢–b7F–öãÓÒu4dRs¢fÇVU²w7FGW2uÓÒu4dTBp¢VÆ–b7F–öãÓÒtTäBs¢fÇVU²w7FGW2uÓÒtTäDTBp¢VÇ6S ¢fÇVU²w7FGW2uÓÒt5D•dRp¢–b7F–öãÓÒt4„ôõ4UôÔôETÄRs¢fÇVU²vÖöGVÆRuÓÖÖöGVÆP¢fÇVU²w&Wf—6–öâuÒ³Ó·6VÆbå÷6fR‡fÇVR¢&WGW&â6VÆbå÷f–Wr‡fÇVR ¢FVb'Vâ‡6VÆbÇ6W76–öâÇ&÷÷6ÂÂ¢Ç&Wf—6–öâÆÆ–6Vç6U÷FƒÔæöæR“ ¢&wcÕ÷&÷÷6Â‡&÷÷6Â¢–b&÷÷6Å²v6öÖÖæBuÒæ÷B–â$TEôôäÅ’÷"G—R‡&Wf—6–öâ’—2æ÷B–çC¢&—6RW&Ö—76–öäW'&÷"‚w6W76–öâ÷W&F–öâ×W7B&R&VBÖöæÇ’r¢6VÆbå÷F‚‡6W76–öâ¢v—F‚6VÆbç6W'f–6Rç7F÷&RåöW†6ÇW6—fR‡6VÆbç&ö÷Bò‡6W76–öâ²ræÆö6²r’“ ¢fÇVS×6VÆbåöÆöB‡6W76–öâ¢–bfÇVU²w7FGW2uÒÒt5D•dRr÷"fÇVU²w&Wf—6–öâuÒ×&Wf—6–öã¢&—6RfÇVTW'&÷"‚v–æ7F—fR÷"7FÆR6W76–öâr¢–b&÷÷6Å²v6öÖÖæBuÒæ÷B–âu$õU5´ÔôETÄUôu$õU5·fÇVU²vÖöGVÆRuÕÕÓ¢&—6RW&Ö—76–öäW'&÷"‚v6†ö÷6R&VÆWfçBÖöGVÆRr¢–bÆVâ‡fÇVU²v†—7F÷'’uÒ“ãÓ3#¢&—6RfÇVTW'&÷"‚w6W76–öâ†—7F÷'’gVÆÃ²6fRæB7&VFRæ÷F†W"r¢&W7VÇCÕö6ÆÂ‡6VÆbç6W'f–6Rç7F÷&Rç&ö÷Bç&VçBÆÆ–6Vç6U÷F‚Æ&wbÄæöæR¢fÇVU²v†—7F÷'’uÒæVæB‡²vÖöGVÆRs§fÇVU²vÖöGVÆRuÒÂv6öÖÖæBs§&÷÷6Å²v6öÖÖæBuÒÂ¢§&W7VÇGÒ¢fÇVU²w&Wf—6–öâuÒ³Ó·6VÆbå÷6fR‡fÇVR¢&WGW&â²¢§6VÆbå÷f–Wr‡fÇVR’Âvö²s§&W7VÇE²vW†—Eö6öFRuÓÓÓĞ  ¦FVb&VEöf÷&Ò‡F‚“ ¢&WGW&âö§6öâ…÷&VB‡F‚’æFV6öFR‚wWFbÓ‚×6–rr’ 

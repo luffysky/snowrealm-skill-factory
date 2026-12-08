@@ -1,92 +1,23 @@
-"""P03 Native forms, independent session, batch and shared ledger acceptance."""
-import base64
-import contextlib
-import io
-import json
-import os
-from pathlib import Path
-import tempfile
-import unittest
-from unittest.mock import patch
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
-
-from snowrealm_factory import licensing
-from snowrealm_factory.core_cli import main
-from snowrealm_factory.gui import Controller
-from snowrealm_factory.interaction import (native_turn, form, execute_form, optional_profile,
-    read_batch, batch_preview, batch_run, ModuleSessions, menu)
-from snowrealm_factory.locales import LANGUAGES
-from snowrealm_factory.host_adapter import native_entry
-from snowrealm_factory.intake_service import IntakeService
-from snowrealm_factory.protocol import dispatch
-from snowrealm_factory.navigation import ledger_snapshot
-from snowrealm_factory.tasks import evidence
-from snowrealm_factory.onboarding import MODULE_ROUTES
-
-
-class InterfaceAcceptance(unittest.TestCase):
-    def setUp(self):
-        tmp=tempfile.TemporaryDirectory();self.addCleanup(tmp.cleanup);self.root=Path(tmp.name)
-        key=Ed25519PrivateKey.generate();self.pub=self.root/'trust.pem'
-        self.pub.write_bytes(key.public_key().public_bytes(Encoding.PEM,PublicFormat.SubjectPublicKeyInfo))
-        self.license=self.root/'license.json'
-        self.key=key
-        original=licensing.verify
-        p=patch.object(licensing,'verify',side_effect=lambda path:original(path,self.pub));p.start();self.addCleanup(p.stop)
-        self.issue()
-    def issue(self,**fields):
-        claims=dict(product=licensing.PRODUCT,edition='professional',license_id='fixture',release_series=licensing.RELEASE_SERIES)|fields
-        self.license.write_text(json.dumps(dict(payload=claims,signature=base64.b64encode(self.key.sign(licensing.canonical(claims))).decode())))
-    def call(self,*args,confirm=None):
-        out=io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code=main(['--workspace',str(self.root),'--license',str(self.license),*args],confirm=confirm)
-        return code,json.loads(out.getvalue())
-    def write(self,name,value):
-        path=self.root/name;path.write_text(json.dumps(value,ensure_ascii=False),encoding='utf-8');return path
-    def test_language_first_and_explicit_native_modules(self):
-        self.assertEqual(native_turn(hint='ja',profile={'invalid':1})['step'],'SELECT_LANGUAGE')
-        for code in LANGUAGES:
-            r=menu(code)
-            self.assertEqual(len(r['modules']),13);self.assertEqual(r['module_label_language'],code)
-            self.assertEqual(len(r['optional_questions']),6)
-            self.assertTrue(all(not q['required'] for q in r['optional_questions']))
-            self.assertEqual(native_turn(language=code,message=r['modules'][0]['label'])['route']['module'],'market-research')
-            self.assertEqual(r['direction'],'rtl' if code=='ar' else 'ltr')
-            self.assertEqual([a['id'] for a in r['optional_answers']],['UNKNOWN','NONE','SKIPPED','SELF_REPORTED'])
-        for module in MODULE_ROUTES:
-            with self.subTest(module=module):
-                native=native_turn(language='zh-TW',module=module,interaction='expert')
-                self.assertIsNone(native['profile']);self.assertEqual(native['route']['module'],module)
-                self.assertEqual(native['operation_status'],'NOT_RUN');self.assertFalse(native['auto_execute'])
-                self.assertFalse(native['route']['production_authorized'])
-        self.assertEqual(native_turn(language='zh-TW',message='åªåˆ†æç«¶å“')['route']['module'],'competitor')
-        self.assertEqual(native_turn(language='en',message='arbitrary ambiguous request')['step'],'SELECT_MODULE')
-    def test_zero_specialty_answers_no_invented_expertise(self):
-        r=native_turn(language='zh-TW',message='æˆ‘ä»€éº¼éƒ½ä¸æœƒ',profile={'skills':{'status':'NONE'},'assets':{'status':'UNKNOWN'}})
-        self.assertEqual(r['route']['module'],'opportunity');self.assertTrue(r['profile']['market_first_available'])
-        self.assertEqual(r['profile']['ability_verification'],'NOT_RUN')
-        self.assertEqual(r['profile']['answers']['experience']['status'],'SKIPPED')
-        self.assertEqual(optional_profile({'skills':{'status':'SELF_REPORTED','text':'writing'}})['answers']['skills']['status'],'SELF_REPORTED')
-        for invalid in ({'skills':{'status':'VERIFIED'}},{'assets':{'status':'NONE','text':'invented'}},{'unknown':{}}):
-            with self.assertRaises(ValueError):optional_profile(invalid)
-        self.assertIsNone(native_turn(language='en',module='opportunity',interaction='auto')['profile'])
-    def test_shared_form_and_real_intake(self):
-        self.assertEqual(self.call('form-schema','intake','--language','ar')[1],form('intake','ar'))
-        r=form('intake','zh-TW');self.assertIn('files',r['text']);self.assertFalse(r['production_authorized'])
-        self.call('create','a')
-        (self.root/'brief.md').write_text('Plan',encoding='utf-8')
-        p=dict(command='intake',values=dict(job='a',source_root=str(self.root),files=['brief.md']))
-        with self.assertRaises(PermissionError):execute_form(self.root,p,authorize=lambda _:False,license_path=self.license)
-        r=execute_form(self.root,p,authorize=lambda _:True,license_path=self.license)
-        self.assertEqual(r['exit_code'],0)
-        service=IntakeService(self.root);self.assertEqual(service._read(service.store.directory('a'))['intake']['documents'][0]['content'],'Plan')
-    def test_form_confirmation_does_not_grant_protected_authority(self):
-        p={'command':'create','values':{'job':'a'}}
-        path=self.write('form.json',p)
-        self.assertEqual(self.call('form-run',str(path),confirm=lambda _:False)[0],1)
-        self.assertFalse((self.root/'jobs/a').exists())
+YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíÛM5N‹Z–‹­¦ëeŠw¬Ôˆˆ‰@ÀÌ9…Ñ¥Ù”™½ÉµÌ°¥¹‘•Á•¹‘•¹ĞÍ•ÍÍ¥½¸°‰…Ñ …¹Í¡…É•±•‘•È…•ÁÑ…¹”¸ˆˆˆ)¥µÁ½ÉĞ‰…Í”ØĞ)¥µÁ½ÉĞ½¹Ñ•áÑ±¥ˆ)¥µÁ½ÉĞ¥¼)¥µÁ½ÉĞ©Í½¸)¥µÁ½ÉĞ½Ì)™É½´Á…Ñ¡±¥ˆ¥µÁ½ÉĞA…Ñ )¥µÁ½ÉĞÑ•µÁ™¥±”)¥µÁ½ÉĞÕ¹¥ÑÑ•ÍĞ)™É½´Õ¹¥ÑÑ•ÍĞ¹µ½¬¥µÁ½ÉĞÁ…Ñ )™É½´ÉåÁÑ½É…Á¡ä¹¡…éµ…Ğ¹ÁÉ¥µ¥Ñ¥Ù•Ì¹…Íåµµ•ÑÉ¥Œ¹•ÈÔÔÄä¥µÁ½ÉĞÈÔÔÄåAÉ¥Ù…Ñ•-•ä)™É½´ÉåÁÑ½É…Á¡ä¹¡…éµ…Ğ¹ÁÉ¥µ¥Ñ¥Ù•Ì¹Í•É¥…±¥é…Ñ¥½¸¥µÁ½ÉĞ¹½‘¥¹œ°AÕ‰±¥½Éµ…Ğ()™É½´Í¹½İÉ•…±µ}™…Ñ½Éä¥µÁ½ÉĞ±¥•¹Í¥¹œ)™É½´Í¹½İÉ•…±µ}™…Ñ½Éä¹½É•}±¤¥µÁ½ÉĞµ…¥¸)™É½´Í¹½İÉ•…±µ}™…Ñ½Éä¹Õ¤¥µÁ½ÉĞ½¹ÑÉ½±±•È)™É½´Í¹½İÉ•…±µ}™…Ñ½Éä¹¥¹Ñ•É…Ñ¥½¸¥µÁ½ÉĞ€¡¹…Ñ¥Ù•}ÑÕÉ¸°™½É´°•á•ÕÑ•}™½É´°½ÁÑ¥½¹…±}ÁÉ½™¥±”°(€€€É•…‘}‰…Ñ °‰…Ñ¡}ÁÉ•Ù¥•Ü°‰…Ñ¡}ÉÕ¸°5½‘Õ±•M•ÍÍ¥½¹Ì°µ•¹Ô¤)™É½´Í¹½İÉ•…±µ}™…Ñ½Éä¹±½…±•Ì¥µÁ½ÉĞ19UL)™É½´Í¹½İÉ•…±µ}™…Ñ½Éä¹¡½ÍÑ}…‘…ÁÑ•È¥µÁ½ÉĞ¹…Ñ¥Ù•}•¹ÑÉä)™É½´Í¹½İÉ•…±µ}™…Ñ½Éä¹¥¹Ñ…­•}Í•ÉÙ¥”¥µÁ½ÉĞ%¹Ñ…­•M•ÉÙ¥”)™É½´Í¹½İÉ•…±µ}™…Ñ½Éä¹ÁÉ½Ñ½½°¥µÁ½ÉĞ‘¥ÍÁ…Ñ )™É½´Í¹½İÉ•…±µ}™…Ñ½Éä¹¹…Ù¥…Ñ¥½¸¥µÁ½ÉĞ±•‘•É}Í¹…ÁÍ¡½Ğ)™É½´Í¹½İÉ•…±µ}™…Ñ½Éä¹Ñ…Í­Ì¥µÁ½ÉĞ•Ù¥‘•¹”)™É½´Í¹½İÉ•…±µ}™…Ñ½Éä¹½¹‰½…É‘¥¹œ¥µÁ½ÉĞ5=U1}I=UQL(()±…ÍÌ%¹Ñ•É™…••ÁÑ…¹”¡Õ¹¥ÑÑ•ÍĞ¹Q•ÍÑ…Í”¤è(€€€‘•˜Í•ÑUÀ¡Í•±˜¤è(€€€€€€€ÑµÀõÑ•µÁ™¥±”¹Q•µÁ½É…Éå¥É•Ñ½Éä ¤íÍ•±˜¹…‘‘±•…¹ÕÀ¡ÑµÀ¹±•…¹ÕÀ¤íÍ•±˜¹É½½ĞõA…Ñ ¡ÑµÀ¹¹…µ”¤(€€€€€€€­•äõÈÔÔÄåAÉ¥Ù…Ñ•-•ä¹•¹•É…Ñ” ¤íÍ•±˜¹ÁÕˆõÍ•±˜¹É½½Ğ¼ÑÉÕÍĞ¹Á•´œ(€€€€€€€Í•±˜¹ÁÕˆ¹İÉ¥Ñ•}‰åÑ•Ì¡­•ä¹ÁÕ‰±¥}­•ä ¤¹ÁÕ‰±¥}‰åÑ•Ì¡¹½‘¥¹œ¹A4±AÕ‰±¥½Éµ…Ğ¹MÕ‰©•ÑAÕ‰±¥-•å%¹™¼¤¤(€€€€€€€Í•±˜¹±¥•¹Í”õÍ•±˜¹É½½Ğ¼±¥•¹Í”¹©Í½¸œ(€€€€€€€Í•±˜¹­•äõ­•ä(€€€€€€€½É¥¥¹…°õ±¥•¹Í¥¹œ¹Ù•É¥™ä(€€€ƒ]4ÖÚ$z{-®éÜj×S—Ô‘TÔ•Q	Ë	İ^	Î‰İÜš][™Éß_JVÉØ[œİÙ\œÉ×VÉÜÚÚ[É×VÉÜİ]\É×K	ÔÑS—Ô‘TÔ•Q	ÊBˆ›Üˆ[˜[Y[ˆ
+ÉÜÚÚ[ÉÎÉÜİ]\ÉÎ‰Õ‘T’Q’QQ	ß_KÉØ\ÜÙ]ÉÎÉÜİ]\ÉÎ‰Ó“Ó‘IË	İ^	Î‰Ú[™[Y	ß_KÉİ[šÛ›İÛ‰Îß_JN‚ˆÚ]Ù[‹˜\ÜÙ\˜Z\Ù\Ê˜[YQ\œ›ÜŠN›Ü[Û˜[Ü›Ùš[J[˜[Y
+BˆÙ[‹˜\ÜÙ\\Ó›Û™J˜]]™Wİ\›Š[™İXYÙOIÙ[‰Ë[Ù[OIÛÜÜ[š]IË[\˜Xİ[ÛIØ]]ÉÊVÉÜ›Ùš[I×JBˆYˆ\İÜÚ\™YÙ›Ü›WØ[™Ü™X[Ú[ZÙJÙ[ŠN‚ˆÙ[‹˜\ÜÙ\\]X[
+Ù[‹˜Ø[
+	Ù›Ü›K\ØÚ[XIË	Ú[ZÙIË	ËK[[™İXYÙIË	Ø\‰ÊVÌWK›Ü›J	Ú[ZÙIË	Ø\‰ÊJBˆY›Ü›J	Ú[ZÙIË	ŞšUÉÊNÜÙ[‹˜\ÜÙ\[Š	Ùš[\ÉË–Éİ^	×JNÜÙ[‹˜\ÜÙ\˜[ÙJ–ÉÜ›ÙXİ[Û—Ø]]Üš^™Y	×JBˆÙ[‹˜Ø[
+	ØÜ™X]IË	ØIÊBˆ
+Ù[‹œ›ÛİÉØœšYY‹›Y	ÊKÜš]Wİ^
+	Ô[‰Ë[˜ÛÙ[™ÏIİ]‹N	ÊBˆYXİ
+ÛÛ[X[™IÚ[ZÙIË˜[Y\ÏYXİ
+›ØIØIËÛİ\˜ÙWÜ›Ûİ\İŠÙ[‹œ›Ûİ
+Kš[\ÏVÉØœšYY‹›Y	×JJBˆÚ]Ù[‹˜\ÜÙ\˜Z\Ù\Ê\›Z\ÜÚ[Û‘\œ›ÜŠN™^Xİ]WÙ›Ü›JÙ[‹œ›Ûİ]]Üš^™O[[X™HÎ‘˜[ÙKXÙ[œÙWÜ]\Ù[‹›XÙ[œÙJBˆY^Xİ]WÙ›Ü›JÙ[‹œ›Ûİ]]Üš^™O[[X™HÎ•YKXÙ[œÙWÜ]\Ù[‹›XÙ[œÙJBˆÙ[‹˜\ÜÙ\\]X[
+–ÉÙ^]ØÛÙI×K
+BˆÙ\šXÙOR[ZÙTÙ\šXÙJÙ[‹œ›Ûİ
+NÜÙ[‹˜\ÜÙ\\]X[
+Ù\šXÙK—Ü™XY
+Ù\šXÙKœİÜ™K™\™XİÜJ	ØIÊJVÉÚ[ZÙI×VÉÙØİ[Y[É×VÌVÉØÛÛ[	×K	Ô[‰ÊBˆYˆ\İÙ›Ü›WØÛÛ™š\›X][Û—ÙÙ\×Û›İÙÜ˜[Ü›İXİYØ]]Üš]JÙ[ŠN‚ˆ^ÉØÛÛ[X[™	Î‰ØÜ™X]IË	İ˜[Y\ÉÎÉÚ›Ø‰Î‰ØIß_Bˆ]\Ù[‹Üš]J	Ù›Ü›KšœÛÛ‰Ë
+BˆÙ[‹˜\ÜÙ\\]X[
+Ù[‹˜Ø[
+	Ù›Ü›K\[‰ËİŠ]
+KÛÛ™š\›O[[X™HÎ‘˜[ÙJVÌKJBˆÖj¹âkºwµçhºÚn¶Šâ‚)Ú–Ú$zw(º{vÓMS¢Ö¥¢ëiºÙbë5elf.assertFalse((self.root/'jobs/a').exists())
         def swap(_):
             p['values']['job']='b';return True
         with self.assertRaises(ValueError):execute_form(self.root,p,authorize=swap,license_path=self.license)
@@ -104,111 +35,17 @@ class InterfaceAcceptance(unittest.TestCase):
         cost=self.write('cost.json',dict(currency='USD',price_minor=100,fee_bps=0,unit_cost_minor=0,setup_cost_minor=0,fixed_cost_minor=0,units=2))
         p={'command':'economics','values':{'file':str(cost)}}
         r=s.run(sid,p,revision=0,license_path=self.license);self.assertEqual(r['history'][0]['result']['net_minor'],200)
-        self.assertFalse(r['production_authorized']);self.assertFalse(r['auto_advance'])
-        self.assertEqual(list((self.root/'jobs').iterdir()),[])
-        with self.assertRaises(ValueError):s.action(sid,'SAVE',revision=0)
-        r=s.action(sid,'SAVE',revision=1);self.assertEqual(r['status'],'SAVED')
-        s=ModuleSessions(self.root);self.assertEqual(s.status(sid)['history'],r['history'])
-        with self.assertRaises(ValueError):s.run(sid,p,revision=2,license_path=self.license)
-        r=s.action(sid,'CONTINUE',revision=2);self.assertEqual(r['status'],'ACTIVE')
-        r=s.action(sid,'CHOOSE_MODULE',revision=3,module='competitor');self.assertEqual(r['module'],'competitor')
-        r=s.run(sid,{'command':'discover','values':{'mode':'competitor','market':'global','language':'en'}},revision=4,license_path=self.license)
-        self.assertEqual(r['history'][-1]['result']['research_status'],'BLOCKED_LIVE_RESEARCH')
-        r=s.action(sid,'END',revision=5);self.assertEqual(r['status'],'ENDED')
-        self.assertEqual(len(r['history']),2)
-        with self.assertRaises(ValueError):s.action(sid,'CONTINUE',revision=6)
-    def test_session_form_cli_gui_and_mutation_rejected(self):
-        c=Controller(self.root,self.license)
-        rc,r=c.run_form('module-open',{'module':'quality','language':'en','interaction':'auto'});self.assertEqual(rc,0)
-        sid=r['session_id'];self.assertEqual(self.call('module-status',sid)[1],r)
-        s=ModuleSessions(self.root)
-        for p in ({'command':'create','values':{'job':'a'}},{'command':'economics','values':{'file':'missing'}}):
-            with self.assertRaises(PermissionError):s.run(sid,p,revision=0,license_path=self.license)
-        self.assertEqual(s.status(sid)['revision'],0)
-    def test_batch_json_yaml_same_preview_and_execution(self):
-        self.call('create','a')
-        operations=[{'command':'ledger','values':{'job':'a'}},{'command':'discover','values':{'mode':'competitor','market':'global','language':'en'}}]
-        j=self.write('batch.json',{'version':1,'operations':operations})
-        y=self.root/'batch.yaml';y.write_text('version: 1\noperations:\n  - command: ledger\n    values:\n      job: a\n  - command: discover\n    values:\n      mode: competitor\n      market: global\n      language: en\n',encoding='utf-8')
-        self.assertEqual(read_batch(j),read_batch(y))
-        empty=self.root/'empty.yaml';empty.write_text('version: 1\noperations:\n  - command: list\n    values: {}\n',encoding='utf-8')
-        self.assertEqual(read_batch(empty)['operations'],[{'command':'list','values':{}}])
-        plan=batch_preview(j,license_path=self.license)
-        self.assertEqual(plan,batch_preview(y,license_path=self.license));self.assertEqual(plan['execution_status'],'NOT_RUN')
-        r=batch_run(self.root,y,expected_sha256=plan['sha256'],authorize=lambda _:True,license_path=self.license)
-        self.assertTrue(r['ok']);self.assertEqual(len(r['results']),2);self.assertEqual(r['not_run'],0)
-        self.assertEqual(r['results'][0]['result']['result']['job_id'],'a')
-        self.assertEqual(r['results'][1]['result']['research_status'],'BLOCKED_LIVE_RESEARCH')
-        self.assertFalse(r['production_authorized'])
-        self.assertEqual(self.call('batch-preview',str(y))[1],plan)
-    def test_batch_rejects_mutation_forged_fields_and_unsafe_yaml(self):
-        for value in ({'version':1,'operations':[{'command':'create','values':{'job':'a'}}]},
-                      {'version':1,'operations':[{'command':'ledger','values':{'job':'a','license':'fake'}}]},
-                      {'version':1,'operations':[{'command':'batch-run','values':{}}]}):
-            path=self.write('bad.json',value)
-            with self.assertRaises((PermissionError,ValueError)):batch_preview(path,license_path=self.license)
-        path=self.root/'bad.yaml'
-        for tail in ('  - command: !execute\n','  - command: ledger\n    values:\n      job: &alias\n',
-                     '  - command: ledger\n    values:\n      job: a\n      job: b\n'):
-            path.write_text('version: 1\noperations:\n'+tail,encoding='utf-8')
-            with self.assertRaises(ValueError):read_batch(path)
-        path=self.root/'bad.json';path.write_text('{"version":1,"version":1,"operations":[]}',encoding='utf-8')
-        with self.assertRaises(ValueError):read_batch(path)
-        self.assertFalse((self.root/'jobs/a').exists())
-    def test_batch_entitlement_recheck_stale_and_fail_stop(self):
-        path=self.write('batch.json',{'version':1,'operations':[{'command':'ledger','values':{'job':'missing'}},{'command':'list','values':{}}]})
-        with self.assertRaises(PermissionError):batch_preview(path)
-        self.issue(edition='creator')
-        with self.assertRaises(PermissionError):batch_preview(path,license_path=self.license)
-        self.issue();plan=batch_preview(path,license_path=self.license)
-        with self.assertRaises(PermissionError):batch_run(self.root,path,expected_sha256=plan['sha256'],authorize=lambda _:False,license_path=self.license)
-        def expire(_):
-            self.issue(expires_at='2000-01-01T00:00:00Z');return True
-        with self.assertRaises(PermissionError):batch_run(self.root,path,expected_sha256=plan['sha256'],authorize=expire,license_path=self.license)
-        self.issue();r=batch_run(self.root,path,expected_sha256=plan['sha256'],authorize=lambda _:True,license_path=self.license)
-        self.assertFalse(r['ok']);self.assertEqual(r['not_run'],1)
-    def test_locked_ledger_actual_evidence_and_all_interfaces(self):
-        s=IntakeService(self.root);s.store.create('a');(self.root/'brief.md').write_text('Plan')
-        s.import_documents('a',self.root,['brief.md'])
-        s.review('a',[dict(id='R001',kind='requirement',text='Plan',sources=[dict(source_id='D001',start_line=1,end_line=1)])],
-                 [dict(id='S00-T001',title='Plan',acceptance='Review',depends_on=[],status='TODO')],expected_revision=0)
-        directory=s.store.directory('a');(directory/'result.txt').write_text('fixture')
-        data=s._read(directory);data['tasks'][0].update(status='PASS',evidence=evidence(directory,'result.txt','0.2.0'));s._save(directory,data)
-        actual=ledger_snapshot(s,'a');self.assertEqual(actual['progress']['done'],1);self.assertEqual(actual['evidence_basis'],'STORED_REFERENCES_NOT_INDEPENDENTLY_VERIFIED')
-        req=dict(version=1,request_id='qa',operation='job.ledger',job_id='a')
-        self.assertEqual(dispatch(s,req,authorize=lambda *_:True)['result'],actual)
-        self.assertEqual(dispatch(s,req)['error']['code'],'FORBIDDEN')
-        self.assertEqual(self.call('ledger','a')[1]['result'],actual)
-        c=Controller(self.root,self.license);self.assertEqual(c.snapshot('a')['ledger'],actual)
-        self.assertEqual(c.run_form('ledger',{'job':'a'})[1]['result'],actual)
-        self.assertEqual(execute_form(self.root,{'command':'ledger','values':{'job':'a'}},authorize=lambda _:True,license_path=self.license)['result']['result'],actual)
-        self.assertFalse(actual['production_authorized'])
-    def test_native_selection_no_profile_read_before_language(self):
-        code,r=self.call('native-turn','--hint','ar','--profile',str(self.root/'missing'))
-        self.assertEqual(code,0);self.assertEqual(r['step'],'SELECT_LANGUAGE')
-        self.assertEqual(r['recommended'],'ar')
-        self.assertEqual(self.call('native-turn','--language','en','--module','pricing')[1]['route']['module'],'pricing')
-
-    def test_native_observed_forms_only(self):
-        calls=[]
-        r=native_entry('other',locale_hint='ar',probes={'native_forms':lambda:calls.append(1) or True})
-        self.assertEqual(r['step'],'SELECT_LANGUAGE');self.assertEqual(calls,[])
-        r=native_entry('other',confirmed_language='ar',module='pricing',reports={'native_forms':'VERIFIED'})
-        self.assertEqual(r['presentation'],'text');self.assertEqual(r['capabilities']['native_forms'],'REPORTED')
-        r=native_entry('other',confirmed_language='ar',module='pricing',probes={'native_forms':lambda:calls.append(1) or True})
-        self.assertEqual(r['presentation'],'native_forms');self.assertEqual(calls,[1])
-        self.assertFalse(r['route']['production_authorized']);self.assertEqual(r['host_acceptance'],'NOT_RUN')
-
-    @unittest.skipUnless(os.environ.get('DISPLAY'),'display unavailable')
-    def test_actual_desktop_session_form(self):
-        import tkinter as tk
-        from tkinter import ttk
-        from snowrealm_factory.gui import build_window
-        root=tk.Tk()
-        def walk(w):
-            yield w
-            for child in w.winfo_children():yield from walk(child)
-        try:
+        self.asser×M5¶‰ËkºwµçVÂ‡%²w&W7VÇG2uÕ³Õ²w&W7VÇBuÕ²w&W7VÇBuÕ²v¦ö%ö–BuÒÂvr¢6VÆbæ76W'DWVÂ‡%²w&W7VÇG2uÕ³Õ²w&W7VÇBuÕ²w&W6V&6…÷7FGW2uÒÂt$Äô4´TEôÄ•dUõ$U4T$4‚r¢6VÆbæ76W'DfÇ6R‡%²w&öGV7F–öåöWF†÷&—¦VBuÒ¢6VÆbæ76W'DWVÂ‡6VÆbæ6ÆÂ‚v&F6‚×&Wf–WrrÇ7G"‡’’•³ÒÇÆâ¢FVbFW7Eö&F6…÷&V¦V7G5ö×WFF–öåöf÷&vVEöf–VÆG5öæE÷Vç6fU÷–ÖÂ‡6VÆb“ ¢f÷"fÇVR–â‡²wfW'6–öâs£Âv÷W&F–öç2s¥·²v6öÖÖæBs¢v7&VFRrÂwfÇVW2s§²v¦ö"s¢vw×Õ×ÒÀ¢²wfW'6–öâs£Âv÷W&F–öç2s¥·²v6öÖÖæBs¢vÆVFvW"rÂwfÇVW2s§²v¦ö"s¢vrÂvÆ–6Vç6Rs¢vf¶Rw×Õ×ÒÀ¢²wfW'6–öâs£Âv÷W&F–öç2s¥·²v6öÖÖæBs¢v&F6‚×'VârÂwfÇVW2s§·×Õ×Ò“ ¢Fƒ×6VÆbçw&—FR‚v&Bæ§6öârÇfÇVR¢v—F‚6VÆbæ76W'E&—6W2‚…W&Ö—76–öäW'&÷"ÅfÇVTW'&÷"’“¦&F6…÷&Wf–Wr‡F‚ÆÆ–6Vç6U÷Fƒ×6VÆbæÆ–6Vç6R¢Fƒ×6VÆbç&ö÷Bòv&Bç–ÖÂp¢f÷"F–Â–â‚rÒ6öÖÖæC¢W†V7WFUÆârÂrÒ6öÖÖæC¢ÆVFvW%ÆâfÇVW3¥Æâ¦ö#¢fÆ–5ÆârÀ¢rÒ6öÖÖæC¢ÆVFvW%ÆâfÇVW3¥Æâ¦ö#¢Æâ¦ö#¢%Æâr“ ¢F‚çw&—FU÷FW‡B‚wfW'6–öã¢Ææ÷W&F–öç3¥Æâr·F–ÂÆVæ6öF–æsÒwWFbÓ‚r¢v—F‚6VÆbæ76W'E&—6W2…fÇVTW'&÷"“§&VEö&F6‚‡F‚¢Fƒ×6VÆbç&ö÷Bòv&Bæ§6öâs·F‚çw&—FU÷FW‡B‚w²'fW'6–öâ#£Â'fW'6–öâ#£Â&÷W&F–öç2#¥µ×ÒrÆVæ6öF–æsÒwWFbÓ‚r¢v—F‚6VÆbæ76W'E&—6W2…fÇVTW'&÷"“§&VEö&F6‚‡F‚¢6VÆbæ76W'DfÇ6R‚‡6VÆbç&ö÷Bòv¦ö'2ör’æW†—7G2‚’¢FVbFW7Eö&F6…öVçF—FÆVÖVçE÷&V6†V6µ÷7FÆUöæEöf–Å÷7F÷‡6VÆb“ ¢Fƒ×6VÆbçw&—FR‚v&F6‚æ§6öârÇ²wfW'5š®x§‚ÚîÆ­yÚ.¶›­¢¸ Šv¥¶‰Ê.İ|ïÄèµ©hºÚn¶X§zÍZ[Û‰ÎŒK	ÛÜ\˜][ÛœÉÎ–ŞÉØÛÛ[X[™	Î‰ÛYÙ\‰Ë	İ˜[Y\ÉÎÉÚ›Ø‰Î‰ÛZ\ÜÚ[™Éß_KÉØÛÛ[X[™	Î‰Û\İ	Ë	İ˜[Y\ÉÎß_W_JBˆÚ]Ù[‹˜\ÜÙ\˜Z\Ù\Ê\›Z\ÜÚ[Û‘\œ›ÜŠN˜˜]ÚÜ™]šY]Ê]
+BˆÙ[‹š\ÜİYJY][ÛIØÜ™X]Ü‰ÊBˆÚ]Ù[‹˜\ÜÙ\˜Z\Ù\Ê\›Z\ÜÚ[Û‘\œ›ÜŠN˜˜]ÚÜ™]šY]Ê]XÙ[œÙWÜ]\Ù[‹›XÙ[œÙJBˆÙ[‹š\ÜİYJ
+NÜ[X˜]ÚÜ™]šY]Ê]XÙ[œÙWÜ]\Ù[‹›XÙ[œÙJBˆÚ]Ù[‹˜\ÜÙ\˜Z\Ù\Ê\›Z\ÜÚ[Û‘\œ›ÜŠN˜˜]ÚÜ[ŠÙ[‹œ›Ûİ]^XİYÜÚLM\[–ÉÜÚLM‰×K]]Üš^™O[[X™HÎ‘˜[ÙKXÙ[œÙWÜ]\Ù[‹›XÙ[œÙJBˆYˆ^\™JÊN‚ˆÙ[‹š\ÜİYJ^\™\×Ø]IÌŒLKLUŒŒ‰ÊNÜ™]\›ˆYBˆÚ]Ù[‹˜\ÜÙ\˜Z\Ù\Ê\›Z\ÜÚ[Û‘\œ›ÜŠN˜˜]ÚÜ[ŠÙ[‹œ›Ûİ]^XİYÜÚLM\[–ÉÜÚLM‰×K]]Üš^™OY^\™KXÙ[œÙWÜ]\Ù[‹›XÙ[œÙJBˆÙ[‹š\ÜİYJ
+NÜX˜]ÚÜ[ŠÙ[‹œ›Ûİ]^XİYÜÚLM\[–ÉÜÚLM‰×K]]Üš^™O[[X™HÎ•YKXÙ[œÙWÜ]\Ù[‹›XÙ[œÙJBˆÙ[‹˜\ÜÙ\˜[ÙJ–ÉÛÚÉ×JNÜÙ[‹˜\ÜÙ\\]X[
+–ÉÛ›İÜ[‰×KJBˆYˆ\İÛØÚÙYÛYÙ\—ØXİX[Ù]šY[˜ÙWØ[™Ø[Ú[\™˜XÙ\ÊÙ[ŠN‚ˆÏR[ZÙTÙ\šXÙJÙ[‹œ›Ûİ
+NÜËœİÜ™K˜Ü™X]J	ØIÊNÊÙ[‹œ›ÛİÉØœšYY‹›Y	ÊKÜš]Wİ^
+	Ô[‰ÊBˆËš[\ÜÙØİ[Y[Ê	ØIËÙ[‹œ›ÛİÉØœšYY‹›Y	×JBˆËœ™]šY]Ê	ØIËÙXİ
+YIÔŒIËÚ[™IÜ™\]Z\™[Y[	Ë^IÔ[‰ËÛİ\˜Ù\ÏVÙXİ
+Ûİ\˜ÙWÚYIÑIËİ\Û[™OLK[™Û[™OLJWJWKˆÙXİ
+YIÔÌUIË]OIÔ[‰ËXØÙ\[˜ÙOIÔ™]šY]ÉË\[™×ÛÛV×Kİ]\ÏIÕÑÉÊWK^XİYÜ™]š\Ú[ÛL
+Bˆ\™XİÜO\ËœİÜ™K™\™XİÜJ	ØIÊNÊ\™XİÜKÉÜ™\İ[<ïËh‘éì¶»§q«^t    try:
             frame=build_window(root,Controller(self.root,self.license));root.update()
             tabs=next(w for w in walk(frame) if isinstance(w,ttk.Notebook));tabs.select(1);root.update()
             panel=frame.nametowidget(tabs.tabs()[1])

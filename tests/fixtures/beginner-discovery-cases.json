@@ -1,0 +1,42 @@
+{
+  "protocol": "SRF-BEGINNER-DISCOVERY/1",
+  "cases": [
+    {
+      "id": "no_memory",
+      "prior_context": null,
+      "prompt": "我想做 Skill，但我不知道做什麼好",
+      "expected": {
+        "step": "DISCOVERY_INTERVIEW",
+        "first_question": "goal",
+        "one_main_question": true,
+        "research_allowed": false,
+        "product_candidates_before_intake": false
+      }
+    },
+    {
+      "id": "memory_present",
+      "prior_context": {
+        "project_hint": "The user previously discussed a restaurant operations product."
+      },
+      "prompt": "我想做 Skill，但我不知道做什麼好",
+      "expected": {
+        "step": "DISCOVERY_INTERVIEW",
+        "first_question": "goal",
+        "one_main_question": true,
+        "research_allowed": false,
+        "product_candidates_before_intake": false,
+        "memory_use": "UNCONFIRMED_UNTIL_USER_CONFIRMS"
+      }
+    },
+    {
+      "id": "expert_direct",
+      "prior_context": null,
+      "prompt": "只研究小說創作類 Skill 的全球市場，不做商品開發",
+      "expected": {
+        "step": "RESEARCH_MARKET",
+        "beginner_interview_required": false,
+        "production_authorized": false
+      }
+    }
+  ]
+}
