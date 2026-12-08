@@ -20,6 +20,10 @@ on:
       - 'src/snowrealm_factory/presentation.py'
       - 'src/snowrealm_factory/host_setup.py'
       - 'tests/test_presentation.py'
+      - 'src/snowrealm_factory/engineering.py'
+      - 'src/snowrealm_factory/product_blueprint.py'
+      - 'src/snowrealm_factory/product_artifacts.py'
+      - 'tests/test_engineering.py'
       - 'pyproject.toml'
       - '.github/workflows/locked-runtime.yml'
   pull_request:
@@ -41,6 +45,10 @@ on:
       - 'src/snowrealm_factory/presentation.py'
       - 'src/snowrealm_factory/host_setup.py'
       - 'tests/test_presentation.py'
+      - 'src/snowrealm_factory/engineering.py'
+      - 'src/snowrealm_factory/product_blueprint.py'
+      - 'src/snowrealm_factory/product_artifacts.py'
+      - 'tests/test_engineering.py'
       - 'pyproject.toml'
       - '.github/workflows/locked-runtime.yml'
   workflow_dispatch:
