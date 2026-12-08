@@ -57,3 +57,16 @@ class OpportunityTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             p=Path(tmp)/'research.json';p.write_text('{"mode":"pain","mode":"market"}')
             self.assertRaises(ValueError,read_record,p)
+
+    def test_metric_categories_and_dates(self):
+        from datetime import date, timedelta
+        from snowrealm_factory.opportunity import METRICS
+        self.assertEqual(METRICS,set('sales rank reviews downloads users price qualitative estimate'.split()))
+        for metric in METRICS:
+            self.r['sources'][0]['metric']=metric
+            self.assertIsNone(validate(self.r)['candidates'][0]['score'])
+        self.r['sources'][0]['observed_on']=(date.today()+timedelta(days=1)).isoformat()
+        self.assertRaises(ValueError,validate,self.r)
+        self.r['sources'][0]['observed_on']='2025-01-01'
+        self.r['sources'][0]['url']='not-a-source'
+        self.assertRaises(ValueError,validate,self.r)
