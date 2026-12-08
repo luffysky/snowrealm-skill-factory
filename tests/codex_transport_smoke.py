@@ -97,7 +97,7 @@ async def verify(binary,project,home,entry,server):
               "unit_cost_minor=10,setup_cost_minor=0,fixed_cost_minor=0,units=2))))")
         result=await rpc(4,'command/exec',{'command':[sys.executable,'-B','-c',code],
             'cwd':str(project),'timeoutMs':15000,'outputBytesCap':65536})
-        assert result['exitCode']==0,result['exitCode']
+        assert result['exitCode']==0,{'exitCode':result['exitCode'],'stderr':result.get('stderr','')[-1500:]}
         data=json.loads(result['stdout']);assert data['net_minor']==160 and data['production_authorized'] is False
         print('CODEX_ACTUAL_SCRIPT_EXECUTION=VERIFIED')
         print('CODEX_ACTUAL_SCRIPT_OUTPUT_NET_MINOR=160')
