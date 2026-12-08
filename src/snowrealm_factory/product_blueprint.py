@@ -43,12 +43,13 @@ def feature_cases(feature):
         raise ValueError('invalid example count')
     seen=set()
     for case in extra:
-        if not isinstance(case,dict) or set(case)!={'id','kind','input','expected_output'}:
+        if not isinstance(case,dict) or set(case)-{'level'}!={'id','kind','input','expected_output'}:
             raise ValueError('invalid example fields')
         cid=case['id']
         if not isinstance(cid,str) or not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,31}',cid) or cid in seen or case['kind'] not in ('normal','error','boundary'):
             raise ValueError('invalid or duplicate example id or kind')
         seen.add(cid)
+        if 'level' in case and case['level'] not in ('unit','integration'):raise ValueError('invalid test level')
         text(case['input']);text(case['expected_output'])
         rows.append({**case,'id':rid+'-'+cid})
     return rows[:1]+sorted(rows[1:],key=lambda c:c['id'])

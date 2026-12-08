@@ -19,7 +19,7 @@ from snowrealm_factory import (licensing, acceptance, benchmark, quality_score, 
     release, portable, text_handover, github_handover)
 from snowrealm_factory.interaction import batch_preview, batch_run
 from snowrealm_factory.engineering import prepare_product
-from snowrealm_factory import production_modes
+from snowrealm_factory import production_modes, test_capture
 from snowrealm_factory.discovery import report, select_review, ResearchLibrary
 from snowrealm_factory.catalog import Catalog
 from snowrealm_factory.checkpoints import Checkpoints
@@ -95,11 +95,14 @@ class PublicEntitlementMatrixTests(unittest.TestCase):
             ('scaffold',lambda:production_modes.apply(s,{'mode':'CREATE','jobs':[{'job':'a'}]},expected_sha256=sha,confirm=yes,license_path=path)),
             ('batch',lambda:production_modes.preview(s,{'mode':'BATCH','jobs':[{'job':'a'},{'job':'b'}]},license_path=path)),
             ('batch',lambda:production_modes.apply(s,{'mode':'BATCH','jobs':[{'job':'a'},{'job':'b'}]},expected_sha256=sha,confirm=yes,license_path=path)),
+            ('record',lambda:test_capture.capture(s,'a','0.1.0',expected_sha256=sha,adapter=yes,confirm=yes,license_path=path)),
+            ('record',lambda:test_capture.retest_plan(s,'a','0.1.0',{},license_path=path)),
+            ('record',lambda:test_capture.compare_retest(s,'a','0.1.0',{},{},license_path=path)),
             ('gui',lambda:Controller(root,path)),
         ]
     def deny_all(self,path,mode):
         ops=self.paid(path)
-        self.assertEqual(len(ops),48)
+        self.assertEqual(len(ops),51)
         for index,(feature,operation) in enumerate(ops):
             with self.subTest(mode=mode,feature=feature,entry=index):
                 with self.assertRaisesRegex(PermissionError,'requires a higher edition|License verification failed'):

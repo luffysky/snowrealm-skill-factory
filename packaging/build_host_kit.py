@@ -20,7 +20,7 @@ MODULES = ('__init__ acceptance audit_store benchmark bootstrap browser_intake c
            'contracts core_cli delivery discovery economics engineering github_handover gui host_adapter host_profiles host_probes host_setup intake_service interaction '
            'job_state job_store licensing locales navigation onboarding operations opportunity planning_gate '
            'portable presentation product_artifacts product_blueprint product_locales production_modes production_gate protocol quality quality_score reference_intake '
-           'release research_store research_tools security_scan static_contract tasks text_handover workbench').split()
+           'release research_store research_tools rights_review security_scan static_contract tasks test_capture text_handover workbench').split()
 
 
 def _read(root, name):

@@ -124,6 +124,10 @@ def _parser():
     q=command('product-mode-preview'); q.add_argument('file',type=Path)
     q=command('product-mode-apply'); q.add_argument('file',type=Path); q.add_argument('--sha256',required=True)
     q=command('product-originality'); q.add_argument('job'); q.add_argument('version')
+    q=command('test-capture-plan'); q.add_argument('job'); q.add_argument('version')
+    for name in ('rights-review','retest-plan','retest-compare'):
+        q=command(name); q.add_argument('job'); q.add_argument('version'); q.add_argument('file',type=Path)
+        if name=='retest-compare':q.add_argument('prior',type=Path)
     q=command('artifact-zip'); q.add_argument('job'); q.add_argument('version'); q.add_argument('output',type=Path); q.add_argument('--sha256',required=True)
     q=command('artifact-verify'); q.add_argument('job'); q.add_argument('version')
     q=command('blueprint-report'); q.add_argument('job'); q.add_argument('output',type=Path); q.add_argument('--revision',type=int,required=True)
@@ -329,6 +333,18 @@ def main(argv=None, *, confirm=None):
                     print(json.dumps(report,ensure_ascii=False,indent=2),file=sys.stderr)
                     return input('Type PLAN to confirm these unapproved plans: ')=='PLAN'
                 result=preview(service,request,license_path=a.license) if a.cmd=='product-mode-preview' else apply(service,request,expected_sha256=a.sha256,confirm=confirm or consent,license_path=a.license)
+            elif a.cmd=='test-capture-plan':
+                from .test_capture import plan
+                result=plan(service,a.job,a.version)
+            elif a.cmd in ('rights-review','retest-plan','retest-compare'):
+                from .release import read_document
+                if a.cmd=='rights-review':
+                    from .rights_review import review
+                    result=review(service,a.job,a.version,read_document(a.file))
+                else:
+                    from .test_capture import retest_plan,compare_retest
+                    if a.cmd=='retest-plan': result=retest_plan(service,a.job,a.version,read_document(a.file),license_path=a.license)
+                    else: result=compare_retest(service,a.job,a.version,read_document(a.prior),read_document(a.file),license_path=a.license)
             elif a.cmd=='product-originality':
                 from .production_modes import originality
                 result=originality(service,a.job,a.version)

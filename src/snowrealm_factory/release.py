@@ -22,15 +22,10 @@ SHA = re.compile(r'[a-f0-9]{64}')
 
 
 def read_document(path):
+    from .portable import _strict_json
     with Path(path).open('rb') as f: raw = f.read(1048577)
     if len(raw) > 1048576: raise ValueError('review document too large')
-    def unique(pairs):
-        d = {}
-        for k, v in pairs:
-            if k in d: raise ValueError('duplicate review key')
-            d[k] = v
-        return d
-    return json.loads(raw.decode('utf-8'), object_pairs_hook=unique)
+    return _strict_json(raw)
 
 
 def _fields(data, fields):
@@ -96,8 +91,13 @@ def _quality_gate(directory, delivery, quality):
 
 def _request(service, job, version, inventory, static, quality):
     directory=service.store.directory(job)
-    report,buyer,_,manifest,_=_snapshot(service,job,version,static)
+    report,buyer,_,manifest,plan=_snapshot(service,job,version,static)
     rights=_rights(directory,report,buyer,inventory)
+    from .rights_review import crosscheck
+    provenance=crosscheck(plan,manifest,buyer,inventory)
+    if provenance['status']!='LEGACY_UNASSESSED':
+        rights['provenance']=provenance
+        rights['blockers']=sorted(rights['blockers']+provenance['blockers'])
     gate=_quality_gate(directory,report,quality)
     request={'protocol':'SRF-REVIEW-REQUEST/2','job_id':job,'version':version,
              'delivery_sha256':digest(report),'manifest_sha256':report['manifest_sha256'],
