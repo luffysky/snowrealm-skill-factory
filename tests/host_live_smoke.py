@@ -6,9 +6,7 @@ External AI-host compatibility is NOT_RUN, not implied by this smoke.
 """
 import asyncio
 import json
-import os
 from pathlib import Path
-import subprocess
 import sys
 import urllib.request
 
@@ -24,7 +22,7 @@ async def exchange_mcp(request):
     # Launch only the known QA server; do not execute a job-supplied command.
     proc = await asyncio.create_subprocess_exec(sys.executable, '-c', SERVER,
         stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
-        stderr=asyncio.subprocess.DEVNULL, limit=65536)
+        stderr=None, limit=65536)
     async def send(value):
         proc.stdin.write((json.dumps(value, separators=(',', ':'))+'\n').encode())
         await asyncio.wait_for(proc.stdin.drain(), 5)
@@ -46,10 +44,17 @@ async def exchange_mcp(request):
             raise RuntimeError('MCP initialization failed')
         await send({'jsonrpc':'2.0','method':'notifications/initialized'})
         await send(request)
-        return await receive(request['id'])
+        response = await receive(request['id'])
+        print('mcp_wire_response_keys='+','.join(sorted(response)))
+        if 'result' in response and isinstance(response['result'], dict):
+            print('mcp_wire_result_keys='+','.join(sorted(response['result'])))
+        return response
     finally:
         if proc.returncode is None:
-            proc.terminate()
+            try:
+                proc.terminate()
+            except ProcessLookupError:
+                pass
             try:
                 await asyncio.wait_for(proc.wait(),5)
             except asyncio.TimeoutError:
@@ -78,8 +83,16 @@ def read_repository(name):
             'permissions':data.get('permissions')}
 
 
+def live_exchange(request):
+    try:
+        return asyncio.run(exchange_mcp(request))
+    except Exception as exc:
+        print('mcp_qa_error_type='+type(exc).__name__)
+        raise
+
+
 if __name__ == '__main__':
-    bindings = HostBindings(exchange=lambda req: asyncio.run(exchange_mcp(req)),
+    bindings = HostBindings(exchange=live_exchange,
                             read_repository=read_repository,repository=REPOSITORY)
     result = launch('other',confirmed_language='en',bindings=bindings,github_opt_in=True)
     caps = result['capabilities']

@@ -36,8 +36,9 @@ jobs:
           python -c "import json,sys; d=json.load(open(sys.argv[1])); r=d['runtime']; print('network_fixture_status='+r['capabilities']['network']); print('scope='+r['probe_scope']['network'])" "$RUNNER_TEMP/srf-network.json"
       - name: Live MCP protocol and public GitHub permission smoke
         run: |
-          python -m pip install mcp==1.9.4
-          timeout 60s python tests/host_live_smoke.py
+          python -m venv "$RUNNER_TEMP/srf-mcp-qa"
+          "$RUNNER_TEMP/srf-mcp-qa/bin/python" -m pip install mcp==1.26.0
+          timeout 60s "$RUNNER_TEMP/srf-mcp-qa/bin/python" tests/host_live_smoke.py
       - name: Install Chromium
         run: |
           python -m playwright install --with-deps chromium
