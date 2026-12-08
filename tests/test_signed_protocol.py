@@ -24,7 +24,7 @@ class SignedProtocolTests(unittest.TestCase):
         self.scope=scope_digest(self.s.review('a',items,tasks,expected_revision=0))
         approve(self.s,'a',expected_revision=1,expected_digest=self.scope,confirm=lambda _:True)
     def issue(self,**kw):
-        data=dict(product=licensing.PRODUCT,edition='creator',license_id='test')|kw
+        data=dict(product=licensing.PRODUCT,edition='creator',license_id='test',release_series=licensing.RELEASE_SERIES)|kw
         self.license.write_text(json.dumps(dict(payload=data,signature=base64.b64encode(self.key.sign(licensing.canonical(data))).decode())))
     def call(self,op='production.start',**kw):
         req=dict(version=1,request_id='r',operation=op,job_id='a',expected_revision=0,expected_scope=self.scope)|kw
