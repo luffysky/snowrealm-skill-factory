@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# SnowRealm owner-only material (public issuer key is explicitly provided at build time)
+*.pem
+*.key
+*.p12
+*.pfx
+license.json
+licenses/

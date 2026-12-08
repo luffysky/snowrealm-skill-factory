@@ -37,10 +37,14 @@ def edition_ceiling():
     """Absent in the public development source; generated in each edition kit."""
     if not EDITION_POLICY.exists() and not EDITION_POLICY.is_symlink():
         return 'enterprise'
-    p = read_json(EDITION_POLICY)
-    if set(p) != {'schema_version','product','release_series','edition'} or p['schema_version'] != 1 or p['product'] != PRODUCT or p['release_series'] != RELEASE_SERIES or p['edition'] not in LEVELS:
-        raise PermissionError('invalid distribution policy')
-    return p['edition']
+    try:
+        if EDITION_POLICY.is_symlink(): raise ValueError('symlink policy')
+        p = read_json(EDITION_POLICY)
+        if not isinstance(p, dict) or set(p) != {'schema_version','product','release_series','edition'} or type(p['schema_version']) is not int or p['schema_version'] != 1 or p['product'] != PRODUCT or p['release_series'] != RELEASE_SERIES or p['edition'] not in LEVELS:
+            raise ValueError('invalid distribution policy')
+        return p['edition']
+    except (OSError, ValueError, TypeError, KeyError, RecursionError) as exc:
+        raise PermissionError('invalid distribution policy') from exc
 
 
 def effective_edition(edition):

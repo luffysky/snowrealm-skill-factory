@@ -29,6 +29,8 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 
 P01-T008 core ledger implementation and local unit tests: [evidence](docs/evidence/P01-task-ledger-local.md). Interface integration and independent acceptance remain open in their respective tasks.
 
+Edition and offline issuer engineering acceptance: [edition delivery, update policy and verification](docs/EDITION-DELIVERY.md). T009/T010/T012 accepted for tested shared policy, series-bound signatures and isolated encrypted owner tooling; actual production keys, paid assets, direct-entry coverage, operational custody, buyer updates and commercial acceptance remain open.
+
 ## P01 | Shared Runtime Core
 
 - [ ] P01-T001 同步既有本地原型並審查公開範圍
@@ -39,10 +41,10 @@ P01-T008 core ledger implementation and local unit tests: [evidence](docs/eviden
 - [ ] P01-T006 工作區隔離、原子寫入及並行鎖定
 - [ ] P01-T007 統一日誌、錯誤、進度及 JSON 輸出
 - [x] P01-T008 共用待辦引擎：穩定 ID、依賴、證據、驗收及勾選
-- [ ] P01-T009 版本功能矩陣與授權政策
-- [ ] P01-T010 離線簽章驗證及版本有效性
+- [x] P01-T009 版本功能矩陣與授權政策
+- [x] P01-T010 離線簽章驗證及版本有效性
 - [ ] P01-T011 Core 權限閘門及防直接入口繞過
-- [ ] P01-T012 授權發行工具隔離與私鑰管理
+- [x] P01-T012 授權發行工具隔離與私鑰管理
 - [ ] P01-T013 偽造、過期、跨版本及繞過測試
 - [ ] P01-T014 CI、靜態分析及核心整合驗收
 
