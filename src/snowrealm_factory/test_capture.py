@@ -203,7 +203,7 @@ def compare_retest(service,job,version,prior,observations,*,license_path=None):
     for cid in sorted(seen):
         new=new_cases.get(cid);old=old_cases[cid]
         status=by.get(cid,{}).get('status','REMOVED')
-        if new is not None and any(new.get(k)!=old.get(k) for k in ('input','expected_output','kind','level')):
+        if new is not None and (any(new.get(k)!=old.get(k) for k in ('input','expected_output','kind')) or new.get('level','integration')!=old.get('level','integration')):
             status='CHANGED_EXPECTATION_OR_INPUT'
         outcomes.append({'case_id':cid,'current_status':status,'prior_status':'REPORTED_NOT_INDEPENDENTLY_VERIFIED'})
     return {'protocol':'SRF-RETEST-COMPARISON/1','prior_manifest_sha256':prior['manifest_sha256'],

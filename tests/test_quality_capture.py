@@ -26,7 +26,7 @@ def count(text):
     return {"count":sum(bool(line.strip()) for line in text.splitlines())}
 
 if __name__ == "__main__":
-    print(json.dumps(count(sys.stdin.read()),separators=(",",":")))
+    sys.stdout.buffer.write((json.dumps(count(sys.stdin.buffer.read().decode("utf-8")),separators=(",",":"))+"\\n").encode("utf-8"))
 '''
 BUG=SCRIPT.replace('bool(line.strip())','bool(line)')
 
@@ -60,7 +60,7 @@ class QualityCaptureTests(unittest.TestCase):
             env={**os.environ,'PYTHONPATH':''}
             if case['level']=='unit':
                 cmd=[sys.executable,'-I','-B','-c',
-                     'import runpy,json,sys; f=runpy.run_path(sys.argv[1]); print(json.dumps(f["count"](sys.stdin.read()),separators=(",",":")))',str(path)]
+                     'import runpy,json,sys; f=runpy.run_path(sys.argv[1]); sys.stdout.buffer.write((json.dumps(f["count"](sys.stdin.buffer.read().decode("utf-8")),separators=(",",":"))+"\\n").encode("utf-8"))',str(path)]
             else:cmd=[sys.executable,'-I','-B',str(path)]
             actual=subprocess.run(cmd,input=case['input'].encode('utf-8'),cwd=tmp,env=env,capture_output=True,timeout=10,check=True)
         self.observed.append((case['id'],actual.stdout))
