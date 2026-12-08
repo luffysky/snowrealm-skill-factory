@@ -55,15 +55,15 @@ class EngineeringTests(unittest.TestCase):
         original=licensing.verify
         patcher=patch.object(licensing,'verify',side_effect=lambda path:original(path,pub));patcher.start();self.addCleanup(patcher.stop)
         self.s=IntakeService(self.root);self.s.store.create('a')
-        (self.root/'brief.md').write_text('Count nonempty lines.\\nNo network or paid tools.\\nSynthetic original fixture: two nonempty lines.\\nHuman QA reviewed the example.\\nInternal-only QA marker.',encoding='utf-8')
+        (self.root/'brief.md').write_text('Count nonempty lines.\nNo network or paid tools.\nSynthetic original fixture: two nonempty lines.\nHuman QA reviewed the example.\nInternal-only QA marker.',encoding='utf-8')
         self.s.import_documents('a',self.root,['brief.md'])
         self.doc=self.s._read(self.s.store.directory('a'))['intake']['documents'][0]
         self.p=self.proposal()
         self.artifacts={'version':'0.1.0','files':[
             {'path':'scripts/count.py','content':SCRIPT,'requirement_ids':['R001']},
             {'path':'references/output.schema.json','content':json.dumps(SCHEMA),'requirement_ids':['R001']},
-            {'path':'templates/report.md','content':'# Line count report\\nCount: {{count}}','requirement_ids':['R001']},
-            {'path':'examples/fixture.json','content':json.dumps({'input':'one\\n\\ntwo','expected':{'count':2}}),'requirement_ids':['R001']},
+            {'path':'templates/report.md','content':'# Line count report\nCount: {{count}}','requirement_ids':['R001']},
+            {'path':'examples/fixture.json','content':json.dumps({'input':'one\n\ntwo','expected':{'count':2}}),'requirement_ids':['R001']},
             {'path':'tests/cases.json','content':json.dumps([{'input':'','expected':{'count':0}}]),'requirement_ids':['R001']}]}
 
     def cite(self,a=1,b=1):
@@ -105,7 +105,7 @@ class EngineeringTests(unittest.TestCase):
                             ('examples/fixture.json','example'),('tests/cases.json','test')]]}
         return {'title':'Line count helper','audience':'Text authors','goal':'Count nonempty lines','product_language':'en','out_of_scope':'Professional decisions',
           'items':[{'id':'R001','kind':'requirement','text':'Count lines','sources':[{'source_id':'D001','start_line':1,'end_line':1}]}],
-          'features':[{'requirement_id':'R001','deliverable':'JSON count','test_input':'one\\n\\ntwo','expected_output':'{"count":2}',
+          'features':[{'requirement_id':'R001','deliverable':'JSON count','test_input':'one\n\ntwo','expected_output':'{"count":2}',
               'examples':[{'id':'empty','kind':'boundary','input':'empty text','expected_output':'{"count":0}'}]}],
           'engineering':contract}
 
@@ -196,7 +196,7 @@ class EngineeringTests(unittest.TestCase):
         with self.assertRaises(ValueError):prepare_artifacts(self.s,'a',self.artifacts,expected_scope=self.scope,expected_revision=1)
         plan=self.s._read(self.s.store.directory('a'))
         files=build_files(plan,self.artifacts['files'])
-        next(f for f in files if f['path']=='SKILL.md')['content']='---\\nname: altered\\ndescription: Altered\\n---\\nWrong scope'
+        next(f for f in files if f['path']=='SKILL.md')['content']='---\nname: altered\ndescription: Altered\n---\nWrong scope'
         with self.assertRaises(ValueError):prepare_artifacts(self.s,'a',{'version':'0.1.0','files':files},expected_scope=self.scope,expected_revision=1)
         with self.assertRaises(ValueError):self.s.review('a',self.p['items'],plan['tasks'],expected_revision=2)
         self.s.store.apply('a','pause',expected_revision=1)
@@ -206,7 +206,7 @@ class EngineeringTests(unittest.TestCase):
     def test_authored_file_schema_and_dependency_fail_closed(self):
         self.start()
         variants=[]
-        for body in ('import snowrealm_factory\\n','import not_a_declared_dependency\\n','def invalid('):
+        for body in ('import snowrealm_factory\n','import not_a_declared_dependency\n','def invalid('):
             p=copy.deepcopy(self.artifacts);p['files'][0]['content']=body;variants.append(p)
         p=copy.deepcopy(self.artifacts);p['files'][1]['content']='{"$ref":"https://example.org/remote.json"}';variants.append(p)
         p=copy.deepcopy(self.artifacts);p['files'][1]['content']='{"type":123}';variants.append(p)
@@ -230,7 +230,7 @@ class EngineeringTests(unittest.TestCase):
         with zipfile.ZipFile(z) as archive:archive.extractall(isolated)
         validator=Draft202012Validator(json.loads((isolated/'references/output.schema.json').read_text()))
         # Execute only original fixed QA script; no arbitrary imported user script.
-        for value,count in [('one\\n\\ntwo',2),('',0),(' \\n  ',0),('中文\\n日本語',2)]:
+        for value,count in [('one\n\ntwo',2),('',0),(' \n  ',0),('中文\n日本語',2)]:
             env={**os.environ,'PYTHONPATH':''}
             output=subprocess.run([sys.executable,'-I','-B',str(isolated/'scripts/count.py')],input=value,
                 text=True,encoding='utf-8',capture_output=True,cwd=isolated,env=env,timeout=10,check=True)
