@@ -25,8 +25,12 @@ def inspect(service, job, version):
                          'requirement_ids':manifest['files'][n]['requirement_ids']} for n,raw in payload.items()]}
             _, rebuilt = _compile(plan,proposal)
             check('metadata_and_coverage',rebuilt==manifest)
-        except (ValueError, KeyError, TypeError, UnicodeError):
-            check('metadata_and_coverage',False)
+            from .production_modes import verify_delta
+            verify_delta(directory,plan,version,manifest['files'])
+            check('approved_baseline_and_delta',True)
+        except (ValueError, KeyError, TypeError, UnicodeError, OSError, PermissionError):
+            if not any(c['check']=='metadata_and_coverage' for c in checks):check('metadata_and_coverage',False)
+            check('approved_baseline_and_delta',False)
         for name,raw in sorted(payload.items()):
             # Preserve the v0.1 scaffold-placeholder gate; a draft may be saved,
             # but an unresolved explicit marker cannot pass static release checks.

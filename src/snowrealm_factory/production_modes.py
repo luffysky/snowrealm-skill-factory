@@ -28,10 +28,11 @@ def sha(value):
 
 
 def validate_lineage(value):
-    fields(value,'mode base_version base_manifest_sha256 inventory rights reason targets')
+    fields(value,'mode base_version base_manifest_sha256 inventory rights reason targets reason_citations')
     mode=value['mode']
     if mode not in MODES:raise ValueError('invalid production mode')
     text(value['reason'])
+    rows(value['reason_citations'],32,1 if mode=='REPAIR' else 0)
     inventory=value['inventory']
     if not isinstance(inventory,dict) or len(inventory)>100:raise ValueError('invalid baseline inventory')
     from .portable import _validate_names
@@ -94,7 +95,7 @@ def _jobs(request):
 
 
 def _proposal(service,mode,row):
-    fields(row,'job revision blueprint base_version source_directory rights reason targets')
+    fields(row,'job revision blueprint base_version source_directory rights reason targets reason_citations')
     if type(row['revision']) is not int or row['revision']<0:raise ValueError('invalid planning revision')
     directory=service.store.directory(row['job'])
     p=copy.deepcopy(row['blueprint'])
@@ -111,7 +112,8 @@ def _proposal(service,mode,row):
     elif base is not None or source is not None:
         raise ValueError('creation cannot carry a baseline')
     lineage={'mode':mode,'base_version':base,'base_manifest_sha256':manifest,'inventory':inventory,
-             'rights':copy.deepcopy(row['rights']),'reason':row['reason'],'targets':copy.deepcopy(row['targets'])}
+             'rights':copy.deepcopy(row['rights']),'reason':row['reason'],'targets':copy.deepcopy(row['targets']),
+             'reason_citations':copy.deepcopy(row['reason_citations'])}
     validate_lineage(lineage)
     p['engineering']['lineage']=lineage
     return p

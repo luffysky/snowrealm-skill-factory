@@ -142,6 +142,10 @@ def prepare(service, job, proposal, *, expected_revision, apply=False, expected_
         data = {**old,'review':review,'tasks':tasks,'approval':None,'revision':expected_revision+1,'production_authorized':False}
         from .production_modes import verify_base
         verify_base(directory,data)
+        new_engineering=review.get('product_blueprint',{}).get('engineering',{})
+        source=directory/'source'
+        if new_engineering.get('version')==2 and new_engineering['lineage']['mode'] in ('CREATE','BATCH','CONVERT') and source.is_dir() and any(source.glob('product-*')):
+            raise ValueError('existing product requires upgrade or repair mode')
         old_engineering=(old.get('review') or {}).get('product_blueprint',{}).get('engineering',{})
         if old_engineering.get('version')==2 and review.get('product_blueprint',{}).get('engineering',{}).get('version')!=2:
             raise ValueError('cannot downgrade version-2 contract')

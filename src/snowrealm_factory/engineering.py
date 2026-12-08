@@ -82,6 +82,7 @@ def validate_contract(intake,items,contract):
     text(contract['positioning'])
     req={r['id'] for r in items if r['kind']=='requirement'}
     docs={d['source_id']:d for d in intake['documents']}
+    if v2:citations(contract['lineage']['reason_citations'],docs,required=contract['lineage']['mode']=='REPAIR')
     architecture=fields(contract['architecture'],'mode inputs outputs failure_boundary permissions')
     if architecture['mode'] not in ('TEXT_ONLY','SCRIPT_ASSISTED'):raise ValueError('unsupported product runtime')
     for k in ('inputs','outputs','failure_boundary'):text(architecture[k])
@@ -159,7 +160,7 @@ def validate_contract(intake,items,contract):
     from .product_artifacts import _path
     from .product_locales import generated_paths
     reserved=generated_paths(contract)
-    artifacts=rows(contract['artifacts'],100-len(reserved));seen=set();artifact_covered=set()
+    artifacts=rows(contract['artifacts'],min(90,100-len(reserved)));seen=set();artifact_covered=set()
     for a in artifacts:
         fields(a,'path role requirement_ids knowledge_ids dependency_ids acceptance')
         name=_path(a['path'])

@@ -24,6 +24,9 @@ on:
       - 'src/snowrealm_factory/product_blueprint.py'
       - 'src/snowrealm_factory/product_artifacts.py'
       - 'tests/test_engineering.py'
+      - 'src/snowrealm_factory/production_modes.py'
+      - 'src/snowrealm_factory/product_locales.py'
+      - 'tests/test_production_modes.py'
       - 'pyproject.toml'
       - '.github/workflows/locked-runtime.yml'
   pull_request:
@@ -49,6 +52,9 @@ on:
       - 'src/snowrealm_factory/product_blueprint.py'
       - 'src/snowrealm_factory/product_artifacts.py'
       - 'tests/test_engineering.py'
+      - 'src/snowrealm_factory/production_modes.py'
+      - 'src/snowrealm_factory/product_locales.py'
+      - 'tests/test_production_modes.py'
       - 'pyproject.toml'
       - '.github/workflows/locked-runtime.yml'
   workflow_dispatch:
