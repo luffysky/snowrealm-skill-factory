@@ -27,6 +27,8 @@ on:
       - 'src/snowrealm_factory/production_modes.py'
       - 'src/snowrealm_factory/product_locales.py'
       - 'tests/test_production_modes.py'
+      - 'src/snowrealm_factory/static_contract.py'
+      - 'tests/test_static_contract.py'
       - 'pyproject.toml'
       - '.github/workflows/locked-runtime.yml'
   pull_request:
@@ -55,6 +57,8 @@ on:
       - 'src/snowrealm_factory/production_modes.py'
       - 'src/snowrealm_factory/product_locales.py'
       - 'tests/test_production_modes.py'
+      - 'src/snowrealm_factory/static_contract.py'
+      - 'tests/test_static_contract.py'
       - 'pyproject.toml'
       - '.github/workflows/locked-runtime.yml'
   workflow_dispatch:

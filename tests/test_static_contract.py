@@ -12,7 +12,7 @@ class StaticContractTests(unittest.TestCase):
         for front in ('name: demo\nname: other\ndescription: Demo','name: BAD\ndescription: Demo',
                       'name: demo--other\ndescription: Demo','name: '+('a'*65)+'\ndescription: Demo',
                       'name: demo\ndescription: '+('a'*1025),'name: demo\ndescription: Demo\nallowed-tools: Bash',
-                      'name: demo\ndescription: &alias demo','name: demo\ndescription: Demo\nunknown: thing',
+                      'name: demo\ndescription: &alias demo','name: demo\ndescription: Workflow: demo','name: demo\ndescription: Demo\nunknown: thing',
                       'name: demo\ndescription: Demo\nmetadata:\n  a: one\n  a: two'):
             with self.subTest(front=front[:60]),self.assertRaises(ValueError):
                 metadata(('---\n'+front+'\n---\nInstructions').encode())

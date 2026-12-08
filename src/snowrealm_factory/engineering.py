@@ -253,7 +253,7 @@ def build_files(plan,authored):
         actual[f['path']]=copy.deepcopy(f)
     if set(actual)!=set(declared):raise ValueError('missing approved authored artifacts')
     lang=blueprint['product_language']
-    desc='Use this skill for the approved product workflow: '+c['slug']+'.'
+    desc='Use this skill for the approved product workflow '+c['slug']+'.'
     body=['---','name: '+c['slug'],'description: '+desc,'---','# '+blueprint['title'],'',
           'Product language: '+lang,'Audience: '+blueprint['audience'],'Goal: '+blueprint['goal'],
           'Out of scope: '+blueprint['out_of_scope'],'Positioning: '+c['positioning'],'',
