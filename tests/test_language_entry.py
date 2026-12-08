@@ -32,3 +32,17 @@ class LanguageEntryTests(unittest.TestCase):
             self.assertTrue(p['language_confirmed']);self.assertFalse(p['github_opt_in']);self.assertFalse(p['allow_paid_api'])
             self.assertEqual(call('setup','--language','ar',confirm=lambda _:True)[0],0)
             p=call('config')[1];self.assertEqual((p['language'],p['product_language']),('ar','en'))
+
+    def test_explicit_opt_in_and_reprobe(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            def call(*args,confirm=None):
+                out=io.StringIO()
+                with contextlib.redirect_stdout(out):rc=main(['--workspace',tmp,*args],confirm=confirm)
+                return rc,json.loads(out.getvalue())
+            args=('setup','--language','en','--allow-paid-api','yes','--github-opt-in','yes')
+            self.assertEqual(call(*args,confirm=lambda _:False)[0],1)
+            self.assertFalse(call('config')[1]['allow_paid_api'])
+            self.assertEqual(call(*args,confirm=lambda _:True)[0],0)
+            r=call('env')[1];self.assertTrue(r['preferences']['allow_paid_api']);self.assertTrue(r['preferences']['github_opt_in']);self.assertEqual(r['runtime']['capabilities']['github_write'],'UNKNOWN');self.assertEqual(r['route']['storage'],'local')
+            self.assertEqual(call('setup','--language','en','--allow-paid-api','no','--github-opt-in','no',confirm=lambda _:True)[0],0)
+            self.assertFalse(call('config')[1]['github_opt_in'])
