@@ -1,1 +1,87 @@
-YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éí×¿xN‹Z–‹­¦ëeŠw¬Õ¥µÁ½ÉĞ©Í½¸)¥µÁ½ÉĞÕ¹¥ÑÑ•ÍĞ)™É½´Á…Ñ¡±¥ˆ¥µÁ½ÉĞA…Ñ ()™É½´Í¹½İÉ•…±µ}™…Ñ½Éä¹¡½ÍÑ}Í•ÑÕÀ¥µÁ½ÉĞ™¥ÉÍÑ}ÉÕ¸°¹•½Ñ¥…Ñ”)™É½´Í¹½İÉ•…±µ}™…Ñ½Éä¹¥¹Ñ•É…Ñ¥½¸¥µÁ½ÉĞ¹…Ñ¥Ù•}ÑÕÉ¸()I==P€ôA…Ñ ¡}}™¥±•}|¤¹É•Í½±Ù” ¤¹Á…É•¹ÑÍlÅt(()±…ÍÌ	•¥¹¹•É¥Í½Ù•Éå½¹ÑÉ…ÑQ•ÍÑÌ¡Õ¹¥ÑÑ•ÍĞ¹Q•ÍÑ…Í”¤è(€€€‘•˜Ñ•ÍÑ}ÁÉ½µÁÑ}…¹‘}İ½É­™±½İ}•¹™½É•}¥¹Ñ•ÉÙ¥•İ}…Ñ”¡Í•±˜¤è(€€€€€€€Í­¥±°€ô€¡I==P€¼€M-%10¹µœ¤¹É•…‘}Ñ•áĞ¡•¹½‘¥¹œôÕÑ˜´àœ¤(€€€€€€€™¥ÉÍÑ}ÉÕ¸€ô€¡I==P€¼€‘½Ì½%IMPµIU8¹µœ¤¹É•…‘}Ñ•áĞ¡•¹½‘¥¹œôÕÑ˜´àœ¤(€€€€€€€½ÁÁ½ÉÑÕ¹¥Ñä€ô€¡I==P€¼€‘½Ì½=AA=IQU9%Qdµ1¹µœ¤¹É•…‘}Ñ•áĞ¡•¹½‘¥¹œôÕÑ˜´àœ¤(€€€€€€€™½ÈÑ•áĞ¥¸€¡Í­¥±°°™¥ÉÍÑ}ÉÕ¸°½ÁÁ½ÉÑÕ¹¥Ñä¤è(€€€€€€€€€€€İ¥Ñ Í•±˜¹ÍÕ‰Q•ÍĞ¡‘½Õµ•¹ĞõÑ•áÑlèĞÁt¤è(€€€€€€€€€€€€€€€Í•±˜¹…ÍÍ•ÉÑ%¸ ¥¹Ñ•ÉÙ¥•Üœ°Ñ•áĞ¹…Í•™½± ¤¤(€€€€€€€€€€€€€€€Í•±˜¹…ÍÍ•ÉÑ%¸ É•Í•…É œ°Ñ•áĞ¹…Í•™½± ¤¤(€€€€€€€Í•±˜¹…ÍÍ•ÉÑ%¸ ½¹”…‘…ÁÑ¥Ù”ÅÕ•ÍÑ¥½¸Á•ÈÑÕÉ¸œ°Í­¥±°¹…Í•™½± ¤¤(€€€€€€€Í•±˜¹…ÍÍ•ÉÑ%¸ ÑÉ•…Ğµ•µ½Éä½¹±ä…Ì…¸Õ¹½¹™¥Éµ•±•…œ°Í­¥±°¤(€€€€€€€Í•±˜¹…ÍÍ•ÉÑ%¸ ¼¹½ĞÑÉ•…Ğ…¸ÕÁ±½…‘•Á…­…”°ÁÉ•Ù¥½ÕÌ½¹Ù•ÉÍ…Ñ¥½¹Ì°µ•µ½Éäœ°½ÁÁ½ÉÑÕ¹¥Ñä¤(€€€€€€€Í•±˜¹…ÍÍ•ÉÑ%¸ ‘¼¹½Ğ•¹•É…Ñ”„Í¡½ÉÑ±¥ÍĞ½˜ÁÉ½‘ÕĞ…¹‘¥‘…Ñ•Ìœ°½ÁÁ½ÉÑÕ¹¥Ñä¹…Í•™½± ¤¤(€€€€€€€Í•±˜¹…ÍÍ•ÉÑ%¸ ½¹”µ…¥¸ÅÕ•ÍÑ¥½¸Á•ÈÑÕÉ¸œ°½ÁÁ½ÉÑÕ¹¥Ñä¤(€€€€€€€Í•±˜¹…ÍÍ•ÉÑ%¸ Ÿ’æ–>¿’î—¢«RÇ–n{¶Pœ°½ÁÁ½ÉÑÕ¹¥Ñä¤((€€€‘•˜Ñ•ÍÑ}¹½}¥‘•…}±…¹Õ…•}É½ÕÑ•Í}Ñ½}¥¹Ñ•ÉÙ¥•İ}İ¥Ñ¡½ÕÑ}É•Í•…É ¡Í•±˜¤è(€€€€€€€Ù…É¥…¹ÑÌ€ô€ (€€€€€€€€€€€€Ÿš"GšÏ–hM­¥±³¾ò3’öš"G’â7~—¦O–k’î¦êó––ôœ°(€€€€€€€€€€€€Ÿš"GšÏ–iÍ­¥±³’öš"G’â7~—¦O–k’î’æ#––ôœ°(€€€€€€€€€€€€Ÿš"G’â7~—¦O–¿x¶‰ËkºwµçwFW‡Bs¢ww&—F–ærwÒÀ¢v–çFW&W7G2s¢²w7FGW2s¢u4´•TBw×Ò¢6VÆbæ76W'DWVÂ‡&W7VÇE²w&öf–ÆRuÕ²vç7vW&VEöf–VÆG2uÒÂ²v–çFW&W7G2rÂw6¶–ÆÇ2uÒ¢6VÆbæ76W'Dæ÷D–â‚w6¶–ÆÇ2rÂ&W7VÇE²w&öf–ÆRuÕ²wVæç7vW&VEöf–VÆG2uÒ¢6VÆbæ76W'Dæ÷D–â‚v–çFW&W7G2rÂ&W7VÇE²w&öf–ÆRuÕ²wVæç7vW&VEöf–VÆG2uÒ¢6VÆbæ76W'DWVÂ‡&W7VÇE²w&öf–ÆRuÕ²vç7vW'2uÕ²w6¶–ÆÇ2uÕ²wFW‡BuÒÂww&—F–ærr¢6VÆbæ76W'DWVÂ‡&W7VÇE²vF—66÷fW'•ö–çFW'f–WruÕ²v6öæf—&ÖVEö6öæF—F–öç2uÒÂ²v–çFW&W7G2rÂw6¶–ÆÇ2uÒ ¢FVbFW7EöÖVÖ÷'•öæEöæõöÖVÖ÷'•÷&Vw&W76–öåöf—‡GW&W2‡6VÆb“ ¢66W2Ò§6öâæÆöG2‚…$ôõBòwFW7G2öf—‡GW&W2ö&Vv–ææW"ÖF—66÷fW'’Ö66W2æ§6öâr’ç&VE÷FW‡B†Væ6öF–æsÒwWFbÓ‚r’¢6VÆbæ76W'DWVÂ†66W5²w&÷Fö6öÂuÒÂu5$bÔ$Tt”ääU"ÔD•44õdU%’ór¢'•ö–BÒ¶66U²v–BuÓ¢66Rf÷"66R–â66W5²v66W2u×Ğ¢6VÆbæ76W'DWVÂ†'•ö–E²væõöÖVÖ÷'’uÕ²w&ö×BuÒÂ'•ö–E²vÖVÖ÷'•÷&W6VçBuÕ²w&ö×BuÒ¢6VÆbæ76W'D—4æöæR†'•ö–E²væõöÖVÖ÷'’uÕ²w&–÷%ö6öçFW‡BuÒ¢6VÆbæ76W'D—4æ÷DæöæR†'•ö–E²vÖVÖ÷'•÷&W6VçBuÕ²w&–÷%ö6öçFW‡BuÒ¢6VÆbæ76W'DWVÂ†'•ö–E²vÖVÖ÷'•÷&W6VçBuÕ²vW‡V7FVBuÕ²vÖVÖ÷'•÷W6RuÒÂuTä4ôäd•$ÔTEõTåD”ÅõU4U%ô4ôäd•$Õ2r¢6VÆbæ76W'DfÇ6R†'•ö–E²væõöÖVÖ÷'’uÕ²vW‡V7FVBuÕ²w&öGV7Eö6æF–FFW5ö&Vf÷&Uö–çF¶RuÒ¢6VÆbæ76W'DfÇ6R†'•ö–E²vÖVÖ÷'•÷&W6VçBuÕ²vW‡V7FVBuÕ²w&öGV7Eö6æF–FFW5ö&Vf÷&Uö–çF¶RuÒ¢6VÆbæ76W'DfÇ6R†'•ö–E²vW‡W'EöF—&V7BuÕ²vW‡V7FVBuÕ²v&Vv–ææW%ö–çFW'f–Wu÷&WV—&VBuÒ  ¦–bõöæÖUõòÓÒuõöÖ–åõòs ¢Væ—GFW7BæÖ–â‚ 
+import json
+import unittest
+from pathlib import Path
+
+from snowrealm_factory.host_setup import first_run, negotiate
+from snowrealm_factory.interaction import native_turn
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class BeginnerDiscoveryContractTests(unittest.TestCase):
+    def test_prompt_and_workflow_enforce_interview_gate(self):
+        skill = (ROOT / 'SKILL.md').read_text(encoding='utf-8')
+        first_run = (ROOT / 'docs/FIRST-RUN.md').read_text(encoding='utf-8')
+        opportunity = (ROOT / 'docs/OPPORTUNITY-LAB.md').read_text(encoding='utf-8')
+        for text in (skill, first_run, opportunity):
+            with self.subTest(document=text[:40]):
+                self.assertIn('interview', text.casefold())
+                self.assertIn('research', text.casefold())
+        self.assertIn('one adaptive question per turn', skill.casefold())
+        self.assertIn('treat memory only as an unconfirmed lead', skill)
+        self.assertIn('Do not treat an uploaded package, previous conversations, memory', opportunity)
+        self.assertIn('do not generate a shortlist of product candidates', opportunity.casefold())
+        self.assertIn('one main question per turn', opportunity)
+        self.assertIn('ä¹Ÿå¯ä»¥è‡ªç”±å›ç­”', opportunity)
+
+    def test_no_idea_language_routes_to_interview_without_research(self):
+        variants = (
+            'æˆ‘æƒ³åš Skillï¼Œä½†æˆ‘ä¸çŸ¥é“åšä»€éº¼å¥½',
+            'æˆ‘æƒ³åšskillä½†æˆ‘ä¸çŸ¥é“åšä»€ä¹ˆå¥½',
+            'æˆ‘ä¸çŸ¥é“åšä»€éº¼å¥½',
+        )
+        for prompt in variants:
+            with self.subTest(prompt=prompt):
+                result = native_turn(language='zh-TW', message=prompt)
+                self.assertEqual(result['step'], 'DISCOVERY_INTERVIEW')
+                self.assertTrue(result['discovery_interview']['required'])
+                self.assertFalse(result['discovery_interview']['research_allowed'])
+                self.assertEqual(result['discovery_interview']['stage'], 'GOAL_AND_CONSTRAINTS')
+                self.assertEqual(result['discovery_interview']['first_question'],'GOAL')
+                self.assertEqual(result['discovery_interview']['confirmed_conditions'],[])
+                self.assertIn('goal',result['discovery_interview']['open_unknowns'])
+                self.assertEqual(result['profile']['answers'],{})
+                self.assertEqual(len(result['profile']['unanswered_fields']),6)
+                self.assertIn('BACK', result['discovery_interview']['available_controls'])
+                self.assertIn('DELEGATE_AI', result['discovery_interview']['available_controls'])
+                self.assertEqual(result['operation_status'], 'NOT_RUN')
+                self.assertFalse(result['auto_execute'])
+
+    def test_explicit_expert_module_bypasses_interview(self):
+        result = native_turn(language='zh-TW', module='market-research', interaction='expert')
+        self.assertEqual(result['step'], 'REVIEW_MODULE_SCOPE')
+        self.assertFalse(result['discovery_interview']['required'])
+        self.assertTrue(result['discovery_interview']['research_allowed'])
+        plan = first_run(negotiate(), requested_module='market-research')
+        self.assertEqual(plan['step'], 'REVIEW_MODULE_SCOPE')
+        self.assertFalse(plan['discovery_interview']['required'])
+        direct = native_turn(language='zh-TW', message='åªç ”ç©¶å°èªªå‰µä½œé¡ Skill çš„å…¨çƒå¸‚å ´ï¼Œä¸åšå•†å“é–‹ç™¼')
+        self.assertEqual(direct['route']['module'], 'market-research')
+        self.assertEqual(direct['step'], 'REVIEW_MODULE_SCOPE')
+        self.assertFalse(direct['discovery_interview']['required'])
+
+    def test_confirmed_answers_are_not_labeled_skipped_or_reasked(self):
+        result = native_turn(language='zh-TW', message='æˆ‘æƒ³åš Skillï¼Œä½†æˆ‘ä¸çŸ¥é“åšä»€éº¼å¥½',
+                             profile={'skills': {'status': 'SELF_REPORTED', 'text': 'writing'},
+                                      'interests': {'status': 'SKIPPED'}})
+        self.assertEqual(result['profile']['answered_fields'], ['interests','skills'])
+        self.assertNotIn('skills', result['profile']['unanswered_fields'])
+        self.assertNotIn('interests', result['profile']['unanswered_fields'])
+        self.assertEqual(result['profile']['answers']['skills']['text'], 'writing')
+        self.assertEqual(result['discovery_interview']['confirmed_conditions'], ['interests','skills'])
+
+    def test_memory_and_no_memory_regression_fixtures(self):
+        cases = json.loads((ROOT / 'tests/fixtures/beginner-discovery-cases.json').read_text(encoding='utf-8'))
+        self.assertEqual(cases['protocol'], 'SRF-BEGINNER-DISCOVERY/1')
+        by_id = {case['id']: case for case in cases['cases']}
+        self.assertEqual(by_id['no_memory']['prompt'], by_id['memory_present']['prompt'])
+        self.assertIsNone(by_id['no_memory']['prior_context'])
+        self.assertIsNotNone(by_id['memory_present']['prior_context'])
+        self.assertEqual(by_id['memory_present']['expected']['memory_use'], 'UNCONFIRMED_UNTIL_USER_CONFIRMS')
+        self.assertFalse(by_id['no_memory']['expected']['product_candidates_before_intake'])
+        self.assertFalse(by_id['memory_present']['expected']['product_candidates_before_intake'])
+        self.assertFalse(by_id['expert_direct']['expected']['beginner_interview_required'])
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,5 +1,101 @@
-YªçŠx-®éÜj×¢ëiºÚ+Š§j[h‘éÜ¢éíÛM5N‹Z–‹­¦ëeŠw¬Ôˆˆ‰!½ÍĞµ¥¹‘•Á•¹‘•¹Ğ½¹‰½…É‘¥¹œ¸I•Á½ÉÑÌ…É”¹½Ğ…ÕÑ¡½É¥é…Ñ¥½¸¸ˆˆˆ)™É½´€¹½¹‰½…É‘¥¹œ¥µÁ½ÉĞÉ½ÕÑ”°Ñ…Í­}É½ÕÑ”°MQQUML)™É½´€¹±½…±•Ì¥µÁ½ÉĞ¡½½Í”()A	%1%Q%L€ô™É½é•¹Í•Ğ¡ì‰¡½ÍÑ}…¤ˆ°‰¹•Ñİ½É¬ˆ°‰…É¡¥Ù•}‘½İ¹±½…ˆ°‰µÀˆ°‰¥Ñ¡Õ‰}İÉ¥Ñ”ˆ°(€€€€€€€€€€€€€€€€€€€€€€€€€‰¹…Ñ¥Ù•}™½ÉµÌˆ°‰Õ¤ˆ°‰±¤ˆ°‰½¹™¥œˆ°‰İ½É­ÍÁ…•}É•…ˆ°(€€€€€€€€€€€€€€€€€€€€€€€€€‰İ½É­ÍÁ…•}İÉ¥Ñ”ˆ°‰ÁåÑ¡½¸ˆ°‰ÍÉ¥ÁÑ}•á•ÕÑ¥½¸ˆ°‰Í¡•±°ˆ°‰¥Ğ‰ô¤()‘•˜¹•½Ñ¥…Ñ”¡É•Á½ÉÑÌõ9½¹”°€¨°Ù•É¥™¥•‘}ÁÉ½‰•Ìõ9½¹”¤è(€€€€ˆˆ‰=¹±äÑÉÕÍÑ•°¥¸µÁÉ½•ÍÌ…‘…ÁÑ•ÉÌµ…äÍÕÁÁ±äÁÉ½‰”…±±‰…­Ì¸(€€€9•Ù•È‘•Í•É¥…±¥é”…±±‰…­Ì½ÈÙ•É¥™¥•ÍÑ…ÑÕÌ™É½´¥µÁ½ÉÑ•‘½Õµ•¹ÑÌ¸(€€€ÁÉ½‰”µÕÍĞÙ•É¥™äÑ¡”ÍÁ•¥™¥Œ½Á•É…Ñ¥½¸İ¥Ñ¡½ÕĞÕ¹…ÕÑ¡½É¥é•Í¥‘”•™™•ÑÌ¸(€€€€ˆˆˆ(€€€É•ÍÕ±Ğ€ôí¬è‰U9-9=]8ˆ™½È¬¥¸Í½ÉÑ•¡A	%1%Q%L¥ô(€€€™½È¹…µ”°ÍÑ…ÑÕÌ¥¸€¡É•Á½ÉÑÌ½Èíô¤¹¥Ñ•µÌ ¤è(€€€€€€€¥˜¹…µ”¹½Ğ¥¸A	%1%Q%L½ÈÍÑ…ÑÕÌ¹½Ğ¥¸MQQUMLè(€€€€€€€€€€€É…¥Í”Y…±Õ•ÉÉ½È ‰¥¹Ù…±¥…Á…‰¥±¥ÑäÉ•Á½ÉĞˆ¤(€€€€€€€É•ÍÕ±Ñm¹…µ•t€ô€‰IA=IQˆ¥˜ÍÑ…ÑÕÌ€ôô€‰YI%%ˆ•±Í”ÍÑ…ÑÕÌ(€€€ÁÉ½‰•Ì€ôÙ•É¥™¥•‘}ÁÉ½‰•Ì½Èíô(€€€€ŒI•©•Ğ…¸¥¹Ù…±¥ÁÉ½‰”‰…Ñ ‰•™½É”•á•ÕÑ¥¹œ…¹ä…±±‰…¬¸(€€€™½È¹…µ”°ÁÉ½‰”¥¸ÁÉ½‰•Ì¹¥Ñ•µÌ ¤è(€€€€€€€¥˜¹…µ”¹½Ğ¥¸A	%1%Q%L½È¹½Ğ…±±…‰±”¡ÁÉ½‰”¤è(€€€€€€€€€€€É…¥Í”Y…±Õ•ÉÉ½È ‰¥¹Ù…±¥ÁÉ½‰”ˆ¤(€€€™½È¹…µ”°ÁÉ½‰”¥¸ÁÉ½‰•Ì¹¥Ñ•µÌ ¤è(€€€€€€€ÑÉäè(€€€€€€€€€€€½ÕÑ½µ”€ôÁÉ½‰” ¤(€€€€€€€€€€€¥˜½ÕÑ½µ”¥ÌQÉÕ”è(€€€€€€€€€€€€€€€É•ÍÕ±Ñm¹…µ•t€ô€‰YI%%ˆ(€€€€€€€€€€€•±¥˜½ÕÑ½µ”¥Ì…±Í”è(€€€€€€€€€€€€€€€É•ÍÕ±Ñm¹…µ•t€ô€‰U9Y%1	1ˆ(€€€€€€€€€€€•±Í”è(€€€€€€€€€€€ƒ]4ÖÚ$z{-®éÜj×™\™[˜Ù\È[ÙHX™[ÖÌWKˆ	Ô‘Q‘T‘SÑWÒS•RÑIÎœ™Y‹	ĞUÒ	Î˜˜]Ú	ĞÓÓ•‘T•	Îš[œÜXİ	ÕTÔQIÎš[œÜXİˆ	ĞUQU	Îš[œÜXİ	Ô‘TRT‰Îœ™\Z\‹	Ğ‘SÒPT’ÉÎ˜™[˜ÚX\šË	Ô‘SPTÑIÎœ™[X\ÙK	ÓPRS•RS‰Î›XZ[Z[ŸBˆ[Z]][ÛœÏV×BˆYˆ›İ[–È˜Ø[—Ü™\ÙX\˜ÚÛ]™H—Nˆ[Z]][ÛœË˜\[™
-X™[ÖÌ—JBˆYˆ[–ÈœİÜ˜YÙH—HOH^ˆ[Z]][ÛœË˜\[™
-X™[ÖÌ×JBˆYˆ›İ[–È˜Ø[—Ü[—ÜØÜš\È—Nˆ[Z]][ÛœË˜\[™
-X™[ÖÍJBˆ™]\›ˆÊŠœ[‹œØÚ[XWİ™\œÚ[ÛˆŒK›[ÙH›[ÙVÈ›[ÙH—K›[ÙWÜ›İ]H›[ÙKˆšYXH›[ÙVÈšYXH—Kˆ›™^ØXİ[ÛˆŠ–ÈœØÛÜH—HYˆ™\]Y\İYÛ[Ù[H\È›İ›Û™H[ÙHXİ[ÛœÖÛ[ÙVÈ›[ÙH—WJKˆ›[Z]][ÛœÈ›[Z]][ÛœËœ™\]Z\™\×Ú[œİ[][Ûˆ‘˜[ÙKˆ˜\›İ˜[Ü™\]Z\™YØ™Y›Ü™WÜ›ÙXİ[Ûˆ•YKˆ›[™İXYÙH›[™İXYÙK›Y\ÜØYÙWÛ[™İXYÙH›Y\ÜØYÙWÛ[™İXYÙKˆš[\˜Xİ[Ûˆˆ›˜]]™WÙ›Ü›\ÈˆYˆØ\Xš[]Y\Ë™Ù]
-›˜]]™WÙ›Ü›\ÈŠOOH•‘T’Q’QQˆ[ÙH^‹ˆœİ\ˆ”‘U’QU×ÓSÑSWÔĞÓÔHˆYˆ™\]Y\İYÛ[Ù[H\È›İ›Û™H[ÙH‘TĞÓÕ‘T–WÒS•T•’QUÈˆYˆ[\šY]×Ü™\]Z\™Y[ÙHÒÓÔÑWÔ“ÑPÕÔU‹ˆ™\ØÛİ™\WÚ[\šY]ÈÈœ™\]Z\™Yš[\šY]×Ü™\]Z\™YˆœİYÙHˆ‘ÓĞSĞS‘ĞÓÓ”ÕRS•ÈˆYˆ[\šY]×Ü™\]Z\™Y[ÙH““ÕÔ‘TURT‘Q‹ˆ™š\œİÜ]Y\İ[Ûˆˆ‘ÓĞSˆYˆ[\šY]×Ü™\]Z\™Y[ÙH›Û™Kˆ˜ÛÛ™š\›YYØÛÛ™][ÛœÈ–×Kˆ›Ü[—İ[šÛ›İÛœÈ–È™ÛØ[‹\™Ù]ÛX\šÙ]‹˜YÙ]Ø[™Ü™\Ûİ\˜Ù\È‹œ›Ùš[WÜÚYÛ˜[È—HYˆ[\šY]×Ü™\]Z\™Y[ÙH×Kˆœ]Y\İ[Û—ÜÛXŞHˆ“Ó‘WĞQTU‘WÔUQTÕSÓ—ÔT—ÕT“ˆ‹ˆœš[Ü—ØÛÛ^ˆ•SÓÓ‘’T“QQÕS•SÕTÑT—ĞÓÓ‘’T“TÈ‹ˆ˜]˜Z[X›WØÛÛ›ÛÈ–È•S’Ó“ÕÓˆ‹““Ó‘H‹”ÒÒTQ‹PÒÈ‹‘SQĞUWĞRH—HYˆ[\šY]×Ü™\]Z\™Y[ÙH×Kˆœ™\ÙX\˜ÚØ[İÙY››İ[\šY]×Ü™\]Z\™YKˆ˜ÚÚXÙ\È–×HYˆ™\]Y\İYÛ[Ù[H\È›İ›Û™H[ÙHŞÈšYˆ‘TĞÓÕ‘Tˆ‹›X™[›X™[ÖÌ_KˆÈšYˆÔ‘PUH‹›X™[›X™[ÖÌW_WKˆ›]™WÜ™\ÙX\˜ÚˆURSP“HˆYˆ[–È˜Ø[—Ü™\ÙX\˜ÚÛ]™H—H[ÙH““ÕÔ•Sˆ‹ˆœØÜš\İ\İÈˆ““ÕÔ•Sˆ‹œ›ÙXİ[Û—Ø]]Üš^™Y‘˜[Ù_B
+"""Host-independent onboarding. Reports are not authorization."""
+from .onboarding import route, task_route, STATUSES
+from .locales import choose
+
+CAPABILITIES = frozenset({"host_ai","network","archive_download","mcp","github_write",
+                         "native_forms","gui","cli","config","workspace_read",
+                         "workspace_write","python","script_execution","shell","git"})
+
+def negotiate(reports=None, *, verified_probes=None):
+    """Only trusted, in-process adapters may supply probe callbacks.
+    Never deserialize callbacks or verified status from imported documents.
+    A probe must verify the specific operation without unauthorized side effects.
+    """
+    result = {k:"UNKNOWN" for k in sorted(CAPABILITIES)}
+    for name, status in (reports or {}).items():
+        if name not in CAPABILITIES or status not in STATUSES:
+            raise ValueError("invalid capability report")
+        result[name] = "REPORTED" if status == "VERIFIED" else status
+    probes = verified_probes or {}
+    # Reject an invalid probe batch before executing any callback.
+    for name, probe in probes.items():
+        if name not in CAPABILITIES or not callable(probe):
+            raise ValueError("invalid probe")
+    for name, probe in probes.items():
+        try:
+            outcome = probe()
+            if outcome is True:
+                result[name] = "VERIFIED"
+            elif outcome is False:
+                result[name] = "UNAVAILABLE"
+            else:
+                result[name] = "UNKNOWN"
+        except Exception:
+            result[name] = "UNKNOWN"
+    return result
+
+def first_run(capabilities, *, idea=None, preference="auto", github_opt_in=False,
+              language="zh-TW", has_references=False, requested_mode=None, requested_module=None):
+    """Return a beginner-friendly plan; no installation or external action."""
+    message_language = choose(language)
+    from .presentation import words,LIMITATIONS
+    from .interaction import MODULE_NAMES
+    tr=words(language)
+    common=message_language if message_language in ('en','zh-TW','zh-CN') else 'en'
+    if type(github_opt_in) is not bool:
+        raise ValueError("GitHub consent must be boolean")
+    if set(capabilities)-CAPABILITIES:
+        raise ValueError("unknown capability")
+    plan = route(capabilities, preference, github_opt_in)
+    # A repository is not a download mechanism. Distinguish the two.
+    plan["can_download_archive"] = capabilities.get("archive_download") == "VERIFIED"
+    labels = {
+      "zh-TW": ("é–‹å§‹æ–°æ‰‹å•†æ©Ÿè¨ªè«‡", "è¦åŠƒæŒ‡å®šå•†å“", "æä¾›å¸‚å ´è³‡æ–™ï¼Œæš«ä¸å®£ç¨±å·²æŸ¥è­‰",
+                "åƒ…æä¾›æ–‡å­—äº¤æ¥ï¼Œä¸å®£ç¨±å·²ç”Ÿæˆæª”æ¡ˆ", "ç¨‹å¼æ¸¬è©¦å°šæœªåŸ·è¡Œ"),
+      "zh-CN": ("å¼€å§‹æ–°æ‰‹å•†æœºè®¿è°ˆ", "è§„åˆ’æŒ‡å®šå•†å“", "æä¾›å¸‚åœºèµ„æ–™ï¼Œæš‚ä¸å®£ç§°å·²æŸ¥è¯",
+                "ä»…æä¾›æ–‡å­—äº¤æ¥ï¼Œä¸å®£ç§°å·²ç”Ÿæˆæ–‡ä»¶", "ç¨‹åºæµ‹è¯•å°šæœªæ‰§è¡Œ"),
+      "en": ("Start guided opportunity interview", "Plan the requested product", "Provide market sources; live research is unverified",
+             "Text handover only; no file creation claimed", "Script tests not run")
+    }[common]
+    if language not in ('en','zh-TW','zh-CN'):
+        labels=(MODULE_NAMES[language][1],tr['requirements'],*LIMITATIONS[language])
+    mode = task_route(idea, has_references=has_references, requested_mode=requested_mode, requested_module=requested_module)
+    interview_required = mode['mode'] == 'DISCOVER' and not mode['idea'] and requested_module is None
+    mode_labels = {
+        'zh-TW': ('å¯©æŸ¥åƒè€ƒæ–‡ä»¶', 'å¯©æŸ¥æ‰¹æ¬¡ä»»å‹™', 'æª¢æŸ¥æ—¢æœ‰å•†å“', 'è¨ºæ–·å¤±æ•—', 'è¦åŠƒåŸºæº–æ¸¬è©¦', 'æª¢æŸ¥ç™¼è¡Œé–˜é–€', 'å¯©æŸ¥å›é¥‹'),
+        'zh-CN': ('å®¡æŸ¥å‚è€ƒæ–‡ä»¶', 'å®¡æŸ¥æ‰¹æ¬¡ä»»åŠ¡', 'æ£€æŸ¥ç°æœ‰å•†å“', 'è¯Šæ–­å¤±è´¥', 'è§„åˆ’åŸºå‡†æµ‹è¯•', 'æ£€æŸ¥å‘å¸ƒå…³å¡', 'å®¡æŸ¥åé¦ˆ'),
+        'en': ('Review reference documents', 'Review batch jobs', 'Inspect existing product', 'Diagnose failure', 'Plan benchmark', 'Review release gates', 'Review feedback'),
+    }[common]
+    if language not in ('en','zh-TW','zh-CN'):
+        names=MODULE_NAMES[language]
+        mode_labels=(tr['refs']+' / '+tr['status_review'],tr['jobs']+' / '+tr['status_review'],
+                     names[4],names[7],names[6]+' / '+tr['requirements'],names[10]+' / '+tr['status_review'],names[12])
+    ref, batch, inspect, repair, benchmark, release, maintain = mode_labels
+    actions = {'DISCOVER':labels[0], 'CREATE':ref if has_references else labels[1],
+               'REFERENCE_INTAKE':ref, 'BATCH':batch, 'CONVERT':inspect, 'UPGRADE':inspect,
+               'AUDIT':inspect, 'REPAIR':repair, 'BENCHMARK':benchmark, 'RELEASE':release, 'MAINTAIN':maintain}
+    limitations=[]
+    if not plan["can_research_live"]: limitations.append(labels[2])
+    if plan["storage"] == "text": limitations.append(labels[3])
+    if not plan["can_run_scripts"]: limitations.append(labels[4])
+    return {**plan,"schema_version":1,"mode":mode["mode"], "mode_route":mode,
+            "idea":mode["idea"],
+            "next_action":(tr["scope"] if requested_module is not None else actions[mode["mode"]]),
+            "limitations":limitations,"requires_installation":False,
+            "approval_required_before_production":True,
+            "language":language,"message_language":message_language,
+            "interaction":"native_forms" if capabilities.get("native_forms")=="VERIFIED" else "text",
+            "step":"REVIEW_MODULE_SCOPE" if requested_module is not None else "DISCOVERY_INTERVIEW" if interview_required else "CHOOSE_PRODUCT_PATH",
+            "discovery_interview":{"required":interview_required,
+                "stage":"GOAL_AND_CONSTRAINTS" if interview_required else "NOT_REQUIRED",
+                "first_question":"GOAL" if interview_required else None,
+                "confirmed_conditions":[],
+                "open_unknowns":["goal","target_market","budget_and_resources","profile_signals"] if interview_required else [],
+                "question_policy":"ONE_ADAPTIVE_QUESTION_PER_TURN",
+                "prior_context":"UNCONFIRMED_UNTIL_USER_CONFIRMS",
+                "available_controls":["UNKNOWN","NONE","SKIPPED","BACK","DELEGATE_AI"] if interview_required else [],
+                "research_allowed":not interview_required},
+            "choices":[] if requested_module is not None else [{"id":"DISCOVER","label":labels[0]},
+                    {"id":"CREATE","label":labels[1]}],
+            "live_research":"AVAILABLE" if plan["can_research_live"] else "NOT_RUN",
+            "script_tests":"NOT_RUN", "production_authorized":False}

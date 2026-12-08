@@ -1,5 +1,0 @@
-## Browser capabilities and narrow viewport
-
-Actual local commands: `python tests/browser_smoke.py` (12 grouped checks passed), `PYTHONPATH=src xvfb-run -a python -m unittest discover -s tests -v` (219 tests, 7.755s, OK). Linux Chromium DOM harness; 375x812 emulated touch viewport, no real iOS/Android or file:// launch acceptance. Synthetic Blob read and URL creation verified; picker/download API presence reported separately. Actual user file access, clipboard, persistence and AI host tools are not inferred by the probe. No external HTTP requests during the existing desktop smoke run. No persistence probe or network request is initiated by the capability button.
-
-Verified matching local and remote blob IDs: HTML 9023e0bb22f205b3227926af903cd06404ad7b9d, browser test 9aac00087a37628b179f9f870f65ebf46fa1edcc, promotion tests c372b6a65145acfcffce678f6dc392c9fb48349e. Commits 451bd1f, 4d54887, b396ab5. No new formal checklist completion. Mobile and full internationalization acceptance remain open.

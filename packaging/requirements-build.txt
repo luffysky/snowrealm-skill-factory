@@ -1,2 +1,0 @@
-# Build-only dependency; ordinary users do not install this.
-PyInstaller==6.16.0
