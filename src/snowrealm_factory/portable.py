@@ -279,7 +279,8 @@ def export_snapshot(service, job_id, output, *, license_path=None, confirm=None)
             z.writestr('manifest.json',_encode(manifest))
             for n,b in payload.items(): z.writestr(n,b)
         read_snapshot(stage)
-        with stage.open('rb') as stream: os.fsync(stream.fileno())
+        # Windows FlushFileBuffers requires a writable file handle.
+        with stage.open('r+b') as stream: os.fsync(stream.fileno())
         os.link(stage,output)
     return manifest
 

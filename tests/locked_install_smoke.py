@@ -10,8 +10,14 @@ import venv
 ROOT=Path(__file__).resolve().parents[1]
 
 def run(args, cwd):
-    return subprocess.run([str(x) for x in args],cwd=cwd,check=True,text=True,
-                          stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=180)
+    try:
+        return subprocess.run([str(x) for x in args],cwd=cwd,check=True,text=True,
+                              stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=180)
+    except subprocess.CalledProcessError as exc:
+        # These are isolated synthetic QA invocations; retain failures for diagnosis.
+        print(exc.stdout or '',file=sys.stderr)
+        print(exc.stderr or '',file=sys.stderr)
+        raise
 
 with tempfile.TemporaryDirectory(prefix='srf-lock-qa-') as tmp:
     root=Path(tmp);env=root/'env';venv.create(env,with_pip=True)
