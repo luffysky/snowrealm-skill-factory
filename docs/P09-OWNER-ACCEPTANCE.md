@@ -1,0 +1,88 @@
+# P09 Owner acceptance runbook
+
+This runbook contains only checks that require a real owner account, owner-held key, actual AI host, human reviewer, device, or release decision. Repository CI and local engineering work must be completed first. A submitted file is a claim until its contents and provenance are independently checked; `owner_acceptance_inventory.py` reports hashes only and never awards PASS.
+
+## Before starting
+
+1. Use the latest `main` commit and its green Core regression, locked-runtime and native-build Actions runs. Do not use an older CI link as evidence for newer files.
+2. Keep credentials, API keys, private signing keys, customer records and raw private conversations out of the repo and all evidence JSON. Redact them before saving evidence.
+3. Save actual date, product version/commit, device or host version, exact steps, observed result, expected result, artifact SHA-256 and any NOT_RUN reason. Do not replace an error with a summary claiming success.
+4. Put evidence files in a private local directory named `P09-OWNER-EVIDENCE`. Use one JSON file per ID, for example `P09-T005.json`. The inventory command is read-only:
+
+   ```sh
+   python tools/owner_acceptance_inventory.py /path/to/P09-OWNER-EVIDENCE
+   ```
+
+   `NOT_RUN` means no file was supplied; `UNVERIFIED` means bytes were hashed but the claim was not validated; `REJECTED` means an unsafe, non-regular, unreadable or oversized input. None of these statuses is PASS.
+
+## Required owner and external checks
+
+### P09-T002 — operating systems and devices
+
+1. Open the latest successful **Native development build** run. Confirm separate Ubuntu, Windows and macOS jobs on the current commit, download each matching `srf-development-*` artifact, and check the ZIP/download SHA-256 against the Actions artifact metadata.
+2. On a physical Windows and Linux machine you control, extract to a new empty directory and run the bundled executable's `entitlements`, `init`, and `doctor` commands. Confirm the output says `community`, the new job is `QUEUED`, and no network access, license, project data or existing skill folder is touched.
+3. macOS is not available to the owner. Use its GitHub Actions build/smoke job as the available macOS execution evidence; do not describe it as owner-device testing.
+4. Record OS build, device type, executable hash, exact commands and output. Mark actual owner devices NOT_RUN where unavailable.
+
+### P09-T004 — no-tools and low-capability hosts
+
+1. Start a fresh chat with no GitHub, CLI, Python, browser or file-writing tools. Use the real `SKILL.md` and ask it to begin with no idea, no expertise and zero budget.
+2. Confirm the assistant offers an independent market-first or module-only path, permits unknown/skip, separates research from production, identifies unavailable web/file/test operations, and does not claim a report, file, ZIP or test was created.
+3. Repeat with network disabled, then with plain text only. Exchange a text handover, reopen it in another real host, and compare the visible summary, language preferences, pending tasks and evidence statuses.
+4. Save both prompts and redacted actual replies. A simulated host profile is not an observed host result.
+
+### P09-T005 — GPT/Codex, Claude and WorkBuddy handover
+
+1. In each actual account/client, install or import the exact reviewed package using the documented provider workflow; record client version, account eligibility category, chosen project/workspace and package hash.
+2. Run the same two prompts: a zero-expertise market exploration and a competitor-only research request. Verify source URLs, unknowns, pricing basis and no unsupported sales or demand claims.
+3. Create a real text/ZIP handover in one host, import it into the next without private credentials, and confirm the recipient requires fresh scope approval and entitlement before any write.
+4. Record import/scan/activation result and actual response for each provider. If provider account, app or mobile device is unavailable, use NOT_RUN; repository fixtures and compatible-folder inspection do not count.
+
+### P09-T006 — legitimate licenses and five editions
+
+1. On a trusted owner-controlled offline computer, follow [EDITION-DELIVERY.md](EDITION-DELIVERY.md) to create or use the production issuer key. Do not send the private key or passphrase to the development session and do not commit them.
+2. Verify the issuer public-key fingerprint out of band. Build five edition candidates using that public key/fingerprint; inspect each archive and manifest, ensure no private key or unrelated edition assets are present, then test a legitimately issued license for that edition.
+3. For each version, test allowed operations, wrong-product and wrong-series licenses, expiry, tampered signatures, higher-tier license under a lower edition ceiling, and update/export permissions. Save only redacted outcomes and package hashes.
+4. Legal ownership and commercial distribution rights require separate evidence; a valid signature does not establish either.
+
+### P09-T007 / P09-T008 — real first product and its lifecycle
+
+1. After an eligible Creator-or-higher license is available to the Factory, open the Market Intelligence Pro research workspace and review the real dated source dossier. Do not treat proxy metrics as buying intent.
+2. Confirm the product scope and exact deliverables through the Factory's normal preview and approval flow. Select the candidate explicitly; confirm safety, capability gaps, sources, tool access, budget and user audience.
+3. Run the approved product workflow. Check that the resulting TODO, `tasks.json`, version, cross-host handover, evidence references and restore all point to the same scope/version. No manual files may be inserted as proof of Factory generation.
+4. If a required feature, market source, license or scope approval is missing, leave the corresponding task BLOCKED/NOT_RUN and preserve the diagnostic.
+
+### P09-T009 — real paired trials and independent review
+
+1. Choose an actual model/host and a free competitor that the reviewer can access. Pre-register the same prompt, context, tool permissions, output criteria, run count, cost cap and failure rules for both arms.
+2. Run each arm repeatedly under matched conditions. Capture actual prompts, outputs, host traces, timestamps and observed costs; redact private user data. Do not mix ranking, price or traffic proxies into trial outcomes.
+3. Give the frozen scope, both arms' evidence and capability/professional-risk requirements to an independent qualified reviewer who did not author the product or run the tests.
+4. Ask the reviewer to verify every required check against the evidence and sign the current version-bound review request using the legitimate reviewer key. A fixture key or self-review is not independent acceptance.
+
+### P09-T010 / P09-T012 — human/mobile/language review and final release
+
+1. Ask at least one non-engineer with no product idea to use the product from first language selection through a saved research result and handover. Observe without coaching; record points of confusion, completion, errors and recovery.
+2. Repeat on actual iOS and Android phones/tablets, switching at least the interface, research and product/documentation languages independently. Include Arabic RTL and verify no clipped controls, lost drafts or horizontal overflow.
+3. Have competent readers review each advertised locale. Automated catalogs, browser emulation and machine translation do not constitute human language acceptance.
+4. Inspect all five final v1.0.0 archives, manifests, license ceiling, source/rights evidence, install instructions and signed independent review. The owner alone decides whether to approve release; never publish automatically.
+
+## Evidence format
+
+Each JSON file should contain only reviewed, redacted data:
+
+```json
+{
+  "task": "P09-T005",
+  "status": "OBSERVED",
+  "observed_at": "2026-12-09T00:00:00Z",
+  "commit": "full main commit SHA",
+  "scope_sha256": "64 lowercase hex characters",
+  "artifact_sha256": "64 lowercase hex characters",
+  "environment": "provider/client/device version, no credentials",
+  "steps": ["actual action taken"],
+  "observations": ["actual output or result"],
+  "limits": ["missing step or known limitation"]
+}
+```
+
+This is an intake shape, not a signed acceptance record. Owner and reviewer claims must be verified against actual artifacts, logs and identities before a task changes to PASS.

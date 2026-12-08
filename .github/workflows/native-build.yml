@@ -1,5 +1,13 @@
 name: Native development build
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/native-build.yml'
+      - 'packaging/build_native.py'
+      - 'packaging/requirements-build.txt'
+      - 'pyproject.toml'
+      - 'src/snowrealm_factory/**'
   workflow_dispatch:
 jobs:
   cli:

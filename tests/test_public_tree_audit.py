@@ -24,6 +24,10 @@ class PublicTreeAuditTests(unittest.TestCase):
         self.assertEqual(r['status'],'PASS')
         self.assertEqual(r['files'],3)
 
+    def test_owner_inventory_is_explicitly_reviewed_but_tools_glob_is_not(self):
+        self.assertEqual(self.audit([('tools/owner_acceptance_inventory.py', 'reviewed')])['status'], 'PASS')
+        self.assertEqual(self.audit([('tools/unreviewed.py', 'new code')])['status'], 'BLOCK')
+
     def test_reject_unreviewed_material(self):
         for name in ('.env','src/snowrealm_factory/issuer-public.pem','licenses/license.json','docs/customer.csv','workspace/db.sqlite','packaging/private.zip'):
             with self.subTest(name=name):

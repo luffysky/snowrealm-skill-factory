@@ -2,25 +2,41 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
+import stat
 
 TASKS = ("T002", "T004", "T005", "T006", "T007", "T008", "T009", "T010", "T012")
 
 
 def inventory(root: Path) -> dict:
+    root = Path(root)
+    if root.is_symlink() or not root.is_dir():
+        raise ValueError("evidence directory must be a real directory")
     records = []
     for task in TASKS:
         path = root / ("P09-" + task + ".json")
         record = {"task": "P09-" + task, "status": "NOT_RUN"}
-        if path.is_symlink():
+        try:
+            fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+        except FileNotFoundError:
+            pass
+        except OSError:
             record["status"] = "REJECTED"
-        elif path.is_file():
-            with path.open("rb") as stream:
-                data = stream.read(1048577)
-            if len(data) > 1048576:
-                record["status"] = "REJECTED"
-            else:
-                record.update(status="UNVERIFIED", sha256=hashlib.sha256(data).hexdigest(), bytes=len(data))
+        else:
+            try:
+                info = os.fstat(fd)
+                if not stat.S_ISREG(info.st_mode) or info.st_size > 1048576:
+                    record["status"] = "REJECTED"
+                else:
+                    with os.fdopen(fd, "rb", closefd=False) as stream:
+                        data = stream.read(1048577)
+                    if len(data) > 1048576:
+                        record["status"] = "REJECTED"
+                    else:
+                        record.update(status="UNVERIFIED", sha256=hashlib.sha256(data).hexdigest(), bytes=len(data))
+            finally:
+                os.close(fd)
         records.append(record)
     return {"acceptance_granted": False, "records": records}
 
@@ -29,9 +45,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("evidence_directory", type=Path)
     args = parser.parse_args()
-    if not args.evidence_directory.is_dir():
-        parser.error("evidence directory must exist")
-    print(json.dumps(inventory(args.evidence_directory), indent=2))
+    try:
+        result = inventory(args.evidence_directory)
+    except ValueError as exc:
+        parser.error(str(exc))
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":

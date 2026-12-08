@@ -21,6 +21,9 @@ PUBLIC_PATHS = tuple(re.compile(p) for p in (
     r'packaging/requirements-[A-Za-z0-9_-]+\.(?:txt|lock)',
     r'src/snowrealm_factory/[A-Za-z0-9_]+\.py',
     r'tests/[A-Za-z0-9_]+\.py',
+    # Small, explicitly reviewed owner acceptance utility. Keep this allowlist
+    # narrow; a broad tools/** exception would hide new code.
+    r'tools/owner_acceptance_inventory\.py',
 ))
 MAX_FILE = 1024 * 1024
 MAX_TOTAL = 8 * 1024 * 1024
