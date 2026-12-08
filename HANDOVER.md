@@ -1,6 +1,20 @@
 # SnowRealm Skill Factory | 專案接手手冊
 
-## 2026-12-08 P04 宿主交付第一批與 P03 語系進展（最新）
+## 2026-12-08 P04 宿主適配第二批、真實 Codex 辨識（最新）
+
+基準 main 688dd9f499f7bd6a3715d61af4cced076c03c570；已驗收程式 bc4778dea2ebaafb157973d807d307ad10900db3。本輪正式完成 P04-T006、P04-T007、P04-T009，P04 8/11，總進度 66/115（57.39%）：P00 10/10、P01 14/14、P02 11/11、P03 12/13、P04 8/11、P05 6/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。本輪僅三項達完整工程驗收，沒有為湊 4–5 個改標準。P03-T013 仍 open；前一輪 HTML 15 語系實測保持，完整桌面/CLI/文件/格式/i18n 尚需補完。
+
+T006/T007/T009：查核 2026-12-08 官方路徑及限制，host_profiles 擴展全部十五 target；十個 project/workspace directory、三個 upload candidate、兩個 files/text fallback。Codex、Claude Code、CodeBuddy、Gemini CLI、OpenCode、OpenClaw、Antigravity、VS Code Copilot、Cline、Cursor legacy target。Cursor 舊官方頁轉至現行 Grok Build 文件，現行 Agents Window 保留 .cursor/skills；不宣稱所有舊版本或終端模式驗收。Gemini workspace trust、OpenCode 權限/優先序、OpenClaw 工作區與 policy、Antigravity remote/local、Copilot harness、Cline global precedence 等限制均入機器可讀 profile 及文件。OpenClaw 只縮短 frontmatter description，保留同一共用 body。候選包 manifest/hash/reproducibility、十個實際本地路徑放置、三個本地 upload staging、拒絕覆寫及確認後衝突均通過。新增 HOST-ACCEPTANCE.md 依賴、安裝及各宿主實測方案；不自動修改 global、上傳、同步、花費或發布。T006 為工程路徑/候選適配，T007 為評估/候選適配，非所有提供者啟用驗收。
+
+T004/T005：ChatGPT 官方原生 Skills 文件僅列合資格 Business/Enterprise/Healthcare/Edu 工作區且受設定限制；不推定個人/免費帳號 native 可用。WorkBuddy Enterprise 文件有 local skill package import，但未明定完整 ZIP schema 或 consumer/marketplace 規範。兩者已有本地 stage-upload 及 root ZIP candidate，仍未經實際提供者確認。另於本對話容器從 CI source artifact 16170679910 取得完整 186 檔（remote tree path/blob 摘要 de1b07fb33743460 一致），真實生成 ChatGPT files kit、解壓回讀 67 payload files、SHA256 89ec143d97d8edda23fa6c0a7abc0fe54d62d6070207914014392f3965759888；直接執行包內 host-text 繁中 pricing、economics 合成案例 net_minor=160，無商品 job。這是 ChatGPT 工具環境的手動檔案模式工程實測，不是原生 Skills 上傳或啟用。T004/T005 仍 open，不把本地準備/讀檔冒充 provider acceptance。
+
+T011 實際前進：[Codex local discovery QA run 48071422757](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48071422757) SUCCESS，job 147494970451。官方 npm 固定 @openai/codex@0.174.0，Linux network namespace 隔離、空白 QA HOME/CODEX_HOME、無帳號、無模型 calls，真實 app-server skills/list 安裝前 ABSENT、安裝後 VERIFIED_AFTER，核對 skill 路徑及 entry SHA256 cada32f58e058e2621a991c341696eaf96984f06626131a01b7c591f9ebe60f1。真實宿主辨識成功，不是 model trigger/output；其他宿主 binaries/帳號未驗收，Owner 帳號/手機留 P09，T011 仍 open。新增可重跑 QA workflow，不加入 runtime dependency。
+
+CI：[run 48071422632](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48071422632) SUCCESS，523 Python OK（18.173s）、16 Chromium PASS、186-file public gate 零 findings、compileall/Ruff 選定重大錯誤、HTTPS/MCP/public GitHub GET VERIFIED。先前 [run 48070917014](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48070917014) 六組 clean installed runtime SUCCESS（52bfdfd，同一產品程式，後續只加 QA/文件），不是六組原生宿主操作。詳 [P04-host-second-batch.md](docs/evidence/P04-host-second-batch.md)。
+
+下一批優先 P03-T013 完成尚缺的跨介面 i18n，以及 P04-T004/T005/T011 實際可用宿主的剩餘證據；不可將無法取得的原生帳號操作假報。若外部宿主確實不可用，保留具體 NOT_RUN/重現步驟，繼續獨立 P05-T001/T005/T009/T010/T011 工程，不重複卡住整體。Owner 私人帳號/設備仍集中 P09。固定 115 ID、完整 v1.0、每輪盡量 4–5 個真正驗收，不增加網站、金流、行銷素材或未批准費用。
+
+## 2026-12-08 P04 宿主交付第一批與 P03 語系進展
 
 基準 main b72a8d18afde3d84f94784d9551e1aa8f3ab9ee5，已驗收程式 d706715d0c4e8c30e7e41a274fbfdd9f2c8522e9。本輪完成 P04-T002、P04-T003、P04-T008、P04-T010，正式 63/115（54.78%）：P00 10/10、P01 14/14、P02 11/11、P03 12/13、P04 5/11、P05 6/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。P03-T013 仍 open；不為提高百分比而把部分翻譯視為完整語系驗收。
 
@@ -112,9 +126,9 @@ GitHub Actions [run 48008802396](https://github.com/luffysky/snowrealm-skill-fac
 
 - Repo: `luffysky/snowrealm-skill-factory`, branch `main`.
 - 以 GitHub 最新 HEAD、TODO.md 和實際程式為準。本文件不是授權或驗收證據，也可能落後於後續提交。不要假設新對話可以讀到舊工作區或記住完整歷史。
-- 本次工程基準為 b72a8d18afde3d84f94784d9551e1aa8f3ab9ee5；P04 第一批已驗收程式 d706715d0c4e8c30e7e41a274fbfdd9f2c8522e9，實際 HEAD 以 GitHub 為準。
-- 正式工程：63/115（54.78%）。P00 10/10、P01 14/14、P02 11/11、P03 12/13、P04 5/11、P05 6/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。
-- 最新已確認遠端驗證：520 Python、16 Chromium、182-file public gate、Ruff 選定檢查、HTTPS/MCP/public GitHub GET；先前宿主工程六組安裝 smoke PASS。證據 docs/evidence/P04-host-delivery-batch.md。
+- 本次工程基準為 688dd9f499f7bd6a3715d61af4cced076c03c570；P04 第二批已驗收程式 bc4778dea2ebaafb157973d807d307ad10900db3，實際 HEAD 以 GitHub 為準。
+- 正式工程：66/115（57.39%）。P00 10/10、P01 14/14、P02 11/11、P03 12/13、P04 8/11、P05 6/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。
+- 最新已確認遠端驗證：523 Python、16 Chromium、186-file public gate、Ruff、六組乾淨安裝、真實 Codex 本地 Skill discovery、HTTPS/MCP/public GitHub GET。證據 docs/evidence/P04-host-second-batch.md。
 
 ## 使用者已確定的方向
 
@@ -139,9 +153,9 @@ GitHub Actions [run 48008802396](https://github.com/luffysky/snowrealm-skill-fac
 
 ## 下一批工作（以 TODO 為準）
 
-1. P00/P01/P02 結案。P03 12/13，T013 離線瀏覽器語系/RTL 已通過，仍補桌面/native/CLI 完整語系、格式及一致性工程驗收。
-2. P04 5/11，T002/T003/T008/T010 已結案工程部分；下一批 T004/T005/T006/T007/T009，T011 實際可用宿主驗收及矩陣。
-3. 依 P05–P08 原 ID 實作獨立模組、零專長探索、能力矩陣與真實商品。P09 Owner 帳號/實機、正式金鑰及人工批准。每輪更新 TODO/HANDOVER、證據與 GitHub；固定 115 項、不假報、不新增網站金流。
+1. P03-T013 完整跨介面語系與 RTL/手機工程；P04 8/11，T004/T005/T011 尚有 provider 原生實測缺口。已完成路徑與 discovery 不重做。
+2. 外部帳號/宿主阻塞列明後推進可獨立的 P05 商機探索剩餘工程，零專長與能力需求矩陣、真實證據與 GO/NO-GO。依原定 P06–P08，再 P09 Owner 實機、帳號、正式金鑰與最終批准。
+3. 每輪以 4–5 項為目標、實際驗收才勾選；更新完整 TODO/HANDOVER/測試及 GitHub；不新增 Phase、網站、金流或行銷素材。
 
 ## 新對話可貼的指令
 

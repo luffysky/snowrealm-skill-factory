@@ -16,7 +16,7 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 
 ## 最新工程進度總覽（每輪依固定 ID 重新計算）
 
-**63/115（54.78%）**。本輪新增驗收 P04-T002、P04-T003、P04-T008、P04-T010；P03-T013 部分進展，P04 工程 5/11。
+**66/115（57.39%）**。本輪新增驗收 P04-T006、P04-T007、P04-T009，P04 工程 8/11；T004/T005/T011 有新增實測與實作證據，尚未全數驗收。P03-T013 仍 open。
 
 | Phase | 工程 | 已完成／總數 | 完成率 |
 |---|---|---:|---:|
@@ -24,7 +24,7 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 | P01 | 共用核心 | 14/14 | 100.00% |
 | P02 | 跨 AI 交接 | 11/11 | 100.00% |
 | P03 | 多介面 | 12/13 | 92.31% |
-| P04 | 宿主適配 | 5/11 | 45.45% |
+| P04 | 宿主適配 | 8/11 | 72.73% |
 | P05 | 商機探索 | 6/11 | 54.55% |
 | P06 | 商品生產 | 3/11 | 27.27% |
 | P07 | 品質實驗室 | 2/12 | 16.67% |
@@ -143,15 +143,17 @@ P04 first delivery batch: T002/T003/T008/T010 accepted for engineering adaptatio
 
 ## P04 | Platform Adaptation
 
+P04 second host batch: [engineering and real Codex discovery evidence](docs/evidence/P04-host-second-batch.md), [host acceptance](docs/HOST-ACCEPTANCE.md). T006/T007/T009 accepted at documented engineering/evaluation scope. Ten project/workspace placement targets plus three upload candidates, two file/text fallback-only targets, all fifteen profile restrictions. Cursor legacy ID uses the currently documented successor path; actual legacy product compatibility not verified. Actual Codex 0.174.0 app-server discovered the skill after installation in a network-isolated QA workspace; model trigger/script/output NOT_RUN. Actual ChatGPT conversation sandbox file-kit readback and deterministic local operation succeeded; native upload still NOT_RUN. WorkBuddy and ChatGPT candidate archive/staging layouts remain unverified by provider; T004/T005/T011 remain open, actual Owner operations in P09. P03-T013 remains open; no complete localization claim. 523 Python, 16 Chromium groups, six clean runtime environments, 186-file public tree scan. No extra task IDs.
+
 - [x] P04-T001 共用 Skill 規格及能力需求
 - [x] P04-T002 Codex 適配
 - [x] P04-T003 Claude Code／Claude 適配
 - [ ] P04-T004 WorkBuddy 適配
 - [ ] P04-T005 ChatGPT 原生及檔案模式
-- [ ] P04-T006 Cursor、Gemini CLI、OpenCode、CodeBuddy 適配
-- [ ] P04-T007 OpenClaw、Antigravity、Copilot、Cline 適配評估
+- [x] P04-T006 Cursor、Gemini CLI、OpenCode、CodeBuddy 適配
+- [x] P04-T007 OpenClaw、Antigravity、Copilot、Cline 適配評估
 - [x] P04-T008 DeepSeek 等純對話及本地模型 Agent 降級
-- [ ] P04-T009 平台限制、依賴及安裝文件
+- [x] P04-T009 平台限制、依賴及安裝文件
 - [x] P04-T010 同源生成平台包及能力降級
 - [ ] P04-T011 可用宿主的實際安裝、觸發、腳本、輸出測試及相容性矩陣；缺少宿主的可重現測試方案與限制；Owner 帳號、iOS/Android 實機驗收集中 P09-T002/T004/T005/T010
 
