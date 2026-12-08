@@ -1,7 +1,8 @@
 """Host-neutral entry profiles. Host names are not proof of capabilities."""
 from .host_setup import negotiate, first_run
 
-HOSTS = ('chatgpt','codex','claude','claude-code','workbuddy','cursor','gemini-cli','opencode','codebuddy','other')
+HOSTS = ('chatgpt','codex','claude','claude-code','workbuddy','cursor','gemini-cli',
+         'opencode','codebuddy','deepseek','openclaw','antigravity','copilot','cline','other')
 
 
 def start(host, *, reports=None, probes=None, idea=None, language='en'):
