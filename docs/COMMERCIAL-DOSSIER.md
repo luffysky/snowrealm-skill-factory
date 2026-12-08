@@ -18,3 +18,5 @@ NO_GO: unfillable mandatory capability, unavailable mandatory human review, requ
 
 ## Examples and reproducibility
 See tests/test_discovery.py for synthetic complete and blocked cases, and tests/test_discovery_market.py for dated publicly observed writing-tool sources. All user profiles in QA are synthetic, and the market example is a report-only acceptance case, not a selected product. No actual demand experiment, real sales or verified qualification is fabricated. A research-only session can save a dossier, reopen it, continue research, or end without a product job.
+
+The hard-gate evaluator also requires an explicit mandatory cost, human and safety assessment, source-reported competitor features, recorded paid pricing and an explicit difference/risks discussion before GO_REVIEW. A ten-candidate regression verifies gate-first ordering: even a 100-point NO_GO ranks after a 20-point GO_REVIEW. Tool verification and professional review remain NOT_RUN in deterministic reports. A declared experiment may not use popularity, price or estimate metrics as observed responses.

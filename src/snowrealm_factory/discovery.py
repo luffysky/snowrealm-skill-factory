@@ -57,7 +57,9 @@ def constraints(value=None):
 def start_research(*,market='global',language='en',answers=None,limits=None,idea=None,mode='market',network_verified=False):
     """No idea, no assets, no skills is a valid starting point."""
     choose(language)
-    if idea is not None: _text(idea)
+    if idea is not None:
+        if not isinstance(idea,str) or len(idea)>10000:raise ValueError('invalid idea')
+        idea=idea.strip() or None
     if answers is not None and not isinstance(answers,dict):raise ValueError('invalid optional answers')
     answers=dict(answers or {})
     extra={}
@@ -112,12 +114,13 @@ def _competitors(candidate,details,by):
 
 def _matrix(rows,by):
     if not isinstance(rows,list) or not 9<=len(rows)<=100:raise ValueError('capability matrix required')
-    seen=set();kinds=set();gaps=[]
+    seen=set();kinds=set();mandatory_kinds=set();gaps=[]
     for row in rows:
         _fields(row,('id','dimension','requirement','mandatory','user_status','resolution','source_ids','plan'))
         if not isinstance(row['id'],str) or not KEY.fullmatch(row['id']) or row['id'] in seen:raise ValueError('requirement identity')
         seen.add(row['id']);kinds.add(row['dimension'])
         if row['dimension'] not in DIMENSIONS or type(row['mandatory']) is not bool:raise ValueError('invalid capability requirement')
+        if row['mandatory']:mandatory_kinds.add(row['dimension'])
         _text(row['requirement'])
         if row['user_status'] not in ('UNKNOWN','NONE','SKIPPED','SELF_REPORTED','NOT_APPLICABLE'):raise ValueError('untrusted capability claim')
         if row['resolution'] not in ('PLAN','UNKNOWN','UNFILLABLE','NOT_REQUIRED'):raise ValueError('invalid capability resolution')
@@ -135,6 +138,7 @@ def _matrix(rows,by):
         elif row['plan'] is not None:raise ValueError('unexpected gap plan')
         if row['mandatory'] and row['resolution'] in ('UNKNOWN','UNFILLABLE'):gaps.append(row['id'])
     if kinds!=set(DIMENSIONS):raise ValueError('all nine capability dimensions required')
+    if not {'safety','human','cost'}<=mandatory_kinds:raise ValueError('human responsibility, safety and cost must be assessed')
     return gaps
 
 
@@ -200,6 +204,9 @@ def _assess(record,candidate,item,by,limits,score,license_path):
     for key in ('demand','pain','gap','competition','saturation','willingness','audience'):
         if claims[key]['status']!='SOURCE_REPORTED':blockers.append('MISSING_'+key.upper())
     if not score['free_alternative_recorded'] or not score['paid_alternative_recorded']:blockers.append('FREE_PAID_COMPARISON_MISSING')
+    if any(a['features']['status']!='SOURCE_REPORTED' or a['difference']['status']=='UNKNOWN' or (a['pricing'] in ('paid','mixed') and a['price'] is None) for a in item['competitors']):
+        blockers.append('COMPETITOR_COMPARISON_INCOMPLETE')
+    if claims['risks']['status']=='UNKNOWN':blockers.append('RISK_ASSESSMENT_MISSING')
     if score['missing']:blockers.append('INCOMPLETE_FACTORS')
     return {'candidate_id':candidate['id'],'score':score['score'],'decision':'NO_GO' if no_go else 'BLOCKED' if blockers else 'GO_REVIEW',
             'hard_blocks':no_go,'missing_evidence':blockers,'capability_gaps':gaps,'economics':financial,
@@ -210,6 +217,9 @@ def _assess(record,candidate,item,by,limits,score,license_path):
 def report(dossier,*,license_path=None):
     licensing.require('discover',license_path)
     _fields(dossier,('version','research','constraints','assessments'))
+    try:
+        if len(licensing.canonical(dossier))>LIMIT:raise ValueError('dossier exceeds limit')
+    except RecursionError as exc:raise ValueError('invalid dossier nesting') from exc
     if type(dossier['version']) is not int or dossier['version']!=1:raise ValueError('invalid dossier version')
     record=dossier['research'];v=validate(record);limits=constraints(dossier['constraints'])
     by={s['id']:s for s in record['sources']}
@@ -224,7 +234,7 @@ def report(dossier,*,license_path=None):
     return {'protocol':'SRF-COMMERCIAL-REPORT/1','dossier_sha256':digest(dossier),'research_sha256':v['research_sha256'],
             'market':record['market'],'research_language':record['research_language'],'sources':copy.deepcopy(record['sources']),
             'candidates':ranked,'constraints':limits,'research':copy.deepcopy(record),'assessments':copy.deepcopy(assessments),
-            'source_verification':'EXTERNAL_UNVERIFIED','production_authorized':False,'release_authorized':False}
+            'source_verification':'EXTERNAL_UNVERIFIED','tool_verification':'NOT_RUN','professional_review':'NOT_RUN','production_authorized':False,'release_authorized':False}
 
 
 def select_review(dossier,candidate_id,*,expected_sha256,confirm,license_path=None):

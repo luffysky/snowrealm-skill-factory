@@ -210,3 +210,42 @@ class DiscoveryTests(unittest.TestCase):
         accepted=execute_form(self.root,proposal,authorize=lambda _:True,confirm=lambda _:True,license_path=self.license)
         self.assertEqual(accepted['exit_code'],0);self.assertFalse(accepted['result']['production_authorized'])
         self.assertEqual(list((self.root/'jobs').iterdir()),[])
+
+    def test_ten_candidate_ranked_by_gate_before_score(self):
+        d=fixture();base_c=d['research']['candidates'][0];base_a=d['assessments'][0]
+        for n in range(2,11):
+            c=copy.deepcopy(base_c);a=copy.deepcopy(base_a);key=f'C{n:03}'
+            c['id']=key;c['name']='Fixture '+str(n);a['candidate_id']=key
+            if n==2:
+                for factor in c['factors'].values():factor['score']=1
+            if n==3:a['capabilities'][0].update(resolution='UNFILLABLE',plan=None)
+            d['research']['candidates'].append(c);d['assessments'].append(a)
+        # Bind the experiment identity to the full immutable research record.
+        for a in d['assessments']:
+            if a['candidate_id']!='C002':continue
+            trial=experiment(d['research'],a['candidate_id'],a['experiment_plan'],license_path=self.license)
+            a['experiment_observations']={'experiment_sha256':trial['experiment_sha256'],'sample':3,'positive':2,
+                 'spent_minor':0,'sources':[source('E005','qualitative','Synthetic experiment')]}
+        r=report(d,license_path=self.license)
+        self.assertEqual(len(r['candidates']),10)
+        self.assertEqual(r['candidates'][0]['candidate_id'],'C002')
+        self.assertEqual(r['candidates'][0]['decision'],'GO_REVIEW')
+        self.assertEqual(r['candidates'][0]['score'],20)
+        self.assertEqual(r['candidates'][-1]['candidate_id'],'C003')
+        self.assertEqual(r['candidates'][-1]['score'],100)
+        self.assertEqual(r['candidates'][-1]['decision'],'NO_GO')
+        self.assertEqual(len(ResearchLibrary(self.root,self.license).save(d)['candidates']),10)
+
+    def test_unknown_comparison_risk_and_mandatory_safety(self):
+        d=self.ready();d['assessments'][0]['competitors'][1]['price']=None
+        self.assertIn('COMPETITOR_COMPARISON_INCOMPLETE',self.evaluate(d)['missing_evidence'])
+        d=self.ready();d['assessments'][0]['claims']['risks']=claim('Unknown')
+        self.assertIn('RISK_ASSESSMENT_MISSING',self.evaluate(d)['missing_evidence'])
+        d=self.ready();d['assessments'][0]['capabilities'][-1]['mandatory']=False
+        with self.assertRaises(ValueError):self.evaluate(d)
+        self.assertEqual(start_research(idea='  ')['route'],'MARKET_FIRST')
+
+    def test_experiment_does_not_accept_rank_as_response(self):
+        d=self.ready()
+        d['assessments'][0]['experiment_observations']['sources'][0]['metric']='rank'
+        with self.assertRaises(ValueError):self.evaluate(d)
