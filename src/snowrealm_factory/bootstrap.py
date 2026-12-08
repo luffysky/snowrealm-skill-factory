@@ -8,9 +8,13 @@ import sys
 import tempfile
 from pathlib import Path
 from .onboarding import route, STATUSES
+from .locales import choose
 
 DEFAULTS = {'language': 'zh-TW', 'interface': 'auto', 'interaction': 'guided',
-            'allow_paid_api': False, 'github_opt_in': False}
+            'allow_paid_api': False, 'github_opt_in': False, 'language_confirmed': False,
+            'conversation_language': 'zh-TW', 'research_language': 'zh-TW',
+            'product_language': 'zh-TW', 'documentation_language': 'zh-TW',
+            'target_market': 'unspecified'}
 HOST_CAPABILITIES = frozenset({'network', 'github_write', 'archive_download', 'mcp',
                                'native_forms', 'gui', 'config', 'host_ai'})
 
@@ -64,13 +68,17 @@ def preferences(values=None):
     if not isinstance(values, dict) or set(values) - set(DEFAULTS):
         raise ValueError('unknown preference')
     p = {**DEFAULTS, **values}
-    if p['language'] not in ('zh-TW', 'zh-CN', 'en'):
-        raise ValueError('invalid language')
+    choose(p['language'])
+    for key in ('conversation_language','research_language','product_language','documentation_language'):
+        if key not in values: p[key] = p['language']
+        choose(p[key])
+    if not isinstance(p['target_market'], str) or not p['target_market'].strip() or len(p['target_market']) > 120:
+        raise ValueError('invalid target market')
     if p['interface'] not in ('auto', 'native', 'gui', 'cli', 'config'):
         raise ValueError('invalid interface')
     if p['interaction'] not in ('guided', 'expert', 'auto'):
         raise ValueError('invalid interaction')
-    if any(type(p[k]) is not bool for k in ('allow_paid_api', 'github_opt_in')):
+    if any(type(p[k]) is not bool for k in ('allow_paid_api', 'github_opt_in', 'language_confirmed')):
         raise ValueError('consent must be boolean')
     return p
 
