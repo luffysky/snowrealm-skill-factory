@@ -131,6 +131,8 @@ class InterfaceAcceptance(unittest.TestCase):
         j=self.write('batch.json',{'version':1,'operations':operations})
         y=self.root/'batch.yaml';y.write_text('version: 1\noperations:\n  - command: ledger\n    values:\n      job: a\n  - command: discover\n    values:\n      mode: competitor\n      market: global\n      language: en\n',encoding='utf-8')
         self.assertEqual(read_batch(j),read_batch(y))
+        empty=self.root/'empty.yaml';empty.write_text('version: 1\noperations:\n  - command: list\n    values: {}\n',encoding='utf-8')
+        self.assertEqual(read_batch(empty)['operations'],[{'command':'list','values':{}}])
         plan=batch_preview(j,license_path=self.license)
         self.assertEqual(plan,batch_preview(y,license_path=self.license));self.assertEqual(plan['execution_status'],'NOT_RUN')
         r=batch_run(self.root,y,expected_sha256=plan['sha256'],authorize=lambda _:True,license_path=self.license)

@@ -218,14 +218,20 @@ def _yaml(text):
     operations=[];current=None;in_values=False
     for line in lines[2:]:
         if line.startswith('  - command: '):
+            if current is not None and not in_values: raise ValueError('YAML values mapping required')
             current={'command':_scalar(line[13:]),'values':{}};operations.append(current);in_values=False
         elif line=='    values:' and current is not None and not in_values:
             in_values=True
+        elif line.startswith('    values: ') and current is not None and not in_values:
+            value=_scalar(line[12:])
+            if not isinstance(value,dict): raise ValueError('YAML values mapping required')
+            current['values']=value;in_values=True
         elif line.startswith('      ') and current is not None and in_values:
             match=re.fullmatch(r'      ([a-z_][a-z0-9_]*): (.+)',line)
             if not match or match[1] in current['values']: raise ValueError('invalid or duplicate YAML field')
             current['values'][match[1]]=_scalar(match[2])
         else: raise ValueError('unsupported YAML layout')
+    if current is not None and not in_values: raise ValueError('YAML values mapping required')
     return {'version':1,'operations':operations}
 
 

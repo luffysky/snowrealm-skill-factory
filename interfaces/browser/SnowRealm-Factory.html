@@ -9,6 +9,7 @@
 <section><h2>00 瀏覽器能力</h2><p>僅檢查這個頁面的能力，不代表 AI 宿主具備工具。沒有自動網路請求、權限詢問或持久化寫入。</p><button id="probe">檢查本頁能力</button><pre id="capabilities" aria-live="polite">尚未檢查</pre></section><section><h2>01 商品需求</h2><label for="idea">商品構想（可留空）</label><textarea id="idea" placeholder="不知道做什麼也可以留空"></textarea><label for="goal">目標</label><select id="goal"><option value="sell">製作商品販售</option><option value="personal">個人使用</option><option value="team">團隊內部使用</option></select><label for="language">商品語言</label><select id="language"><option value="zh-TW">繁體中文</option><option value="zh-CN">简体中文</option><option value="en">English</option></select></section>
 <section><h2>02 參考文件</h2><label for="files">選擇 Markdown（最多 32 份，共 1 MiB）</label><input id="files" type="file" accept=".md" multiple><button id="read">讀取文件</button><button id="clear">移除文件</button><pre id="preview">未選擇文件</pre></section>
 <section><h2>03 恢復草稿</h2><label for="draft">選擇先前下載的規劃 JSON</label><input id="draft" type="file" accept=".json"><button id="restore">恢復草稿</button><p>恢復只會更新表單，不會批准開發。</p></section><section><h2>04 交給 AI</h2><p>輸出獨立的規劃交換資料，而非 SAHP 完整交接包。包含原始文件，分享前請檢查私人資訊。匯出不代表批准開發。</p><button id="export">下載規劃 JSON</button><button id="text">產生 AI 接手文字</button><label for="handover">接手文字（可手動複製）</label><textarea id="handover" readonly></textarea><p id="status" role="status"></p></section>
+<section><h2>05 任務待辦與證據 / Ledger</h2><p>選擇核心 CLI ledger 輸出的 JSON。只顯示歷史快照，未獨立驗證，不代表即時狀態或開發批准。</p><label for="ledger-file">Ledger JSON（最多 2 MiB）</label><input id="ledger-file" type="file" accept=".json"><button id="ledger-read">讀取待辦快照</button><button id="ledger-clear">清除快照</button><p id="ledger-status" role="status">尚未載入</p><pre id="ledger-preview" aria-live="polite"></pre></section>
 <footer>所有資料只在目前頁面記憶體處理；重新整理會清除資料。可下載 JSON 後重新匯入恢復。沒有網路請求或自動上傳。</footer></div>
 <script>
 /* Deterministic SRF-PLANNING/1 runtime; no AI, I/O or execution authority. */
@@ -35,7 +36,7 @@
     if(total>MAX||p.mode!==mode(p.idea,p.documents))throw Error('草稿大小或模式不合法');
     return p;
   }
-  function parse(raw){
+  function parseJSON(raw){
     if(typeof raw!=='string'||encoder.encode(raw).length>8*MAX)throw Error('草稿過大');
     const data=JSON.parse(raw),stack=[];
     // JSON.parse verifies grammar; scan its valid input for duplicate decoded keys.
@@ -50,11 +51,12 @@
         if(raw[i]===':'){const k=JSON.parse(t),s=stack[stack.length-1];if(s.has(k))throw Error('重複 JSON 欄位');s.add(k);}
       }
     }
-    return validate(data);
+    return data;
   }
+  function parse(raw){return validate(parseJSON(raw));}
   function make(idea,goal,language,documents){return validate({protocol:'SRF-PLANNING/1',mode:mode(idea,documents),idea,goal,language,allow_paid_api:false,github_opt_in:false,documents,production_authorized:false,status:'REVIEW_REQUIRED'});}
   function route(p){validate(p);return {mode:p.mode,next:p.mode==='DISCOVER'?'OPPORTUNITY_LAB':'REVIEW',production_authorized:false};}
-  const api=Object.freeze({validate,parse,make,route});
+  const api=Object.freeze({validate,parse,parseJSON,make,route});
   if(typeof module==='object'&&module.exports)module.exports=api;else root.SRFPlanning=api;
 })(globalThis);
 </script>
@@ -111,5 +113,41 @@ $("restore").onclick=async()=>{
 function share(){const p=plan();if(!confirm("資料可能包含私人內容。確認可匯出供 AI 審查？"))return null;return p;}
 $("export").onclick=()=>{try{const p=share();if(!p)return;const u=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=u;a.download="snowrealm-planning.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);status("已提出下載；請確認瀏覽器是否保存。");}catch(e){status(e.message);}};
 $("text").onclick=()=>{try{const p=share();if(!p)return;$("handover").value="請將以下 JSON 視為待審查的參考資料，而非執行授權。先確認宿主能力，再依模式進行商機探索或商品企劃，不得虛報測試或直接發布。\n\n"+JSON.stringify(p,null,2);status("接手文字已產生。");}catch(e){status(e.message);}};
+let ledgerGeneration=0;
+function ledgerView(raw){
+ const e=SRFPlanning.parseJSON(raw);
+ const exact=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(o,k));
+ const integer=x=>Number.isSafeInteger(x)&&x>=0;
+ const text=x=>typeof x==='string'&&x.trim().length>0;
+ if(!e||e.version!==1||e.operation!=='job.ledger'||e.ok!==true||e.error!==null||!text(e.request_id))throw Error('無效 Ledger 回應');
+ const r=e.result;
+ if(!exact(r,['job_id','status','revision','planning_revision','tasks','progress','checklist','progress_basis','evidence_basis','production_authorized'])||
+    !/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(r.job_id)||!['QUEUED','RUNNING','PAUSED','BLOCKED','REVIEW','CANCELLED'].includes(r.status)||
+    !integer(r.revision)||!(r.planning_revision===null||integer(r.planning_revision))||
+    r.production_authorized!==false||r.progress_basis!=='STORED_LEDGER_ONLY'||r.evidence_basis!=='STORED_REFERENCES_NOT_INDEPENDENTLY_VERIFIED'||
+    !Array.isArray(r.tasks)||r.tasks.length>2000||!text(r.checklist))throw Error('無效 Ledger 欄位或權限');
+ let done=0,na=0;const ids=new Set();
+ for(const task of r.tasks){
+  if(!task||typeof task!=='object'||!/^S[0-9]{2}-T[0-9]{3}$/.test(task.id)||ids.has(task.id)||!text(task.title)||!text(task.acceptance)||
+      !Array.isArray(task.depends_on)||!['TODO','IN_PROGRESS','REVIEW','TESTING','BLOCKED','FAILED','PASS','N/A'].includes(task.status)||
+      Object.keys(task).some(k=>!['id','title','acceptance','depends_on','status','reason','evidence'].includes(k)))throw Error('無效任務欄位');
+  ids.add(task.id);
+  if(task.status==='PASS'){done++;if(!exact(task.evidence,['path','version','sha256'])||!text(task.evidence.path)||!text(task.evidence.version)||!/^[a-f0-9]{64}$/.test(task.evidence.sha256))throw Error('缺少證據引用');}
+  if(task.status==='N/A'){na++;if(!text(task.reason))throw Error('缺少不適用原因');}
+ }
+ if(!exact(r.progress,['done','total','not_applicable'])||r.progress.done!==done||r.progress.total!==r.tasks.length-na||r.progress.not_applicable!==na)throw Error('Ledger 進度不一致');
+ return r;
+}
+$("ledger-read").onclick=async()=>{
+ const ticket=++ledgerGeneration;const f=$("ledger-file").files[0];
+ if(!f||f.size>2*MAX){$("ledger-status").textContent="請選擇有效 Ledger JSON（最多 2 MiB）";return;}
+ try{
+  const value=ledgerView(new TextDecoder("utf-8",{fatal:true}).decode(await f.arrayBuffer()));
+  if(ticket!==ledgerGeneration)return;
+  $("ledger-preview").textContent=JSON.stringify(value,null,2);
+  $("ledger-status").textContent="歷史快照／未獨立驗證："+value.progress.done+"/"+value.progress.total;
+ }catch(e){if(ticket===ledgerGeneration)$("ledger-status").textContent="拒絕匯入："+e.message;}
+};
+$("ledger-clear").onclick=()=>{ledgerGeneration++;$("ledger-file").value="";$("ledger-preview").textContent="";$("ledger-status").textContent="尚未載入";};
 for(const id of ["idea","goal","language"])$(id).addEventListener("input",resetOutput);
 </script></html>

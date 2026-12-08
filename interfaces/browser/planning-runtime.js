@@ -22,7 +22,7 @@
     if(total>MAX||p.mode!==mode(p.idea,p.documents))throw Error('草稿大小或模式不合法');
     return p;
   }
-  function parse(raw){
+  function parseJSON(raw){
     if(typeof raw!=='string'||encoder.encode(raw).length>8*MAX)throw Error('草稿過大');
     const data=JSON.parse(raw),stack=[];
     // JSON.parse verifies grammar; scan its valid input for duplicate decoded keys.
@@ -37,10 +37,11 @@
         if(raw[i]===':'){const k=JSON.parse(t),s=stack[stack.length-1];if(s.has(k))throw Error('重複 JSON 欄位');s.add(k);}
       }
     }
-    return validate(data);
+    return data;
   }
+  function parse(raw){return validate(parseJSON(raw));}
   function make(idea,goal,language,documents){return validate({protocol:'SRF-PLANNING/1',mode:mode(idea,documents),idea,goal,language,allow_paid_api:false,github_opt_in:false,documents,production_authorized:false,status:'REVIEW_REQUIRED'});}
   function route(p){validate(p);return {mode:p.mode,next:p.mode==='DISCOVER'?'OPPORTUNITY_LAB':'REVIEW',production_authorized:false};}
-  const api=Object.freeze({validate,parse,make,route});
+  const api=Object.freeze({validate,parse,parseJSON,make,route});
   if(typeof module==='object'&&module.exports)module.exports=api;else root.SRFPlanning=api;
 })(globalThis);

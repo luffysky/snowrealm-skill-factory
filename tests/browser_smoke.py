@@ -1,6 +1,7 @@
 """Real Chromium DOM smoke test for offline planner. Requires Playwright only for QA."""
 import json
 import sys
+import tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -8,6 +9,9 @@ root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / 'src'))
 from snowrealm_factory.host_adapter import launch
 from snowrealm_factory.host_probes import HostBindings
+from snowrealm_factory.intake_service import IntakeService
+from snowrealm_factory.protocol import dispatch
+from snowrealm_factory.tasks import evidence
 
 html = root / 'interfaces/browser/SnowRealm-Factory.html'
 with sync_playwright() as p:
@@ -36,6 +40,27 @@ with sync_playwright() as p:
     page.click('#restore');page.wait_for_function("document.getElementById('status').textContent.includes('草稿已恢復')");page.click('#text');assert plan()==data;print('PASS restore saved draft')
     bad=dict(data,production_authorized=True)
     page.locator('#draft').set_input_files({'name':'draft.json','mimeType':'application/json','buffer':json.dumps(bad).encode()});page.click('#restore');page.wait_for_function("document.getElementById('status').textContent.includes('權限不合法')");page.click('#text');assert plan()==data;print('PASS reject imported authority and retain draft')
+    with tempfile.TemporaryDirectory() as tmp:
+        directory=Path(tmp);service=IntakeService(directory);service.store.create('fixture')
+        (directory/'brief.md').write_text('Plan',encoding='utf-8')
+        service.import_documents('fixture',directory,['brief.md'])
+        service.review('fixture',[dict(id='R001',kind='requirement',text='Plan',sources=[dict(source_id='D001',start_line=1,end_line=1)])],
+                       [dict(id='S00-T001',title='Plan <script>window.ledgerBad=1</script>',acceptance='Review',depends_on=[],status='TODO')],expected_revision=0)
+        job=service.store.directory('fixture');(job/'result.txt').write_text('synthetic')
+        data=service._read(job);data['tasks'][0].update(status='PASS',evidence=evidence(job,'result.txt','0.2.0'));service._save(job,data)
+        record=dispatch(service,dict(version=1,request_id='qa-ledger',operation='job.ledger',job_id='fixture'),authorize=lambda *_:True)
+        assert record['ok']
+        def ledger_input(value):
+            page.locator('#ledger-file').set_input_files({'name':'ledger.json','mimeType':'application/json','buffer':json.dumps(value).encode()})
+            page.click('#ledger-read')
+        ledger_input(record);page.wait_for_function("document.getElementById('ledger-status').textContent.includes('歷史快照')")
+        assert json.loads(page.locator('#ledger-preview').inner_text())==record['result']
+        assert page.evaluate('window.ledgerBad === undefined')
+        forged={**record,'result':{**record['result'],'production_authorized':True}}
+        ledger_input(forged);page.wait_for_function("document.getElementById('ledger-status').textContent.includes('拒絕匯入')")
+        assert json.loads(page.locator('#ledger-preview').inner_text())==record['result']
+        page.click('#ledger-clear');assert page.locator('#ledger-preview').inner_text()==''
+        print('PASS actual core ledger snapshot display, inert evidence, forged authority rejected')
     assert not errors,errors
     assert not any(u.startswith(('http:','https:')) for u in requests),requests;print('PASS no HTTP requests and no JavaScript errors')
     page.click('#probe');page.wait_for_function("document.getElementById('capabilities').textContent.includes('VERIFIED')")
