@@ -33,7 +33,7 @@ class NavigationTests(unittest.TestCase):
         d=self.plan();self.assertEqual(next_action(self.s,'a')['next'],'REQUEST_SCOPE_APPROVAL')
         approve(self.s,'a',expected_revision=1,expected_digest=scope_digest(d),confirm=lambda _:True)
         r=next_action(self.s,'a');self.assertEqual(r['next'],'REQUEST_START');self.assertFalse(r['production_authorized'])
-        self.s.store.apply('a','start',expected_revision=0);r=next_action(self.s,'a');self.assertEqual(r['task_ids'],['S00-T001']);self.assertFalse(r['production_authorized'])
+        self.s.store._apply('a','start',expected_revision=0);r=next_action(self.s,'a');self.assertEqual(r['task_ids'],['S00-T001']);self.assertFalse(r['production_authorized'])
         self.s.store.apply('a','pause',expected_revision=1);self.assertEqual(next_action(self.s,'a')['next'],'REVIEW_RESUME')
     def test_cli(self):
         for args,key in [(['list'],'jobs'),(['next','a'],'next')]:

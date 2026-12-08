@@ -91,6 +91,7 @@ class ResearchStore:
                 'sources_changed':a['sources']!=b['sources'],'left':left,'right':right,'production_authorized':False}
 
     def promote(self, job, sha, candidate, *, confirm):
+        licensing.require('discover', self.license_path)
         directory = self.service.store.directory(job)
         def ready():
             plan = directory / 'planning.json'
@@ -99,6 +100,7 @@ class ResearchStore:
         with self.service.store.locked(directory):
             ready(); record=self._get(job,sha)
         result=select(record,candidate,expected_sha256=sha,confirm=confirm,license_path=self.license_path)
+        licensing.require('discover', self.license_path)
         with self.service.store.locked(directory):
             ready(); record=self._get(job,sha)
             chosen=next(c for c in record['candidates'] if c['id']==candidate)

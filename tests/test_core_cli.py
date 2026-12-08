@@ -30,6 +30,6 @@ class CoreCLI(unittest.TestCase):
 
     def test_submit_review(self):
         from snowrealm_factory.intake_service import IntakeService
-        service=IntakeService(self.root);service.store.create('a');service.store.apply('a','start',expected_revision=0)
+        service=IntakeService(self.root);service.store.create('a');service.store._apply('a','start',expected_revision=0)
         rc,result=self.call('submit-review','a','--revision','1','--reason','review')
         self.assertEqual(rc,0);self.assertEqual(result['result']['status'],'REVIEW')

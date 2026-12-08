@@ -69,3 +69,20 @@ def next_action(service, job):
         if all(t['status'] in ('PASS','N/A') for t in tasks):
             return answer('VERIFY_EVIDENCE')
         return answer('RESOLVE_BLOCKERS')
+
+
+def progress_snapshot(service, job):
+    """A consistent stored ledger snapshot; not independent evidence acceptance."""
+    directory = service.store.directory(job)
+    state = service.store.read(job)
+    with service.store.locked(directory):
+        state = service.store.read(job)
+        try:
+            data = service._read(directory)
+        except FileNotFoundError:
+            return {'job_id':job, 'status':state['status'], 'revision':state['revision'],
+                    'planning_revision':None, 'progress':progress([]),
+                    'progress_basis':'STORED_LEDGER_ONLY', 'production_authorized':False}
+        return {'job_id':job, 'status':state['status'], 'revision':state['revision'],
+                'planning_revision':data['revision'], 'progress':progress(data['tasks']),
+                'progress_basis':'STORED_LEDGER_ONLY', 'production_authorized':False}

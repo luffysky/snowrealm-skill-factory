@@ -32,7 +32,8 @@ class ResearchToolsTests(unittest.TestCase):
         r=scenarios(self.base,[3000,0,2]);self.assertEqual([x['net_minor'] for x in r['results']],[-150,30,269850]);self.assertFalse(r['production_authorized'])
     def test_invalid_scenarios(self):
         for v in ([1,1],[True],[-1],[]):self.assertRaises(ValueError,scenarios,self.base,v)
-    def test_experiment(self):
+    @patch('snowrealm_factory.licensing.require')
+    def test_experiment(self, entitlement):
         r=experiment(self.record,'C001',self.plan);self.assertEqual(r['decision'],'NOT_RUN')
         o=dict(experiment_sha256=r['experiment_sha256'],sample=10,positive=3,spent_minor=50,sources=[dict(id='E002',url='https://example.org/results',observed_on='2025-01-02',metric='qualitative',observation='Synthetic experiment')])
         for update,status in [({},'GO_REVIEW'),({'positive':2},'NO_GO_REVIEW'),({'sample':5},'INCONCLUSIVE'),({'spent_minor':101},'NO_GO_BUDGET')]:

@@ -44,6 +44,8 @@ class AuditStore:
 def dispatch_logged(service, request, audit, *, authorize=None, license_path=None):
     result = dispatch(service, request, authorize=authorize, license_path=license_path)
     try:
+        if audit is None:
+            raise OSError('audit unavailable')
         audit.append(result)
     except (OSError, ValueError, sqlite3.Error):
         # Operation may already have committed: do not falsely report rollback.

@@ -105,7 +105,7 @@ def main(argv=None, *, confirm=None):
         if name=='restore': q.add_argument('checkpoint'); q.add_argument('new_job')
     for name in ('export','import'):
         q=sub.add_parser(name); q.add_argument('job'); q.add_argument('archive',type=Path)
-    for name in ('init','status','planning','intake','review','approve','pause','cancel','block','submit-review','start','resume','revise'):
+    for name in ('init','status','planning','progress','intake','review','approve','pause','cancel','block','submit-review','start','resume','revise'):
         q=sub.add_parser(name); q.add_argument('job')
         if name=='intake':
             q.add_argument('source_root',type=Path);q.add_argument('files',nargs='+');q.add_argument('--revision',type=int);q.add_argument('--preview-sha256')
@@ -236,8 +236,7 @@ def main(argv=None, *, confirm=None):
                 if a.cmd=='research-portfolio': result=portfolio(service,license_path=a.license)
                 elif a.cmd=='research-brief': result=brief(a.mode,a.market,a.language)
                 elif a.cmd=='research-experiment':
-                    licensing.require('discover',a.license)
-                    result=experiment(read_record(a.file),a.candidate,read_proposal(a.plan),read_proposal(a.observations) if a.observations else None)
+                    result=experiment(read_record(a.file),a.candidate,read_proposal(a.plan),read_proposal(a.observations) if a.observations else None,license_path=a.license)
                 else:
                     data=read_proposal(a.file)
                     if not isinstance(data,dict) or set(data)!={'base','volumes'}: raise ValueError('invalid scenarios')
@@ -333,11 +332,15 @@ def main(argv=None, *, confirm=None):
                 d=approve(service,a.job,expected_revision=a.revision,expected_digest=a.scope,confirm=confirm or prompt)
                 result={'revision':d['revision'],'scope_sha256':scope_digest(d),'scope_approved':True,'production_authorized':False}
             else:
-                op={'status':'job.status','planning':'planning.status','submit-review':'job.review'}.get(a.cmd,('production.' if a.cmd in ('start','resume','revise') else 'job.')+a.cmd)
+                op={'status':'job.status','planning':'planning.status','progress':'job.progress','submit-review':'job.review'}.get(a.cmd,('production.' if a.cmd in ('start','resume','revise') else 'job.')+a.cmd)
                 req={'version':1,'request_id':uuid.uuid4().hex,'operation':op,'job_id':a.job}
                 if a.cmd in ('pause','cancel','block','submit-review'): req.update(expected_revision=a.revision,reason=a.reason)
                 if a.cmd in ('start','resume','revise'): req.update(expected_revision=a.revision,expected_scope=a.scope)
-                result=dispatch_logged(service,req,AuditStore(root/'logs'),authorize=lambda op,job:job==a.job,license_path=a.license)
+                try:
+                    audit=AuditStore(root/'logs')
+                except (ValueError,OSError,sqlite3.Error):
+                    audit=None
+                result=dispatch_logged(service,req,audit,authorize=lambda op,job:job==a.job,license_path=a.license)
                 logged=True
         return _finish(root,a.cmd,result,logged=logged)
     except PermissionError:

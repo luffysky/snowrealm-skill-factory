@@ -8,11 +8,14 @@ def execute(service, request):
     if type(request['version']) is not int or request['version'] != 1:
         raise ValueError('unsupported operation version')
     op = request['operation']
-    if op not in ('job.status','planning.status'):
+    if op not in ('job.status','planning.status','job.progress'):
         raise PermissionError('operation unavailable through read-only interface')
     job_id = request['job_id']
     if op == 'job.status':
         result = service.store.read(job_id)
+    elif op == 'job.progress':
+        from .navigation import progress_snapshot
+        result = progress_snapshot(service, job_id)
     else:
         directory = service.store.directory(job_id)
         with service.store.locked(directory):

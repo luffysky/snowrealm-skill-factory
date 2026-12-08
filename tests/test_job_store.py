@@ -6,7 +6,7 @@ from snowrealm_factory.job_store import JobStore
 class JobStoreTests(unittest.TestCase):
     def test_persistence(self):
         with tempfile.TemporaryDirectory() as d:
-            store=JobStore(d); store.create('a'); store.apply('a','start',expected_revision=0)
+            store=JobStore(d); store.create('a'); store._apply('a','start',expected_revision=0)
             self.assertEqual(JobStore(d).read('a')['revision'],1)
     def test_duplicate(self):
         with tempfile.TemporaryDirectory() as d:
@@ -16,11 +16,11 @@ class JobStoreTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             store=JobStore(d); store.create('a')
             with store.locked(store.directory('a')):
-                with self.assertRaises(ValueError): store.apply('a','start',expected_revision=0)
+                with self.assertRaises(ValueError): store._apply('a','start',expected_revision=0)
             self.assertEqual(store.read('a')['revision'],0)
     def test_stale(self):
         with tempfile.TemporaryDirectory() as d:
-            store=JobStore(d); store.create('a'); store.apply('a','start',expected_revision=0)
+            store=JobStore(d); store.create('a'); store._apply('a','start',expected_revision=0)
             with self.assertRaises(ValueError): store.apply('a','pause',expected_revision=0)
             self.assertEqual(store.read('a')['status'],'RUNNING')
     def test_escape(self):
@@ -30,7 +30,7 @@ class JobStoreTests(unittest.TestCase):
                 with self.assertRaises(ValueError): store.create(name)
     def test_isolation(self):
         with tempfile.TemporaryDirectory() as d:
-            store=JobStore(d); store.create('a'); store.create('b'); store.apply('a','start',expected_revision=0)
+            store=JobStore(d); store.create('a'); store.create('b'); store._apply('a','start',expected_revision=0)
             self.assertEqual(store.read('b')['status'],'QUEUED')
 
     def test_outside_directory_and_wrong_job_state(self):
@@ -45,7 +45,7 @@ class JobStoreTests(unittest.TestCase):
         import subprocess
         with tempfile.TemporaryDirectory() as d:
             store=JobStore(d);store.create('a');store.create('b')
-            code='from snowrealm_factory.job_store import JobStore;import sys;JobStore(sys.argv[1]).apply(sys.argv[2],"start",expected_revision=0)'
+            code='from snowrealm_factory.job_store import JobStore;import sys;JobStore(sys.argv[1])._apply(sys.argv[2],"start",expected_revision=0)'
             with store.locked(store.directory('a')):
                 bad=subprocess.run([sys.executable,'-c',code,d,'a'],capture_output=True,timeout=10)
                 good=subprocess.run([sys.executable,'-c',code,d,'b'],capture_output=True,timeout=10)
@@ -74,7 +74,7 @@ class JobStoreTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             store=JobStore(d);store.create('a');before=store.read('a')
             with patch('snowrealm_factory.job_store.os.replace',side_effect=OSError('fixture failure')):
-                with self.assertRaises(OSError):store.apply('a','start',expected_revision=0)
+                with self.assertRaises(OSError):store._apply('a','start',expected_revision=0)
             self.assertEqual(store.read('a'),before)
             self.assertEqual([p.name for p in store.directory('a').iterdir()],['lifecycle.json'])
 

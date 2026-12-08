@@ -73,8 +73,9 @@ def scenarios(base, volumes):
             'production_authorized':False}
 
 
-def experiment(record, candidate_id, plan, observations=None):
+def experiment(record, candidate_id, plan, observations=None, *, license_path=None):
     """A declared demand experiment, not verified sales or authorization."""
+    licensing.require('discover',license_path)
     report=validate(record)
     candidate=next((c for c in report['candidates'] if c['id']==candidate_id),None)
     if candidate is None: raise ValueError('unknown candidate')

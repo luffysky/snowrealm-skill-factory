@@ -8,7 +8,7 @@ class AuditTests(unittest.TestCase):
     def setUp(self):
         tmp=tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup)
         self.root=Path(tmp.name); self.s=IntakeService(self.root); self.s.store.create('a')
-        self.s.store.apply('a','start',expected_revision=0)
+        self.s.store._apply('a','start',expected_revision=0)
         self.audit=AuditStore(self.root/'logs')
     def req(self,op='job.status',**kw):
         return dict(version=1,request_id='r1',operation=op,job_id='a')|kw

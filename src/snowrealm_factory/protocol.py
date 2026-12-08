@@ -1,5 +1,6 @@
 """Versioned operation envelope; lifecycle control never grants production rights."""
 import json
+import hashlib
 import re
 from datetime import datetime, timezone
 from .operations import execute
@@ -7,7 +8,7 @@ from .contracts import validate_record
 from .production_gate import begin
 PRODUCTION = {"production.start", "production.resume", "production.revise"}
 
-READ = {'job.status', 'planning.status'}
+READ = {'job.status', 'planning.status', 'job.progress'}
 CONTROL = {'job.pause', 'job.cancel', 'job.block', 'job.review'}
 REQUEST_ID = re.compile(r'[A-Za-z0-9_-]{1,64}')
 
@@ -72,7 +73,10 @@ def _response(rid, op, *, result=None, error=None):
 
 def audit_line(response):
     """Allowlisted event, suitable for an interface-owned JSONL log."""
+    validate_record('response', response)
+    rid = response['request_id']
     return json.dumps({'timestamp':datetime.now(timezone.utc).isoformat(),
-                       'request_id':response['request_id'],'operation':response['operation'],
+                       'request_id_sha256':hashlib.sha256(rid.encode()).hexdigest() if rid is not None else None,
+                       'operation':response['operation'],
                        'ok':response['ok'],'error_code':(response['error'] or {}).get('code')},
                       ensure_ascii=False, separators=(',',':'))+'\n'

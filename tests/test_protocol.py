@@ -8,7 +8,7 @@ class ProtocolTests(unittest.TestCase):
     def setUp(self):
         tmp=tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup)
         self.s=IntakeService(tmp.name); self.s.store.create('a')
-        self.s.store.apply('a','start',expected_revision=0)
+        self.s.store._apply('a','start',expected_revision=0)
         self.allow=lambda op,job:job=='a'
     def req(self,op='job.status',**kw):
         return dict(version=1,request_id='r1',operation=op,job_id='a')|kw

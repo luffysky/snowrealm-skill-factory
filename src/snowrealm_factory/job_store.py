@@ -109,6 +109,13 @@ class JobStore:
         return state
 
     def apply(self, job_id, action, *, expected_revision, reason=None):
+        """Public lifecycle control cannot start, resume or revise production."""
+        if action not in ('pause','block','review','cancel'):
+            raise PermissionError('production transition requires production_gate.begin')
+        return self._apply(job_id,action,expected_revision=expected_revision,reason=reason)
+
+    def _apply(self, job_id, action, *, expected_revision, reason=None):
+        """Internal storage primitive. Trusted local code, not an entitlement API."""
         directory = self.directory(job_id)
         with self.locked(directory):
             state = transition(self.read(job_id), action, expected_revision=expected_revision, reason=reason)
