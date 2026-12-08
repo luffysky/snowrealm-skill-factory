@@ -1,8 +1,8 @@
-## 2026-12-09 P09-T010 新手訪談缺陷修正（待新主分支 CI）
+## 2026-12-09 P09-T010 新手訪談缺陷修正（browser retest follow-up）
 
 基準 main `58473e6ee2eefdbaf9c9bded0f6cfe18617f5c03`。Owner 提供實際 ChatGPT 截圖：零構想提示後，AI 使用舊對話中的餐飲/平台資料直接列三個商品方向，沒有互動訪談。此為 P09-T010 真實驗收失敗觀察，保留私人證據；不是 P09 通過。P04/P05 啟動與研究規範回查後新增 Skill 必要 interview gate：一輪一問、目標先行、能力/資源/市場待確認、記憶只作未確認線索、可不知道/沒有/跳過/返回/委託 AI、逐輪顯示進度；清楚指定研究主題/模組可專業直達。未訪談完成或明確委託前禁止建候選清單、live search 和市場宣稱。`host_setup.first_run` 及 AI Native `native_turn` 以 `DISCOVERY_INTERVIEW` / `research_allowed=false` 反映閘門；補無構想語句路由，並確保未回答欄位不被標成 SKIPPED。更新 OPPORTUNITY-LAB、FIRST-RUN、PRODUCT-MODULES、P09 Owner runbook；增加有記憶/無記憶及專業直達 fixtures 和自動契約測試；沒有改任務 ID。
 
-驗收結果：相關 60 項 Python tests 通過（2 skipped），全套 `PYTHONPATH=src python -m unittest discover -s tests` 631 tests OK（5 skipped），compileall 與 `git diff --check` 通過；本機無 Ruff（NOT_RUN）。新主分支 Core CI 待提交。P09-T010 必須再由真實 ChatGPT 新對話以同一提示分別實測 memory enabled/disabled，並驗證專業直達；Owner 手冊已加入步驟。Fix 不關閉 P09 ID；目前 107/115、P09 4/12 保持不變。
+驗收結果：初版相關 60 項 Python tests 通過（2 skipped），全套 regression 631 tests OK（5 skipped），compileall 與 `git diff --check` 通過；本機無 Ruff（NOT_RUN）。首次實機以 ChatGPT 登入帳號的新對話上傳同版 ZIP，memory-on 第一輪先問目標，未套用舊記憶；Unpersonalized temporary chat 也先問目標，回答「販售商品」後再問市場且未啟動研究。不過無記憶回覆把「交給 AI 自主探索」預先選中。已補上選項一律不預選、無構想不等於委託的指令與契約測試；必須用包含此修正的新 ZIP 重跑兩種情境。當前修訂版 CI 待提交後驗證；P09-T010 不結案，保持 107/115、P09 4/12。
 
 ## 2026-12-09 最終工程接管（latest update）
 

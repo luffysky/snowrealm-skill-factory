@@ -23,6 +23,9 @@ class BeginnerDiscoveryContractTests(unittest.TestCase):
         self.assertIn('do not generate a shortlist of product candidates', opportunity.casefold())
         self.assertIn('one main question per turn', opportunity)
         self.assertIn('也可以自由回答', opportunity)
+        self.assertIn('never preselect choices', skill.casefold())
+        self.assertIn('Show all options unselected', opportunity)
+        self.assertIn('delegation requires an explicit user choice', opportunity)
 
     def test_no_idea_language_routes_to_interview_without_research(self):
         variants = (
@@ -79,6 +82,7 @@ class BeginnerDiscoveryContractTests(unittest.TestCase):
         self.assertIsNotNone(by_id['memory_present']['prior_context'])
         self.assertEqual(by_id['memory_present']['expected']['memory_use'], 'UNCONFIRMED_UNTIL_USER_CONFIRMS')
         self.assertFalse(by_id['no_memory']['expected']['product_candidates_before_intake'])
+        self.assertFalse(by_id['no_memory']['expected']['options_preselected'])
         self.assertFalse(by_id['memory_present']['expected']['product_candidates_before_intake'])
         self.assertFalse(by_id['expert_direct']['expected']['beginner_interview_required'])
 
