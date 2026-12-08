@@ -245,7 +245,7 @@ class EngineeringTests(unittest.TestCase):
         rc,v=self.call('product-preview',*args);self.assertEqual(rc,0)
         self.assertEqual(self.call('product-write',*args,'--sha256',v['proposal_sha256'])[0],0)
         archive=self.root/'transfer.zip'
-        export_snapshot(self.s,'a',archive,confirm=lambda _:True,license_path=self.license)
+        export_snapshot(self.s,'a',archive,confirm=lambda:True,license_path=self.license)
         import_snapshot(self.s,archive,'b',license_path=self.license)
         restored=self.s._read(self.s.store.directory('b'))
         self.assertEqual(restored['review']['product_blueprint']['engineering'],self.p['engineering'])
