@@ -122,9 +122,11 @@ def _read_version(directory, version):
         raw = f.read(1048577)
     if len(raw) > 1048576:
         raise ValueError('manifest size limit')
-    manifest = json.loads(raw.decode('utf-8'))
-    if (set(manifest) != {'schema_version','version','scope_sha256','files','status','release_authorized'}
-            or manifest['schema_version'] != 1 or manifest['version'] != version
+    from .portable import _strict_json
+    manifest = _strict_json(raw)
+    if (not isinstance(manifest,dict) or set(manifest) != {'schema_version','version','scope_sha256','files','status','release_authorized'}
+            or type(manifest['schema_version']) is not int or manifest['schema_version'] != 1 or manifest['version'] != version
+            or not isinstance(manifest['scope_sha256'],str) or not re.fullmatch('[a-f0-9]{64}',manifest['scope_sha256'])
             or manifest['status'] != 'UNTESTED' or manifest['release_authorized'] is not False
             or not isinstance(manifest['files'], dict) or not 2 <= len(manifest['files']) <= 100
             or not {'SKILL.md','README.md'} <= manifest['files'].keys()):
@@ -142,6 +144,12 @@ def _read_version(directory, version):
     _validate_names(['source/' + name for name in manifest['files']])
     for name, entry in manifest['files'].items():
         _path(name)
+        if (not isinstance(entry,dict) or set(entry)!={'sha256','bytes','requirement_ids'}
+                or not isinstance(entry['sha256'],str) or not re.fullmatch('[a-f0-9]{64}',entry['sha256'])
+                or type(entry['bytes']) is not int or not 1<=entry['bytes']<=1048576
+                or not isinstance(entry['requirement_ids'],list) or any(not isinstance(x,str) for x in entry['requirement_ids'])
+                or len(set(entry['requirement_ids']))!=len(entry['requirement_ids'])):
+            raise ValueError('invalid artifact entry')
         with (root / name).open('rb') as f:
             raw = f.read(1048577)
         total += len(raw)

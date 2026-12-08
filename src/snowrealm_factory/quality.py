@@ -42,6 +42,8 @@ def inspect(service, job, version):
                     check('syntax:'+name,True)
                 except (ValueError, SyntaxError, RecursionError):
                     check('syntax:'+name,False)
+        from .static_contract import checks as structure_checks
+        checks.extend(structure_checks(plan,payload))
         security=scan(payload)
         check('security_blockers',security['status']!='BLOCK')
         return {'version':version,'manifest_sha256':digest(manifest),'checks':checks,'security':security,
