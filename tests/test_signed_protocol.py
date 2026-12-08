@@ -42,3 +42,9 @@ class SignedProtocolTests(unittest.TestCase):
         revoke(self.s,'a',expected_revision=2);self.assertEqual(self.call()['error']['code'],'FORBIDDEN')
     def test_stale(self): self.assertFalse(self.call(expected_revision=9)['ok'])
     def test_no_payload_license(self): self.assertFalse(self.call(license_path=str(self.license))['ok'])
+
+    def test_review_lifecycle(self):
+        self.assertTrue(self.call()['ok'])
+        req=dict(version=1,request_id='r2',operation='job.review',job_id='a',expected_revision=1,reason='Submit for review')
+        self.assertEqual(dispatch(self.s,req,authorize=lambda *a:True,license_path=self.license)['result']['status'],'REVIEW')
+        self.assertEqual(self.call(op='production.revise',expected_revision=2)['result']['status'],'RUNNING')
