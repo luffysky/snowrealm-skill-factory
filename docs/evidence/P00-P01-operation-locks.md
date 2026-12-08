@@ -1,0 +1,9 @@
+# Operation probes and atomic job publication
+
+Parent 641fd2416a57255e9a844b022f9b803760658c0b. Local Linux verification: `xvfb-run -a env PYTHONPATH=src python -m unittest discover -s tests -v`: 433 tests, OK (21.939 s). `python tests/browser_smoke.py`: 13 PASS groups. Thirteen new tests compared with 420: seven operation probe tests and six job store tests.
+
+Network fixture checksum, archive readback, MCP request identity and GitHub permission checks are available to trusted adapters. GitHub metadata cannot establish VERIFIED write access; default opt-out is preserved. Network and MCP exchanges use synthetic callbacks; archive readback uses a real temporary local file, not the end-user download interface. External binding operations are NOT_RUN, P00-T006 remains open. No paid calls or production authorization.
+
+P01-T006 scoped shared job store acceptance: reject outside paths and mismatched job IDs, preserve the previous lifecycle file on an atomic replacement failure, actual subprocess locking against the same job while a different job can progress, refuse symlink jobs, preserve a replacement lock, and atomically publish or abort a staged job. Portable imports use the same reserved staging path, and inventory hides staging containers. Initial regression exposed a staging incompatibility, fixed before the 433-test successful run. Isolation assumes cooperating processes and an owner-controlled filesystem, not an adversarial OS user. Other direct-entry security and operational durability remain separate tasks. Owner external tests remain P09.
+
+User clarification: generated products should target free AI accounts when feasible; publish explicit host/tool requirements and a lower-capability path when it can fulfill the product promise. No claim that a free plan provides unlimited or equivalent capabilities. This policy is documented in the product contract; generated product plan-specific acceptance is still pending.

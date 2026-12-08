@@ -1,0 +1,107 @@
+name: Locked runtime installation
+on:
+  push:
+    branches: [main, 'recovery/**']
+    paths:
+      - 'packaging/requirements-*.lock'
+      - 'packaging/build_host_kit.py'
+      - 'src/snowrealm_factory/portable.py'
+      - 'src/snowrealm_factory/checkpoints.py'
+      - 'src/snowrealm_factory/text_handover.py'
+      - 'src/snowrealm_factory/github_handover.py'
+      - 'tests/locked_install_smoke.py'
+      - 'tests/test_p02_transfer_acceptance.py'
+      - 'src/snowrealm_factory/interaction.py'
+      - 'src/snowrealm_factory/host_adapter.py'
+      - 'tests/test_interface_acceptance.py'
+      - 'src/snowrealm_factory/discovery.py'
+      - 'tests/test_discovery.py'
+      - 'tests/test_discovery_market.py'
+      - 'src/snowrealm_factory/presentation.py'
+      - 'src/snowrealm_factory/host_setup.py'
+      - 'tests/test_presentation.py'
+      - 'src/snowrealm_factory/engineering.py'
+      - 'src/snowrealm_factory/product_blueprint.py'
+      - 'src/snowrealm_factory/product_artifacts.py'
+      - 'tests/test_engineering.py'
+      - 'src/snowrealm_factory/production_modes.py'
+      - 'src/snowrealm_factory/product_locales.py'
+      - 'tests/test_production_modes.py'
+      - 'src/snowrealm_factory/static_contract.py'
+      - 'tests/test_static_contract.py'
+      - 'src/snowrealm_factory/test_capture.py'
+      - 'src/snowrealm_factory/rights_review.py'
+      - 'src/snowrealm_factory/release.py'
+      - 'tests/test_quality_capture.py'
+      - 'packaging/audit_public_tree.py'
+      - 'tools/owner_acceptance_inventory.py'
+      - 'tests/test_owner_acceptance_inventory.py'
+      - 'pyproject.toml'
+      - '.github/workflows/locked-runtime.yml'
+  pull_request:
+    paths:
+      - 'packaging/requirements-*.lock'
+      - 'packaging/build_host_kit.py'
+      - 'src/snowrealm_factory/portable.py'
+      - 'src/snowrealm_factory/checkpoints.py'
+      - 'src/snowrealm_factory/text_handover.py'
+      - 'src/snowrealm_factory/github_handover.py'
+      - 'tests/locked_install_smoke.py'
+      - 'tests/test_p02_transfer_acceptance.py'
+      - 'src/snowrealm_factory/interaction.py'
+      - 'src/snowrealm_factory/host_adapter.py'
+      - 'tests/test_interface_acceptance.py'
+      - 'src/snowrealm_factory/discovery.py'
+      - 'tests/test_discovery.py'
+      - 'tests/test_discovery_market.py'
+      - 'src/snowrealm_factory/presentation.py'
+      - 'src/snowrealm_factory/host_setup.py'
+      - 'tests/test_presentation.py'
+      - 'src/snowrealm_factory/engineering.py'
+      - 'src/snowrealm_factory/product_blueprint.py'
+      - 'src/snowrealm_factory/product_artifacts.py'
+      - 'tests/test_engineering.py'
+      - 'src/snowrealm_factory/production_modes.py'
+      - 'src/snowrealm_factory/product_locales.py'
+      - 'tests/test_production_modes.py'
+      - 'src/snowrealm_factory/static_contract.py'
+      - 'tests/test_static_contract.py'
+      - 'src/snowrealm_factory/test_capture.py'
+      - 'src/snowrealm_factory/rights_review.py'
+      - 'src/snowrealm_factory/release.py'
+      - 'tests/test_quality_capture.py'
+      - 'packaging/audit_public_tree.py'
+      - 'tools/owner_acceptance_inventory.py'
+      - 'tests/test_owner_acceptance_inventory.py'
+      - 'pyproject.toml'
+      - '.github/workflows/locked-runtime.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: '3.10'
+          - os: ubuntu-24.04
+            python: '3.11'
+          - os: ubuntu-24.04
+            python: '3.12'
+          - os: ubuntu-24.04
+            python: '3.13'
+          - os: windows-latest
+            python: '3.12'
+          - os: macos-latest
+            python: '3.12'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Fresh venv, hash-checked installed entry points and handover smoke
+        run: python tests/locked_install_smoke.py

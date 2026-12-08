@@ -1,0 +1,32 @@
+# P07 quality capture, rights and repair engineering — 2026-12-08
+
+Base main 750d6cd65ef2f1587a45437ab7466db878770238; exact verified product 4be113ce56f7ed36725450ce09bcb32f9281375f. Accepted existing IDs T002/T008/T009/T012. P07 7/12; 88/115 (76.52%). T003/T004/T005/T006/T010 remain open. No real commercial release or independent reviewer claim.
+
+## Actual verification
+
+- [Core CI 48097374398](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48097374398), job 147587070158 completed SUCCESS. 573 Python tests in 38.970s, OK; 16 actual Chromium groups PASS; 212-file public tree zero findings; selected Ruff/compileall PASS; fixed HTTPS fixture, actual local MCP stdio and public GitHub GET verified. Ten new methods in test_quality_capture.py. Paid public-entry negative inventory 51 (three new record operations).
+- [Installed matrix 48097374363](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48097374363): 5/6 SUCCESS; install (macos-latest, 3.12) (queued/unconfirmed). Jobs: install (ubuntu-24.04, 3.10) 147587070921 success; install (macos-latest, 3.12) 147587071340 queued; install (ubuntu-24.04, 3.13) 147587071342 success; install (windows-latest, 3.12) 147587071449 success; install (ubuntu-24.04, 3.11) 147587071500 success; install (ubuntu-24.04, 3.12) 147587071781 success. Windows job 147587071449 log shows all ten new tests OK (6.111s), win32 Python 3.12.10. Four Linux environments success. No final macOS pass claim if pending. Prior main six environments and core/host QA all completed SUCCESS in 48095463460/48095463519/48095463728/48095463355. Prior runs are not a substitute for current matrix.
+- Actual exact-source local QA: downloaded artifact 16185385708, safely extracted and checked all 212 path/blob entries aggregate 6fb31f326eb8707c equal remote tree d0085be8cba3de46c6e2d3e596229ae810527920. Original fixed QA, ephemeral Ed25519 test entitlement and synthetic confirmation/reviewer. Actual Python 3.13.5. Manifest SHA256 37b5f8cf6845034d6a7cff352ae92eeb787b37a0ab07c6c0b14174b3636a8727. Captured five actual stdout records, 2 unit and 3 integration; 2 normal, 1 error, 2 boundary:
+| Case | Actual UTF-8 stdout (LF suffix) | Outcome |
+|---|---|---|
+| R001 | {"count":2} | PASS |
+| R001-boundary | {"count":0} | PASS |
+| R001-empty | {"count":0} | PASS |
+| R001-error | {"error":"INVALID_INPUT"} | PASS |
+| R001-unicode | {"count":2} | PASS |
+All 5 PASS, zero FAIL/ERROR/NOT_RUN. Actual output bytes persisted as bounded evidence and evaluator recomputation. Actual rights declaration check DECLARATIONS_CONSISTENT, independent rights/model/reviewer NOT_RUN. No automatic task PASS or publication. Synthetic error case is expected handled rejection, not runtime error.
+- Earlier 13299e3 local targeted 8/8 OK (12.875s, source artifact 16183373820). Windows matrix 48096889333 failed exact output due to print CRLF translation; final fixture writes binary UTF-8 LF in both unit and integration paths, not normalization in product evaluator. Final Windows and Linux tested successfully.
+
+## Engineering acceptance scope
+
+T002: explicit approved unit/integration examples and normal/error/boundary; optional blank/whitespace boundary input. Version/scope/revision/case-plan-bound trusted in-process adapter capture, explicitly confirmed, record entitlement before/through/after; actual payload and case input, expected result withheld from callback argument (not a secrecy claim: product can include expected examples). Bounded raw UTF-8 output, fail closed on invalid status, no arbitrary executor deserialization or auto-execution. Adapter is trusted caller and must enforce isolation/resource constraints; output claims remain EXTERNAL_UNVERIFIED, not independent observations. Actual fixed synthetic script subprocess in fresh directory with exact known bytes, no arbitrary untrusted scripts. Five normal/error/boundary/unit/integration examples run and matched; missing/ERROR cases distinguished; no task PASS set automatically.
+
+T008: shared rights inventory evaluator and approved v2 file provenance cross-check, source/terms/origin, generated and reused baseline bytes, unresolved rights and third party notice rules, actual version hash. CLI rights-review and same direct release request gate; conflicts appear as blockers. All declarations consistent in local original fixture; mismatches tested. This is engineering review, not legal title, licensing validity, semantic originality or independent rights certification. Legacy inventory still required; v2 declarations not bypassed.
+
+T009: actual faulty fixed QA version returns count 1 instead of 0 on whitespace; original actual capture 4/5 PASS, one FAIL. Recomputed diagnosis, source-linked feedback, new approved repair scope, new version and actual retest 5/5 PASS. Old version and evidence preserved, historical scope and manifest bound case plan reconstructed, exact old case input/expected checked, forged prior expectation and tampered failure evidence rejected, changed/removed case not declared repaired. Prior ERROR or NOT_RUN remains reported and unverified. New version output comparison is not release authority.
+
+T012: staged create-only local ZIP publication under cooperative job lock; verify exact files and CRC, recheck package entitlement, current version/rights/quality and pinned reviewer evidence before fsync + hard link, no overwrite or partial public path. Real synthetic QA release archive, duplicate output rejection, evidence mutation during stage refused with no output, signed entitlement tamper during capture consent denied. Existing direct raw observations/review signature/manifest/permission rejection matrix retained. Actual reviewer key and permissions fixtures only, not real Owner/independent person. No malicious local writer or universal filesystem/DRM guarantee. Hardlink-supported filesystem required; failures do not publish an archive.
+
+## Remaining
+
+T006 current macOS still unconfirmed when recording; verify exact final matrix and platform regression before checking. T003/T004/T005 actual available-host task/model/competitor benchmarking and T010 independent reviewer/capability verification engineering remain; unavailable accounts/actual human reviewer and device validation P09 as already specified. Do not use synthetic scripts as real model quality comparison. No Phase changes, commercial release, website/payment, paid model call or marketing material.
