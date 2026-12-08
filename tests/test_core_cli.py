@@ -27,3 +27,9 @@ class CoreCLI(unittest.TestCase):
         self.assertEqual(self.call('start','a','--revision','0','--scope',scope)[1]['error']['code'],'FORBIDDEN')
     def test_missing(self): self.assertEqual(self.call('status','missing')[0],1)
     def test_entitlements(self): self.assertEqual(self.call('entitlements')[1]['edition'],'community')
+
+    def test_submit_review(self):
+        from snowrealm_factory.intake_service import IntakeService
+        service=IntakeService(self.root);service.store.create('a');service.store.apply('a','start',expected_revision=0)
+        rc,result=self.call('submit-review','a','--revision','1','--reason','review')
+        self.assertEqual(rc,0);self.assertEqual(result['result']['status'],'REVIEW')
