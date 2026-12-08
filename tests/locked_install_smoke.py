@@ -52,6 +52,8 @@ with tempfile.TemporaryDirectory(prefix='srf-lock-qa-') as tmp:
     print(static_check.stderr)
     quality=run([p,'-m','unittest','discover','-s',ROOT/'tests','-p','test_quality_capture.py','-v'],root)
     print(quality.stderr)
+    catalog=run([p,'-m','unittest','discover','-s',ROOT/'tests','-p','test_catalog.py','-v'],root)
+    print(catalog.stderr)
     workflow=run([p,'-m','unittest','discover','-s',ROOT/'tests','-p','test_quality_workflow.py','-v'],root)
     print(workflow.stderr)
     print('LOCKED_INSTALL_PASS '+sys.platform+' '+sys.version.split()[0])

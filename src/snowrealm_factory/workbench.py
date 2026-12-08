@@ -12,7 +12,7 @@ GROUPS = {
     'quality': ('validate','audit','acceptance-plan','test','test-capture-plan','rights-review','retest-plan','retest-compare','benchmark-plan','host-trial-plan','host-trial-register','host-trial-report','benchmark-report','quality-score','quality-diagnose','task-record','report'),
     'handover': ('checkpoint','checkpoints','compare','restore','handover','export','import','handover-text-preview','handover-text-import','handover-diff','handover-github','handover-github-verify'),
     'delivery': ('delivery-preview','commercial-guide','marketplace-guide','commercial-materials','listing-preview','archive-verify','github-release-plan','build','review-request','release-preview','release'),
-    'maintenance': ('catalog-list','feedback-list','feedback-add','feedback-transition','repair-brief'),
+    'maintenance': ('catalog-list','catalog-recover','catalog-export','update-preview','update-export','feedback-list','feedback-history','feedback-add','feedback-transition','repair-brief'),
 }
 MODULE_GROUPS = {
     'market-research':'research','opportunity':'research','competitor':'research',

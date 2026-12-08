@@ -100,7 +100,11 @@ def _parser():
     q=command('listing-preview'); q.add_argument('job'); q.add_argument('version'); q.add_argument('file',type=Path)
     q=command('update-preview'); q.add_argument('job'); q.add_argument('current'); q.add_argument('target')
     q=command('catalog-list'); q.add_argument('--job')
+    q=command('catalog-recover'); q.add_argument('job'); q.add_argument('version'); q.add_argument('archive',type=Path); q.add_argument('--sha256',required=True)
+    q=command('catalog-export'); q.add_argument('job'); q.add_argument('version'); q.add_argument('output',type=Path); q.add_argument('--sha256',required=True)
+    q=command('update-export'); q.add_argument('job'); q.add_argument('current'); q.add_argument('target'); q.add_argument('output',type=Path); q.add_argument('backup',type=Path); q.add_argument('--sha256',required=True)
     q=command('feedback-list'); q.add_argument('job')
+    q=command('feedback-history'); q.add_argument('id')
     q=command('feedback-add'); q.add_argument('job'); q.add_argument('version'); q.add_argument('category',choices=['bug','feature','documentation','compatibility','other']); q.add_argument('detail')
     q=command('feedback-transition'); q.add_argument('id'); q.add_argument('status',choices=['OPEN','TRIAGED','CLOSED']); q.add_argument('--revision',type=int,required=True); q.add_argument('--note',required=True)
     q=command('repair-brief'); q.add_argument('job'); q.add_argument('version')
@@ -295,14 +299,27 @@ def main(argv=None, *, confirm=None):
             elif a.cmd=='update-preview':
                 from .catalog import Catalog
                 result=Catalog(root,a.license).update_preview(a.job,a.current,a.target)
-            elif a.cmd in ('catalog-list','feedback-list','feedback-add','feedback-transition','repair-brief'):
+            elif a.cmd in ('catalog-list','feedback-list','feedback-history','feedback-add','feedback-transition','repair-brief'):
                 from .catalog import Catalog
                 catalog=Catalog(root,a.license)
                 if a.cmd=='catalog-list': result=catalog.releases(a.job)
                 elif a.cmd=='feedback-list': result=catalog.feedback(a.job)
+                elif a.cmd=='feedback-history': result=catalog.feedback_history(a.id)
                 elif a.cmd=='feedback-add': result=catalog.add_feedback(a.job,a.version,a.category,a.detail)
                 elif a.cmd=='feedback-transition': result=catalog.transition(a.id,a.status,expected_revision=a.revision,note=a.note)
                 else: result=catalog.repair_brief(a.job,a.version)
+            elif a.cmd in ('catalog-recover','catalog-export','update-export'):
+                from .catalog import Catalog
+                catalog=Catalog(root,a.license)
+                def consent(packet):
+                    if not sys.stdin.isatty(): return False
+                    print(json.dumps(packet,ensure_ascii=False,indent=2),file=sys.stderr)
+                    phrase={'catalog-recover':'RECOVER','catalog-export':'EXPORT','update-export':'UPDATE'}[a.cmd]
+                    return input(f'Type {phrase} to confirm local archive operation: ')==phrase
+                approved_callback=confirm or consent
+                if a.cmd=='catalog-recover': result=catalog.recover_release(a.job,a.version,a.archive,expected_sha256=a.sha256,confirm=approved_callback)
+                elif a.cmd=='catalog-export': result=catalog.export_release(a.job,a.version,a.output,expected_sha256=a.sha256,confirm=approved_callback)
+                else: result=catalog.export_update(a.job,a.current,a.target,a.output,a.backup,expected_sha256=a.sha256,confirm=approved_callback)
             elif a.cmd in ('review-request','release-preview','release-package'):
                 from .release import read_document, review_request, preview, release
                 rights=read_document(a.rights)

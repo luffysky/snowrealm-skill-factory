@@ -67,6 +67,9 @@ class PublicEntitlementMatrixTests(unittest.TestCase):
             ('package',lambda:delivery.package(s,'a','0.2.0',bad,kind='buyer',expected_sha256=sha,confirm=yes,license_path=path)),
             ('package',lambda:release.release(s,'a','0.2.0',{},{},bad,sha,bad,expected_sha256=sha,confirm=yes,license_path=path)),
             ('package',lambda:c.record_release('a','0.2.0',sha,sha,bad)),
+            ('package',lambda:c.recover_release('a','0.2.0',bad,expected_sha256=sha,confirm=yes)),
+            ('package',lambda:c.export_release('a','0.2.0',bad,expected_sha256=sha,confirm=yes)),
+            ('package',lambda:c.export_update('a','1.0.0','1.1.0',bad,bad,expected_sha256=sha,confirm=yes)),
             ('record',lambda:c.add_feedback('a','0.2.0','bug','fixture')),
             ('record',lambda:c.transition('a'*32,'TRIAGED',expected_revision=0,note='fixture')),
             ('record',lambda:c.repair_brief('a','0.2.0')),
@@ -108,7 +111,7 @@ class PublicEntitlementMatrixTests(unittest.TestCase):
         ]
     def deny_all(self,path,mode):
         ops=self.paid(path)
-        self.assertEqual(len(ops),57)
+        self.assertEqual(len(ops),60)
         for index,(feature,operation) in enumerate(ops):
             with self.subTest(mode=mode,feature=feature,entry=index):
                 with self.assertRaisesRegex(PermissionError,'requires a higher edition|License verification failed'):
