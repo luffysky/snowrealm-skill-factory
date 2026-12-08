@@ -112,6 +112,8 @@ def main(argv=None, *, confirm=None):
     q=sub.add_parser('handover-text-preview'); q.add_argument('file',type=Path)
     q=sub.add_parser('handover-text-import'); q.add_argument('job'); q.add_argument('file',type=Path); q.add_argument('--sha256',required=True)
     q=sub.add_parser('handover-diff'); q.add_argument('left',type=Path); q.add_argument('right',type=Path); q.add_argument('--base',type=Path)
+    q=sub.add_parser('handover-github'); q.add_argument('repository'); q.add_argument('commit')
+    q=sub.add_parser('handover-github-verify'); q.add_argument('file',type=Path)
     for name in ('checkpoint','checkpoints','compare','restore'):
         q=sub.add_parser(name); q.add_argument('job')
         if name=='compare': q.add_argument('left'); q.add_argument('right'); q.add_argument('--base')
@@ -298,6 +300,20 @@ def main(argv=None, *, confirm=None):
                         if not sys.stdin.isatty(): return False
                         return input(f'Type IMPORT {sha} to confirm: ')==f'IMPORT {sha}'
                     result=import_plan(service,a.file,a.job,expected_sha256=a.sha256,confirm=confirm or consent)
+            elif a.cmd in ('handover-github','handover-github-verify'):
+                import os
+                from .github_handover import GitHubRESTAdapter, create_handover, verify_handover
+                from .portable import _strict_json, _read_small
+                licensing.require('handover',a.license)
+                adapter=GitHubRESTAdapter(os.environ.get('SRF_GITHUB_TOKEN'))
+                if a.cmd=='handover-github':
+                    def consent(proposal):
+                        if not sys.stdin.isatty(): return False
+                        print(json.dumps(proposal),file=sys.stderr)
+                        return input('Type HANDOVER to create the isolated private branch: ')=='HANDOVER'
+                    result=create_handover(adapter,a.repository,a.commit,license_path=a.license,confirm=confirm or consent)
+                else:
+                    result=verify_handover(adapter,_strict_json(_read_small(a.file)),license_path=a.license)
             elif a.cmd=='handover-diff':
                 from .portable import compare_snapshots
                 result=compare_snapshots(a.left,a.right,base=a.base,license_path=a.license)

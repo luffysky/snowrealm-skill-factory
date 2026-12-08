@@ -14,6 +14,7 @@ import urllib.request
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from snowrealm_factory.host_adapter import launch
 from snowrealm_factory.host_probes import HostBindings
+from snowrealm_factory.github_handover import GitHubRESTAdapter
 
 REPOSITORY = 'luffysky/snowrealm-skill-factory'
 SERVER = "from mcp.server.fastmcp import FastMCP; FastMCP('srf-probe').run(transport='stdio')"
@@ -106,3 +107,8 @@ if __name__ == '__main__':
     assert caps['github_write']=='UNAVAILABLE'
     assert result['host_acceptance']=='NOT_RUN'
     assert not result['production_authorized']
+    token=os.environ.get('SRF_QA_GITHUB_TOKEN')
+    if token:
+        meta=GitHubRESTAdapter(token).repository(REPOSITORY)
+        assert meta['repository_full_name']==REPOSITORY and meta['visibility']=='public'
+        print('github_handover_rest_read=VERIFIED public only')

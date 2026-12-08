@@ -239,7 +239,9 @@ def _handover(state, plan):
 def export_snapshot(service, job_id, output, *, license_path=None, confirm=None):
     licensing.require('handover', license_path)
     directory = service.store.directory(job_id)
-    output = Path(output).resolve()
+    output = Path(output)
+    if output.is_symlink(): raise ValueError('unsafe snapshot output')
+    output = output.resolve()
     if output.is_relative_to(directory):
         raise ValueError('output must be outside job')
     if not callable(confirm) or confirm() is not True:
@@ -249,7 +251,9 @@ def export_snapshot(service, job_id, output, *, license_path=None, confirm=None)
         state = service.store.read(job_id)
         plan = _check_plan(service._read(directory))
         # No approval or execution authority travels in a snapshot.
-        plan = {**plan, 'approval': None, 'production_authorized': False}
+        plan = {**plan, 'approval': None, 'production_authorized': False,
+                'intake':{**plan['intake'],'production_authorized':False},
+                'review':{**plan['review'],'production_authorized':False} if plan['review'] else None}
         state = {k:v for k,v in state.items() if k not in {'reason','updated_at'}}
         payload = {'lifecycle.json': _encode(state), 'planning.json': _encode(plan)}
         payload.update(_collect_artifacts(directory))
@@ -309,7 +313,7 @@ def _read_snapshot(archive):
 def read_snapshot(archive):
     try:
         return _read_snapshot(archive)
-    except (zipfile.BadZipFile, KeyError, TypeError, AttributeError, NotImplementedError, RuntimeError) as exc:
+    except (zipfile.BadZipFile, KeyError, TypeError, AttributeError, NotImplementedError, RuntimeError, RecursionError) as exc:
         raise ValueError('invalid snapshot') from exc
 
 

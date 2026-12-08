@@ -68,6 +68,10 @@ class PublicEntitlementMatrixTests(unittest.TestCase):
             ('record',lambda:c.repair_brief('a','0.2.0')),
             ('handover',lambda:portable.export_snapshot(s,'a',bad,confirm=yes,license_path=path)),
             ('handover',lambda:portable.import_snapshot(s,bad,'b',license_path=path)),
+            ('handover',lambda:portable.compare_snapshots(bad,bad,license_path=path)),
+            ('handover',lambda:text_handover.preview(bad,license_path=path)),
+            ('handover',lambda:text_handover.restore(s,bad,'b',expected_sha256=sha,confirm=yes,license_path=path)),
+            ('handover',lambda:github_handover.verify_handover(None,{},license_path=path)),
             ('handover',lambda:text_handover.render(s,'a',confirm=yes,license_path=path)),
             ('handover',lambda:github_handover.create_handover(None,'owner/private','a'*40,confirm=yes,license_path=path)),
             ('handover',lambda:cp.create('a',confirm=yes)),
@@ -79,7 +83,7 @@ class PublicEntitlementMatrixTests(unittest.TestCase):
         ]
     def deny_all(self,path,mode):
         ops=self.paid(path)
-        self.assertEqual(len(ops),32)
+        self.assertEqual(len(ops),36)
         for index,(feature,operation) in enumerate(ops):
             with self.subTest(mode=mode,feature=feature,entry=index):
                 with self.assertRaisesRegex(PermissionError,'requires a higher edition|License verification failed'):
