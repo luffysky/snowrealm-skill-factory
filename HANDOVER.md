@@ -1,6 +1,20 @@
 # SnowRealm Skill Factory | 專案接手手冊
 
-## 2026-12-08 P05 商機實驗室工程驗收（最新）
+## 2026-12-08 P03/P04 工程收尾（最新）
+
+Owner 指示先完成 P03/P04 剩餘四項、暫緩 P06。基準 main 56599dc908c8498422397225f5b85a04da490f71；已驗收程式 067f0bd80583ff7ee233536b5d852e25bb82fad0。本輪完成 P03-T013、P04-T004、P04-T005、P04-T011，P03 13/13、P04 11/11，總進度 75/115（65.22%）：P00 10/10、P01 14/14、P02 11/11、P03 13/13、P04 11/11、P05 11/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。P00–P05 工程結案；不改 115 分母、不新增 Phase、網站或金流。以下是工程範圍驗收，不代表原生帳號或最終 v1.0 已發行。
+
+P03-T013：共用 presentation resources（十五語系主 UI、錯誤及無工具提示），Tk 主要任務/操作/確認對話框、原生 module/field labels、實際 Arabic 反向 packing/grid、語言切換保存 job 與獨立 product/research 等偏好；未提交表單清除前明確告知。CLI localized-guide、localized-summary、--human-language 在 stderr 保持原 JSON stdout，摘要為 PROVIDED_RESULT_ONLY，不繼承授權。明確 minor-unit exponent 數字/貨幣、日期呈現，不換匯；原有 HTML 真實 Chromium 15 語系、Arabic lang/dir、手機 viewport/44px controls、草稿語言保留；新增真正 Tk 15 locale widget 選競品、CLI 錯誤/Native 零專長工程驗收。穩定欄位/命令/status IDs 仍原碼；不是全體技術文檔、OS 對話框、用戶文字翻譯。完整商用安裝/操作/排錯手冊本來就是 P08-T001，真人語言審閱、實際 iOS/Android、Owner 使用體驗是 P09-T003/T010/T012；不假稱已通過這些項目。
+
+P04-T004/T005：官方 WorkBuddy 國際文件確認相容 OpenClaw 社群技能包，企業本地匯入與安全政策文件確認流程；ChatGPT 官方提供上傳及 editor，受工作區資格及掃描限制。新增標準 named-folder portable-upload（17 個文件、共用 SKILL 與 refs、不帶內部 manifest 或 executable；SHA256 清單在回傳資料，原 root candidate/staging 仍在）。WorkBuddy entry 只縮短 description，保留 body。實際本地 ChatGPT files kit 70 payload、CRC/雜湊 readback；解壓包內程式跑 15 語系 host-text/guide 及實際 economics=160、0 product jobs。實際試驗來源 9f6514b，artifact 16176593806、197 path/blob aggregate e756249dce760892；file kit SHA256 ca0cef5367bc0dc6628c385920cc03f632f5859d479cc7e233fe9d71ca87f16e。WorkBuddy portable SHA256 c15e55f2a18c7de10106f922163d19eb73620e01187a8a115a55475778176932；ChatGPT portable SHA256 169bf167e66f7fb133bd7b0650b0e7cc04998bb60af3870af342afdc3cfad5d9。初次本地多進程 smoke 逾時，改由單一獨立 process 實際重跑成功。工程適配、候選包、編輯器與檔案/文字方案完成；真正提供者 proprietary ZIP 接受、掃描、啟用、實際模型及 Owner 資格仍 NOT_RUN，原 P09-T004/T005；不推定 ChatGPT 個人方案或 WorkBuddy consumer 相容，不繞過企業安全。
+
+P04-T011：實際 Codex 0.174.0 [48084609876](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48084609876) SUCCESS，job 147541606704，安裝前 absence/安裝後真實 skills/list、entry SHA256 9b99dec066b8ab86f2e7fc04b1990dae9bda385ade834cc5f59a28b6217021ba；實際 app-server turn/start 顯式 Skill input、完整 SKILL 指令到 inference boundary、合成 loopback response 傳輸 PASS；真正 command/exec 只讀執行已安裝包 economics，net_minor 160、0 jobs、寫入拒絕 PASS。外層 namespace 只 lo，無真實模型/帳號。初始 48082866532、48083551305、48083897046 因 Ubuntu 24.04 bwrap loopback/uid map 權限錯誤，已改用 Ubuntu 22.04 QA runner，readOnly policy + 外層網路隔離且實際 negative write test，沒有放寬產品 sandbox。Gemini 0.71.0 [48082227705](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48082227705) SUCCESS，job 147533082556，d9cf2f9 實際隔離 skills list before/after、entry SHA256 cada32f58e058e2621a991c341696eaf96984f06626131a01b7c591f9ebe60f1；其後 SKILL 主檔改一句語系說明，Gemini 舊雜湊證據不冒充新版。其他宿主在本對話容器 PATH 未找到相應 binary、無私人帳號；完整十五宿主逐一重現流程/限制在 HOST-ACCEPTANCE，現有全部候選包及工程路徑 QA 保留。P04-T011 工程驗收為可用實際工具 + 不可用具體重現方案；所有實際提供者模型行為、帳號、設備留既有 P09，沒有假造 inference 或上傳驗收。
+
+核心 CI [48084609871](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48084609871) SUCCESS，544 Python OK（29.558s）、16 Chromium PASS、197-file public gate zero findings、compileall/Ruff 選定重大檢查、HTTPS/MCP/public GitHub GET VERIFIED。六組乾淨安裝矩陣 [48083328362](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48083328362) SUCCESS（9f6514b 產品候選，後續主要 QA runner/語系資源宣告/主檔及文件修正，最終完整 Linux 回歸成功）。每組含 9 transfer、12 non-display interface、15 discovery、4 non-display presentation tests；兩個需要 display 的方法在安裝矩陣跳過，真實 Tk 在 core CI 通過。六個新增 Python 測試方法（538→544），43 付費入口矩陣維持。完整證據 [P03-P04-closeout.md](docs/evidence/P03-P04-closeout.md)。先前 P05 macOS queued 已由 run 48074463134 和 main 48075302062 最終成功補確認。
+
+下一批正式接續 P06 商品生產未完成八項，先按依賴做 4–5 項並驗收。P07/P08/P09 依原 ID；實際模型、外部帳號及設備、商用手冊/真人語言評審、首款真實商品、金鑰、正式放行不可省略。每輪同步 TODO/HANDOVER/證據/GitHub。不重複開發、不新增網站或金流、不提前製作行銷素材。
+
+## 2026-12-08 P05 商機實驗室工程驗收
 
 基準 main 9b75b621c9ac7da6b61da1d291cad6804d6bf3dd；已驗收程式 de525ed940848fd0c78c874c5308eaf67e824c91。本輪完成 P05-T001、P05-T005、P05-T009、P05-T010、P05-T011，P05 11/11，總進度 71/115（61.74%）：P00 10/10、P01 14/14、P02 11/11、P03 12/13、P04 8/11、P05 11/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。不更動分母、既有 Phase、前置外部驗收或正式發行標準。
 
@@ -142,9 +156,9 @@ GitHub Actions [run 48008802396](https://github.com/luffysky/snowrealm-skill-fac
 
 - Repo: `luffysky/snowrealm-skill-factory`, branch `main`.
 - 以 GitHub 最新 HEAD、TODO.md 和實際程式為準。本文件不是授權或驗收證據，也可能落後於後續提交。不要假設新對話可以讀到舊工作區或記住完整歷史。
-- 本次工程基準為 9b75b621c9ac7da6b61da1d291cad6804d6bf3dd；P05 已驗收程式 de525ed940848fd0c78c874c5308eaf67e824c91，實際 HEAD 以 GitHub 為準。
-- 正式工程：71/115（61.74%）。P00 10/10、P01 14/14、P02 11/11、P03 12/13、P04 8/11、P05 11/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。
-- 最新已確認遠端驗證：538 Python、16 Chromium、191-file public gate、Ruff、五組新版乾淨安裝（macOS queued）、HTTPS/MCP/public GitHub GET；本地七筆真實來源 report/store/load/拒絕選品。證據 docs/evidence/P05-commercial-dossier.md。
+- 本次工程基準為 56599dc908c8498422397225f5b85a04da490f71；P03/P04 收尾已驗收程式 067f0bd80583ff7ee233536b5d852e25bb82fad0，實際 HEAD 以 GitHub 為準。
+- 正式工程：75/115（65.22%）。P00 10/10、P01 14/14、P02 11/11、P03 13/13、P04 11/11、P05 11/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。
+- 最新已確認遠端驗證：544 Python、16 Chromium、197-file public gate、Ruff、六組安裝、真實 Codex/Gemini discovery、Codex explicit injection/actual script/read-only rejection、ChatGPT file-mode QA；provider real model/Owner NOT_RUN。證據 docs/evidence/P03-P04-closeout.md。
 
 ## 使用者已確定的方向
 
@@ -169,9 +183,9 @@ GitHub Actions [run 48008802396](https://github.com/luffysky/snowrealm-skill-fac
 
 ## 下一批工作（以 TODO 為準）
 
-1. P05 工程 11/11；接續 P06 未完成的商品生產工程，延續能力矩陣、合法知識與權利、客觀測試及 scope approval，不能把研究報告自動變商品。
-2. P03-T013、P04-T004/T005/T011 剩餘可獨立工程仍需完成；不能虛報完整 i18n 或原生宿主啟用。P06–P08 依原 ID，P09 真實首款商品、Owner 帳號/實機、獨立評審、金鑰、商用批准。
-3. 每輪目標 4–5 項，更新完整 TODO、HANDOVER、實測證據及 GitHub；不新增 Phase、網站或金流。
+1. P00–P05 工程結案。P06 3/11，下一批依依賴合批未完成 4–5 項；重用現有能力需求矩陣、合法知識與權利、客觀測試及 scope approval，不能自動由研究變商品。
+2. P07/P08/P09 按原定 ID。P08-T001 完整多語商用手冊，P09 原有實際帳號/實機/真實模型/真人語言審閱、首款商品、獨立評審、正式金鑰與批准；任何不可用仍標 NOT_RUN，工程結案不代表全部 native provider 已啟用。
+3. 每輪目標 4–5 項，更新完整 TODO、HANDOVER、實測證據及 GitHub；固定 115 ID，不新增網站、金流或 Phase。
 
 ## 新對話可貼的指令
 
