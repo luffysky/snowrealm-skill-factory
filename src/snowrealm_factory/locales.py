@@ -1,4 +1,4 @@
-"""Language-first selector and starter messages; not full UI localization."""
+"""Language-first selector and stable locale codes; detailed documents may use English."""
 
 LANGUAGES = {
     'en': ('English', 'Choose your language'),
@@ -17,7 +17,7 @@ LANGUAGES = {
     'ar': ('العربية', 'اختر لغتك'),
     'ru': ('Русский', 'Выберите язык'),
 }
-LOCALIZED_CORE = frozenset({'en', 'zh-TW', 'zh-CN'})
+LOCALIZED_CORE = frozenset(LANGUAGES)
 
 
 def recommend(hint):
@@ -38,7 +38,7 @@ def selector(hint=None):
     return {'step': 'SELECT_LANGUAGE', 'recommended': recommended,
             'prompt': LANGUAGES[recommended][1], 'confirmed': False,
             'options': [{'code': code, 'name': name, 'direction': 'rtl' if code == 'ar' else 'ltr',
-                         'core_messages': 'LOCALIZED_PRIMARY_UI' if code in LANGUAGES else 'ENGLISH_FALLBACK'}
+                         'core_messages': 'LOCALIZED_PRIMARY_UI'}
                         for code, (name, _) in LANGUAGES.items()],
             'production_authorized': False}
 

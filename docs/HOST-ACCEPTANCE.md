@@ -27,3 +27,27 @@ The pinned Codex 0.174.0 package is a QA-only dependency, installed separately f
 
 ### Observed engineering runs, 2026-12-08
 Actual Codex 0.174.0 local discovery [run 48071422757](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48071422757): PASS; absent before, verified after, exact installed skill path and bytes in isolated network namespace, no user auth or model turns. Model trigger/script/output and all account acceptance remain NOT_RUN. Actual ChatGPT conversation sandbox manual file-kit readback and local economics operation passed (67 payload files, no product job). Native provider upload not tested. See [P04-host-second-batch.md](evidence/P04-host-second-batch.md) for evidence. No full external host matrix PASS claim.
+
+
+## Per-host engineering reproduction and account boundary (2026-12-08)
+The table below distinguishes available local discovery and tool integration from provider model quality. Project placement and package CRC alone never assert native activation. All real authenticated inference, provider upload/scanning, private account and device acceptance stay with P09-T004/T005/T010, with each concrete step below; no unknown account eligibility is treated as verified.
+
+| Target | Local engineering verification route | Account/device step (NOT_RUN until observed) |
+|---|---|---|
+| Codex | Actual pinned 0.174.0 app-server discovery; isolated explicit skill injection to synthetic Responses fixture; script/output QA records separately | Authenticated explicit prompt, real model response and actual available tools under selected permissions |
+| Gemini CLI | Actual pinned 0.71.0 gemini skills list before/after local placement in isolated network namespace | Trusted workspace, authenticated /skills list and real prompt activation, actual output |
+| ChatGPT | Actual file-kit extraction, hashes and runtime in conversation tool sandbox; standard upload candidate and documented editor path | Eligible workspace Skills tab, upload or editor, scan/enable, explicit skill prompt; mobile actual controls |
+| WorkBuddy | Standard named-folder candidate with OpenClaw-compatible SKILL.md; official local import and security docs; no account used | Eligible actual client, upload/import and scan, enable, invoke in conversation; verify supported files and output |
+| Claude Code | Exact local .claude/skills placement and hashes; package QA | Installed client/version, trusted project, explicit skill invocation, model and script result |
+| Claude | Named-folder ZIP checked; package QA | Eligible Skills upload, enable, provider scan and actual output |
+| CodeBuddy | Exact .codebuddy/skills placement and hashes | Installed IDE/CLI, workspace permissions, invoke and read result |
+| Cursor legacy | Exact .cursor/skills candidate based on successor docs | Check actual installed legacy/next product and route, discover and invoke; no legacy compatibility assumption |
+| OpenCode | Exact .opencode/skills placement and hashes | Installed version, actual skill registry, @skill-id or tool activation and output; check permissions |
+| OpenClaw | Exact workspace skills placement, shortened description and common body | Configured local agent workspace, skills list/info, actual prompt and output, no gateway policy changes |
+| Antigravity | Exact .agents/skills placement and hashes | Actual local or repository/remote surface, discovery and invocation; no cloud sync assumption |
+| Copilot | Exact .github/skills placement and hashes | Actual VS Code agent harness, policy and explicit prompt, observed results |
+| Cline | Exact .cline/skills placement and hashes | Installed client, check enabled skill and precedence, actual invocation |
+| DeepSeek | No-tool text path tested locally | Actual chat/model, verify available attachments and text handover; no assumed execution |
+| Other | No-tool text path tested locally | Actual identified local model/agent, capability checks and fallback |
+
+For each available authenticated host perform the same competitor-only and zero-expertise prompts, a local synthetic pricing fixture (net_minor 160 if supported), denial of unauthorized production, and handover/readback; where tools unavailable mark NOT_RUN. Use actual source URLs and plan settings, not account guesses. The optional Codex transport fixture never makes a real model call: the actual host injects the full reviewed Skill into a local synthetic Responses endpoint and returns the fixed response. An independent fixed command exercises the actual host sandbox and checks write denial. The loopback-only namespace keeps external network disabled; no production settings are changed. See actual CI results before assigning PASS. Full model behavior, independent quality and Owner acceptance remain separate.
