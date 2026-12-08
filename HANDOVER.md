@@ -1,6 +1,22 @@
 # SnowRealm Skill Factory | 專案接手手冊
 
-## 2026-12-08 P04 宿主適配第二批、真實 Codex 辨識（最新）
+## 2026-12-08 P05 商機實驗室工程驗收（最新）
+
+基準 main 9b75b621c9ac7da6b61da1d291cad6804d6bf3dd；已驗收程式 de525ed940848fd0c78c874c5308eaf67e824c91。本輪完成 P05-T001、P05-T005、P05-T009、P05-T010、P05-T011，P05 11/11，總進度 71/115（61.74%）：P00 10/10、P01 14/14、P02 11/11、P03 12/13、P04 8/11、P05 11/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。不更動分母、既有 Phase、前置外部驗收或正式發行標準。
+
+T001：discovery-start 無專長、無構想、無素材、零預算/免費 AI 限制可開始市場反向探索；沿用 12 模式與 optional_profile，8 類選填可 UNKNOWN/NONE/SKIPPED/SELF_REPORTED。CLI 不假定網路；可信宿主只可在實際探測後返回 READY_TO_RESEARCH（非已研究）。ResearchLibrary 獨立保存、重新載入、列出 SHA256 版本，不需商品 job。CLI、GUI form、Native execute_form/module sessions 共用商業研究服務。
+
+T005/T009：commercial-report 使用既有 research record、來源、候選評分、experiment 與 economics scenarios，逐候選嚴格 dossier schema。免費/付費競品、功能、價格幣別與計價基礎、差異、限制、需求/痛點/競爭/飽和度/付費意願/客群/既有商品/風險，未知欄位保持未知；拒絕排行/價格冒充購買意願或實驗回應。九維度能力矩陣、缺口補足的責任/前提/時間/成本/可測交付物/風險，AI 不可取代安全責任。零銷量與其他情境、學習/驗證/維護/缺口及實驗預算；成本與試驗都是假設或外部未驗證輸入。十候選 gate-first 排序：20 分 GO_REVIEW 排在 100 分 NO_GO 前。無真實實驗觀察不得假造需求；實際首款商品的需求實驗留 P09-T007。
+
+T010：硬性 NO_GO（不可補足必要能力、無法取得必要人工審查、免費限制下必要付費工具、超預算、負面需求實驗）；缺乏資格/安全審查/成本/工具/來源/競品證據/正貢獻等 BLOCKED。高風險醫療、法律、投資、工程安全或其他高風險不能以 AI 或分數代替專業審查。風險分類依實際輸入，非自動語義辨識或專業資格證明；所有 report tool_verification/professional_review NOT_RUN。commercial-select 只允許 GO_REVIEW 且 genuine consent、dossier digest、授權重驗，結果僅進入需求審查，不建立 job、不授權 production/release。舊 research-select/research-promote 為 UNASSESSED 手動企劃入口，不得宣稱商業 GO；直接創作與正式生產仍走獨立 scope/quality gates。
+
+T011 真實研究：本對話可用 web 搜尋/開啟公開來源，讀取 Story Skills、Novel Writing、Sudowrite 方案/功能及 2026-08-29、2026-11-22 公開創作者/自述工作室討論，共七筆，包含兩種免費 Skill 與付費相鄰工具。真實資料經過本地簽章測試授權與 exact tested runtime，report → library.save → load 完整一致；dossier e13e19579c82d0dade12be35532fa50a938ae9d5eb7991b5e36a30a86274db27，research 6459a0cc452c5291f52f22a7c6b4f1b5926e7bc3f76ebab601dafdde96ee5001，BLOCKED、9 缺口、實際銷量/飽和/付費意願未知、experiment NOT_RUN、selection denied、0 product jobs。實際研究來源與可重跑報告證據見 docs/evidence/P05-commercial-dossier.md。CI 凍結五筆真實來源測試，並非 CI 自動爬網；本機另補兩筆公開討論，不把自述或標價當銷量。這是研究引擎 QA，不是新商品選品或開發批准，沒有聯絡用戶、廣告、費用或網站。
+
+CI：[48074463149](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48074463149) SUCCESS，538 Python（25.703s）、16 Chromium、191-file public gate zero findings、compileall/Ruff 選定重大檢查、HTTPS/MCP/public GitHub GET VERIFIED。下載 exact source artifact 16172508869，191 個路徑/blob aggregate a75a48742f4205e8 與 remote tree 相同。安裝矩陣 [48074463134](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48074463134)：Linux 3.10–3.13 及 Windows 3.12 五組 SUCCESS；macOS 3.12 job 147505641951 尚 queued，未計 PASS。先前 df66b52 乾淨安裝 48073741340 六組 SUCCESS，不作新版 macOS 測試替代。已擴充 43 個現有付費服務入口拒絕矩陣，新增 15 個測試。所有候選市場/能力證據仍屬外部未驗證，QA 測試 fixture 的 GO_REVIEW 不是實際商業驗收。
+
+下一批 P06 商品生產剩餘工程，繼續 P03-T013 語系及 P04-T004/T005/T011 可用宿主未驗收部分。Owner 真實帳號/裝置、真正 Market Intelligence Pro、獨立專業評審、實際需求試驗、正式金鑰與最終批准仍 P09。固定 115 個 ID，每輪盡量 4–5 個真正驗收，不重做、不新增網站、金流、Phase 或未批准費用。
+
+## 2026-12-08 P04 宿主適配第二批、真實 Codex 辨識
 
 基準 main 688dd9f499f7bd6a3715d61af4cced076c03c570；已驗收程式 bc4778dea2ebaafb157973d807d307ad10900db3。本輪正式完成 P04-T006、P04-T007、P04-T009，P04 8/11，總進度 66/115（57.39%）：P00 10/10、P01 14/14、P02 11/11、P03 12/13、P04 8/11、P05 6/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。本輪僅三項達完整工程驗收，沒有為湊 4–5 個改標準。P03-T013 仍 open；前一輪 HTML 15 語系實測保持，完整桌面/CLI/文件/格式/i18n 尚需補完。
 
@@ -126,9 +142,9 @@ GitHub Actions [run 48008802396](https://github.com/luffysky/snowrealm-skill-fac
 
 - Repo: `luffysky/snowrealm-skill-factory`, branch `main`.
 - 以 GitHub 最新 HEAD、TODO.md 和實際程式為準。本文件不是授權或驗收證據，也可能落後於後續提交。不要假設新對話可以讀到舊工作區或記住完整歷史。
-- 本次工程基準為 688dd9f499f7bd6a3715d61af4cced076c03c570；P04 第二批已驗收程式 bc4778dea2ebaafb157973d807d307ad10900db3，實際 HEAD 以 GitHub 為準。
-- 正式工程：66/115（57.39%）。P00 10/10、P01 14/14、P02 11/11、P03 12/13、P04 8/11、P05 6/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。
-- 最新已確認遠端驗證：523 Python、16 Chromium、186-file public gate、Ruff、六組乾淨安裝、真實 Codex 本地 Skill discovery、HTTPS/MCP/public GitHub GET。證據 docs/evidence/P04-host-second-batch.md。
+- 本次工程基準為 9b75b621c9ac7da6b61da1d291cad6804d6bf3dd；P05 已驗收程式 de525ed940848fd0c78c874c5308eaf67e824c91，實際 HEAD 以 GitHub 為準。
+- 正式工程：71/115（61.74%）。P00 10/10、P01 14/14、P02 11/11、P03 12/13、P04 8/11、P05 11/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。
+- 最新已確認遠端驗證：538 Python、16 Chromium、191-file public gate、Ruff、五組新版乾淨安裝（macOS queued）、HTTPS/MCP/public GitHub GET；本地七筆真實來源 report/store/load/拒絕選品。證據 docs/evidence/P05-commercial-dossier.md。
 
 ## 使用者已確定的方向
 
@@ -153,9 +169,9 @@ GitHub Actions [run 48008802396](https://github.com/luffysky/snowrealm-skill-fac
 
 ## 下一批工作（以 TODO 為準）
 
-1. P03-T013 完整跨介面語系與 RTL/手機工程；P04 8/11，T004/T005/T011 尚有 provider 原生實測缺口。已完成路徑與 discovery 不重做。
-2. 外部帳號/宿主阻塞列明後推進可獨立的 P05 商機探索剩餘工程，零專長與能力需求矩陣、真實證據與 GO/NO-GO。依原定 P06–P08，再 P09 Owner 實機、帳號、正式金鑰與最終批准。
-3. 每輪以 4–5 項為目標、實際驗收才勾選；更新完整 TODO/HANDOVER/測試及 GitHub；不新增 Phase、網站、金流或行銷素材。
+1. P05 工程 11/11；接續 P06 未完成的商品生產工程，延續能力矩陣、合法知識與權利、客觀測試及 scope approval，不能把研究報告自動變商品。
+2. P03-T013、P04-T004/T005/T011 剩餘可獨立工程仍需完成；不能虛報完整 i18n 或原生宿主啟用。P06–P08 依原 ID，P09 真實首款商品、Owner 帳號/實機、獨立評審、金鑰、商用批准。
+3. 每輪目標 4–5 項，更新完整 TODO、HANDOVER、實測證據及 GitHub；不新增 Phase、網站或金流。
 
 ## 新對話可貼的指令
 

@@ -16,7 +16,7 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 
 ## 最新工程進度總覽（每輪依固定 ID 重新計算）
 
-**66/115（57.39%）**。本輪新增驗收 P04-T006、P04-T007、P04-T009，P04 工程 8/11；T004/T005/T011 有新增實測與實作證據，尚未全數驗收。P03-T013 仍 open。
+**71/115（61.74%）**。本輪新增驗收 P05-T001、P05-T005、P05-T009、P05-T010、P05-T011，P05 工程 11/11。P03-T013、P04-T004/T005/T011 保留未完成。P05 為商機實驗室工程驗收，並非首款真實商品、真實訪談或商用批准。
 
 | Phase | 工程 | 已完成／總數 | 完成率 |
 |---|---|---:|---:|
@@ -25,7 +25,7 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 | P02 | 跨 AI 交接 | 11/11 | 100.00% |
 | P03 | 多介面 | 12/13 | 92.31% |
 | P04 | 宿主適配 | 8/11 | 72.73% |
-| P05 | 商機探索 | 6/11 | 54.55% |
+| P05 | 商機探索 | 11/11 | 100.00% |
 | P06 | 商品生產 | 3/11 | 27.27% |
 | P07 | 品質實驗室 | 2/12 | 16.67% |
 | P08 | 商業交付 | 0/10 | 0.00% |
@@ -165,17 +165,19 @@ Cross-job normalized candidate grouping, twelve mode briefs and multi-volume eco
 
 ## P05 | Opportunity Lab
 
-- [ ] P05-T001 無構想新手探索；隱性能力可跳過、零專長市場反向探索及獨立研究報告
+P05 standalone commercial research acceptance: [engineering and seven-source observed research evidence](docs/evidence/P05-commercial-dossier.md), [schema and decision contract](docs/COMMERCIAL-DOSSIER.md). T001/T005/T009/T010/T011 accepted at engineering scope. Actual public web research was performed using available conversation-host tools, then exact tested runtime processed a seven-source research-only report in the local tool environment, saved/reopened it and refused candidate selection (BLOCKED, no jobs, experiment NOT_RUN). Core does not independently fetch or verify source truth. All actual demand experiments, account/tool verification for production and first real approved product remain P09. Fifteen new Python test methods, 538 full Python tests, 16 Chromium groups, five new installed runtime jobs SUCCESS; sixth macOS job queued at acceptance. No independent professional certification, buyer demand or sales claimed. Existing raw selection route is explicitly UNASSESSED manual planning, not a commercial GO. Next P06 engineering and remaining independent P03/P04 work.
+
+- [x] P05-T001 無構想新手探索；隱性能力可跳過、零專長市場反向探索及獨立研究報告
 - [x] P05-T002 十二種探索模式：市場、痛點、競品、趨勢、能力、資產、行業、職業、組合、成本、創新、客群
 - [x] P05-T003 市場來源、日期及證據管理；目標市場及研究語言
 - [x] P05-T004 區分銷量、排名、評論、使用量及推估
-- [ ] P05-T005 免費及付費競品與需求缺口；功能差異、飽和度、付費意願與既有商品商業評估
+- [x] P05-T005 免費及付費競品與需求缺口；功能差異、飽和度、付費意願與既有商品商業評估
 - [x] P05-T006 候選去重、商機池及歷史
 - [x] P05-T007 商機評分及未知資料處理
 - [x] P05-T008 開發成本、維護、定價與可行性
-- [ ] P05-T009 Top 候選深度研究及低成本需求驗證；候選能力需求矩陣、能力缺口、免費 AI／零成本可行性及補足方案
-- [ ] P05-T010 自主選品批准及 GO/NO-GO；高風險資格、安全硬性限制及縮範圍／替代／NO-GO
-- [ ] P05-T011 無網路降級及可用工具的真實研究驗收；需 Owner 提供帳號、權限或親自操作的案例集中 P09-T004/T007
+- [x] P05-T009 Top 候選深度研究及低成本需求驗證；候選能力需求矩陣、能力缺口、免費 AI／零成本可行性及補足方案
+- [x] P05-T010 自主選品批准及 GO/NO-GO；高風險資格、安全硬性限制及縮範圍／替代／NO-GO
+- [x] P05-T011 無網路降級及可用工具的真實研究驗收；需 Owner 提供帳號、權限或親自操作的案例集中 P09-T004/T007
 
 P06 blueprint, PRD/TODO export, versioned product artifacts and draft ZIP: [workflow](docs/PRODUCT-ENGINEERING.md), [local regression evidence](docs/evidence/P06-product-artifacts-local.md). T001/T002/T003/T006/T007 and P08-T006 progressed; no production release or independent product acceptance yet.
 
