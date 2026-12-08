@@ -169,6 +169,8 @@ class ModeTests(unittest.TestCase):
         self.assertEqual((source/'scripts/count.py').read_text(),'raise RuntimeError("never execute imported baseline")')
 
     def test_upgrade_and_repair_real_versions_and_delta(self):
+        # Intentionally defective ORIGINAL fixture: whitespace-only lines counted.
+        next(x for x in self.art['files'] if x['path']=='scripts/count.py')['content']=fixture.SCRIPT.replace('bool(line.strip())','bool(line)')
         p=self.run_mode('CREATE',self.row());scope,rev=self.start(p)
         self.build(scope,rev)
         baseline=verify_artifacts(self.s,'a','0.1.0')['manifest_sha256']
@@ -182,11 +184,24 @@ class ModeTests(unittest.TestCase):
         with self.assertRaises(ValueError):self.build(scope,rev,bad)
         self.build(scope,rev,a)
         self.assertEqual(verify_artifacts(self.s,'a','0.1.0')['manifest_sha256'],baseline)
+        def observed(version):
+            path=self.s.store.directory('a')/('source/product-'+version)/'scripts/count.py'
+            result=subprocess.run([sys.executable,'-I','-B',str(path)],input='   ',text=True,encoding='utf-8',
+                                  capture_output=True,check=True,timeout=10)
+            return json.loads(result.stdout)
+        self.assertEqual(observed('0.2.0'),{'count':1})
         self.s.store.apply('a','pause',expected_revision=rev)
-        row=self.row(revision=4,base='0.2.0',targets=['scripts/count.py'],rights={'basis':'ORIGINAL','terms':'Original QA repair'},reason_citations=[self.f.cite(3,4)])
+        feedback=self.root/'feedback.md';feedback.write_text('Observed count=1 for whitespace-only input; expected count=0.',encoding='utf-8')
+        intake=self.s.import_documents('a',self.root,['brief.md','feedback.md'],expected_revision=4)
+        source=intake['intake']['documents'][1]
+        citation={'source_id':source['source_id'],'start_line':1,'end_line':1,'sha256':source['sha256']}
+        row=self.row(revision=5,base='0.2.0',targets=['scripts/count.py'],rights={'basis':'ORIGINAL','terms':'Original QA repair'},reason_citations=[citation])
+        row['reason']='Fix reproduced whitespace-only error: expected 0, observed 1.'
         p=self.run_mode('REPAIR',row);scope,rev=self.start(p,action='resume',rev=4)
-        a['version']='0.3.0';next(x for x in a['files'] if x['path']=='scripts/count.py')['content']+='\n# Reviewed QA repair'
+        a['version']='0.3.0';next(x for x in a['files'] if x['path']=='scripts/count.py')['content']=fixture.SCRIPT
         self.build(scope,rev,a)
+        self.assertEqual(observed('0.3.0'),{'count':0})
+        self.assertEqual(observed('0.2.0'),{'count':1})
         r=modes.originality(self.s,'a','0.3.0')
         self.assertTrue(any(x['exact_baseline_match'] for x in r['files']))
         self.assertFalse(next(x for x in r['files'] if x['path']=='scripts/count.py')['exact_baseline_match'])
@@ -223,3 +238,20 @@ class ModeTests(unittest.TestCase):
         rc,applied=c.run_form('product-mode-apply',{'file':str(file),'sha256':r['sha256']},confirm=lambda _:True)
         self.assertEqual(rc,0);self.assertFalse(applied['production_authorized'])
         self.assertIsNone(self.s._read(self.s.store.directory('a'))['approval'])
+
+    def test_batch_fail_stop_after_first_plan(self):
+        from unittest.mock import patch
+        self.s.store.create('b');self.s.import_documents('b',self.root,['brief.md'])
+        self.s.store.create('c');self.s.import_documents('c',self.root,['brief.md'])
+        request={'mode':'BATCH','jobs':[self.row(),self.row(job='b'),self.row(job='c')]}
+        v=modes.preview(self.s,request,license_path=self.license)
+        original=modes.prepare
+        def race(service,job,proposal,**kwargs):
+            if job=='b' and kwargs.get('apply'):raise ValueError('simulated concurrent revision conflict')
+            return original(service,job,proposal,**kwargs)
+        with patch.object(modes,'prepare',side_effect=race):
+            r=modes.apply(self.s,request,expected_sha256=v['sha256'],confirm=lambda _:True,license_path=self.license)
+        self.assertFalse(r['ok']);self.assertEqual(r['not_run'],1)
+        self.assertEqual([x['status'] for x in r['results']],['PLANNED','FAILED'])
+        self.assertIsNone(self.s._read(self.s.store.directory('c'))['review'])
+        self.assertFalse(scope_approved(self.s._read(self.s.store.directory('a'))))
