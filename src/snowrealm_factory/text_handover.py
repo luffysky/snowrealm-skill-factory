@@ -8,6 +8,7 @@ def render(service, job, *, license_path=None, confirm=None):
     licensing.require('handover', license_path)
     if not callable(confirm) or confirm() is not True:
         raise PermissionError('sharing confirmation required')
+    licensing.require('handover',license_path)
     directory = service.store.directory(job)
     with service.store.locked(directory):
         state = service.store.read(job)

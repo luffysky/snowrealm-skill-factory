@@ -147,6 +147,7 @@ def export_snapshot(service, job_id, output, *, license_path=None, confirm=None)
         raise ValueError('output must be outside job')
     if not callable(confirm) or confirm() is not True:
         raise PermissionError('confirm document sharing first')
+    licensing.require('handover',license_path)
     with service.store.locked(directory):
         state = service.store.read(job_id)
         plan = _check_plan(service._read(directory))

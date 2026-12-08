@@ -88,5 +88,6 @@ def select(record, candidate_id, *, expected_sha256, confirm, license_path=None)
     result=next((c for c in report['candidates'] if c['id']==candidate_id),None)
     if result is None: raise ValueError('unknown candidate')
     if not callable(confirm) or confirm({'candidate':next(c for c in record['candidates'] if c['id']==candidate_id),'assessment':result,'research_sha256':expected_sha256}) is not True: raise PermissionError('selection requires consent')
+    licensing.require('discover',license_path)
     if digest(record)!=expected_sha256: raise ValueError('research changed during confirmation')
     return {'candidate_id':candidate_id,'research_sha256':expected_sha256,'next':'PRODUCT_PLANNING','production_authorized':False,'evidence_status':'UNVERIFIED_RESEARCH_INPUT'}

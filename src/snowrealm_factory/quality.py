@@ -123,6 +123,7 @@ def record(service, job, task_id, version, *, expected_revision, expected_scope,
                            'planning_revision':expected_revision,'review_type':'MANUAL','ledger_sha256':digest(tasks)}
     with service.store.locked(directory): _,_,proposal=prepare()
     if not callable(confirm) or confirm(json.loads(json.dumps(proposal))) is not True: raise PermissionError('explicit outcome confirmation required')
+    licensing.require('record',license_path)
     with service.store.locked(directory):
         plan,tasks,again=prepare()
         if again!=proposal: raise ValueError('evidence or state changed during confirmation')

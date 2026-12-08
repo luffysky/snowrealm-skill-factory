@@ -19,7 +19,7 @@ jobs:
         run: |
           python -m pip install --require-hashes --only-binary=:all: -r packaging/requirements-runtime.lock -r packaging/requirements-build-backend.lock
           python -m pip install --no-build-isolation --no-deps .
-          python -m pip install playwright==1.57.0
+          python -m pip install playwright==1.57.0 ruff==0.11.13
           python -m pip check
           sudo apt-get update
           sudo apt-get install -y xvfb python3-tk
@@ -28,6 +28,7 @@ jobs:
           git archive --format=zip --output="$RUNNER_TEMP/srf-public-tree.zip" HEAD
           python packaging/audit_public_tree.py "$RUNNER_TEMP/srf-public-tree.zip"
           python -m compileall -q src tests packaging owner-tools
+          python -m ruff check --target-version py310 --select E9,F63,F7,F82 src tests packaging owner-tools
       - name: Python regression
         run: xvfb-run -a env PYTHONPATH=src python -m unittest discover -s tests -v
       - name: Optional live public HTTPS fixture probe

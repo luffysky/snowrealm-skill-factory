@@ -27,8 +27,18 @@ def _finish(root, command, result, *, logged=False, emit=True):
     return 0 if ok else 1
 
 
+class _ArgumentError(ValueError):
+    pass
+
+
+class _JSONParser(argparse.ArgumentParser):
+    def error(self, message):
+        # Do not echo user paths, credentials or malformed arguments.
+        raise _ArgumentError('invalid arguments')
+
+
 def main(argv=None, *, confirm=None):
-    p=argparse.ArgumentParser(prog='srf')
+    p=_JSONParser(prog='srf')
     p.add_argument('--workspace',type=Path,required=True)
     p.add_argument('--license',type=Path)
     sub=p.add_subparsers(dest='cmd',required=True)
@@ -113,7 +123,11 @@ def main(argv=None, *, confirm=None):
         if name in ('review','approve','pause','cancel','block','submit-review','start','resume','revise'): q.add_argument('--revision',type=int,required=True)
         if name in ('approve','start','resume','revise'): q.add_argument('--scope',required=True)
         if name in ('pause','cancel','block','submit-review'): q.add_argument('--reason',required=True)
-    a=p.parse_args(argv)
+    try:
+        a=p.parse_args(argv)
+    except _ArgumentError:
+        print(json.dumps({'ok':False,'error':{'code':'INVALID_OR_CONFLICT'}}))
+        return 2
     root=None; logged=False
     try:
         root=a.workspace.resolve();root.mkdir(parents=True,exist_ok=True)

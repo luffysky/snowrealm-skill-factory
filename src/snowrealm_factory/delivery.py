@@ -78,6 +78,7 @@ def package(service, job, version, output, *, kind, expected_sha256, confirm, li
     if report['preview_sha256'] != expected_sha256: raise ValueError('stale delivery preview')
     if not callable(confirm) or confirm(json.loads(json.dumps(report))) is not True:
         raise PermissionError('explicit delivery confirmation required')
+    licensing.require('package',license_path)
     static = inspect(service, job, version)
     directory = service.store.directory(job)
     with service.store.locked(directory):

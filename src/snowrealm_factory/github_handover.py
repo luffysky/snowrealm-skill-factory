@@ -30,6 +30,7 @@ def create_handover(adapter, repository, commit, *, license_path=None, confirm=N
     proposal = {'repository': repository, 'commit': commit, 'branch': branch}
     if not callable(confirm) or confirm(dict(proposal)) is not True:
         raise PermissionError('explicit confirmation required')
+    licensing.require('handover',license_path)
     # Recheck destination after confirmation; never use an untrusted ref.
     current = adapter.repository(repository)
     if current.get('repository_full_name') != repository or current.get('visibility') != 'private' or current.get('permissions', {}).get('push') is not True:
