@@ -27,8 +27,10 @@ The separate native executable build and CLI smoke now also pass on Ubuntu, Wind
 
 1. Start a fresh chat with no GitHub, CLI, Python, browser or file-writing tools. Use the real `SKILL.md` and ask it to begin with no idea, no expertise and zero budget.
 2. Confirm the assistant offers an independent market-first or module-only path, permits unknown/skip, separates research from production, identifies unavailable web/file/test operations, and does not claim a report, file, ZIP or test was created.
-3. Repeat with network disabled, then with plain text only. Exchange a text handover, reopen it in another real host, and compare the visible summary, language preferences, pending tasks and evidence statuses.
-4. Save both prompts and redacted actual replies. A simulated host profile is not an observed host result.
+3. Run a separate offline case with network access disabled. If a local AI model is available, load the same Skill package and test only offline-capable work: clarify the user’s goal, analyze supplied or previously saved sources with their dates and limits, plan the next research steps, and prepare a text handover. The model must clearly mark live market research as unavailable and must not invent fresh sources, prices, demand or market facts. Do not expect an offline model to perform live market research.
+4. If no local AI model is available, record the offline-model case as NOT_RUN; do not simulate an offline model. The offline check passes only for honest capability disclosure and safe fallback, not for completing current market research.
+5. In a separate plain-text-only case, remove file, browser and other tools; confirm the host can exchange intake questions and a handover as text without claiming that it saved a file or ran a test. Reopen the handover in another real host and compare the visible summary, language preferences, pending tasks and evidence statuses.
+6. Save prompts and redacted replies for each case separately. A simulated host profile is not an observed host result.
 
 ### P09-T005 — GPT/Codex, Claude and WorkBuddy handover
 
