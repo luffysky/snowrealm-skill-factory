@@ -34,3 +34,8 @@ Operation probes: trusted host adapters may pass an operations mapping to launch
 ### 共用任務模式路由（SRF-MODE-ROUTE/1）
 
 以 `srf --workspace WORKSPACE mode-route --idea "產品構想"` 查詢建議模式。選用 `--references` 表示已有參考文件（非讀取證明）；`--mode DISCOVER` 等明確選擇優先於推斷。支援 DISCOVER、CREATE、REFERENCE_INTAKE、BATCH、CONVERT、UPGRADE、AUDIT、REPAIR、BENCHMARK、RELEASE、MAINTAIN。回應含下一步、第一份資源、先決條件與建議模式；不產生任務或授權。Native launch 接受 has_references / requested_mode；CLI 與 GUI Controller 共享核心。離線 HTML v1 草稿仍限自動 DISCOVER/CREATE/REFERENCE_INTAKE。進階模式實際執行與權限另外核實，所有商品生產、付費工具、發行及遠端寫入仍需各自授權。
+
+
+### 可用環境實測（P00-T006 工程驗收）
+
+P00 的 HTTPS、實際 Chromium ZIP 回讀、MCP SDK 本地 stdio 初始化／ping、GitHub 公開 metadata 讀取與預期拒絕公開交接皆有 CI 證據。MCP QA 使用獨立環境，不是購買 AI API 或把外部 AI 宿主認證為可用。實際 ChatGPT、Codex、Claude、WorkBuddy 等適配留 P04，私人儲存庫和 Owner 裝置驗收留 P09。參見 docs/evidence/P00-live-closeout.md。

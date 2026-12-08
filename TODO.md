@@ -16,11 +16,11 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 
 ## 最新工程進度總覽（每輪依固定 ID 重新計算）
 
-**38/115（33.04%）**。本輪新增驗收 P01-T001、P01-T004。
+**39/115（33.91%）**。本輪新增驗收 P00-T006；P00 工程完成。
 
 | Phase | 工程 | 已完成／總數 | 完成率 |
 |---|---|---:|---:|
-| P00 | 通用啟動 | 9/10 | 90.00% |
+| P00 | 通用啟動 | 10/10 | 100.00% |
 | P01 | 共用核心 | 9/14 | 64.29% |
 | P02 | 跨 AI 交接 | 6/11 | 54.55% |
 | P03 | 多介面 | 2/13 | 15.38% |
@@ -43,6 +43,8 @@ P00-T006 public HTTPS CLI binding: [local 448 tests + 13 Chromium groups](docs/e
 
 P00 trusted host bindings: [453 Python + 14 real Chromium groups](docs/evidence/P00-host-bindings.md). Previous main CI verified pinned HTTPS (run 48010191360); current local browser verified synthetic ZIP transfer and readback; private GitHub metadata never promotes write access. MCP external and actual AI host integrations remain open. No checkbox added.
 
+P00-T006 accepted (engineering): [actual live MCP stdio, GitHub metadata and full CI](docs/evidence/P00-live-closeout.md). Pinned HTTPS and Chromium ZIP transfer verified; actual MCP SDK session ping verified; public GitHub metadata read verified and unsafe destination rejected. Third-party host installations remain P04 and private/Owner account-device acceptance P09-T004/T005. P00 complete.
+
 ## P00 | Universal Bootstrap
 
 - [x] P00-T001 建立 Repository 並確認讀寫權限
@@ -50,7 +52,7 @@ P00 trusted host bindings: [453 Python + 14 real Chromium groups](docs/evidence/
 - [x] P00-T003 實作四種能力狀態及環境路由函式
 - [x] P00-T004 編寫八項環境路由測試案例（執行驗收另列）
 - [x] P00-T005 OS、Python、Shell、檔案讀寫探測
-- [ ] P00-T006 宿主工具、網路、下載、MCP、GitHub 權限探測：工程實作與可用環境實測；須使用 Owner 帳號或設備的驗收集中 P09-T004/T005
+- [x] P00-T006 宿主工具、網路、下載、MCP、GitHub 權限探測：工程實作與可用環境實測；須使用 Owner 帳號或設備的驗收集中 P09-T004/T005
 - [x] P00-T007 首次啟動及新手引導；首啟先載入母語語言選項；完成工程流程與各介面可執行測試，Owner 體驗驗收集中 P09-T010/T012
 - [x] P00-T008 使用者偏好與 Runtime Profile 分離保存；保存已確認語言偏好
 - [x] P00-T009 語言、成本、權限設定及重新探測；操作、商品、研究語言及市場分離
