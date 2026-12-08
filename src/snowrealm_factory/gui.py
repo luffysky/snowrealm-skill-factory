@@ -143,7 +143,7 @@ def build_window(root, controller):
             if not reason:return
             args+=['--reason',reason]
         run(*args);refresh()
-    for items in [[('建立任務',create),('重新整理',refresh),('環境偵測',lambda:run('doctor')),('匯入 MD',intake),('匯入審查 JSON',review),('批准需求',approval)],[(label,lambda c=cmd:control(c)) for label,cmd in [('開始','start'),('暫停','pause'),('恢復','resume'),('修改','revise'),('阻塞','block'),('取消','cancel')]]]:
+    for items in [[('建立任務',create),('重新整理',refresh),('環境偵測',lambda:run('doctor')),('匯入 MD',intake),('匯入審查 JSON',review),('批准需求',approval)],[(label,lambda c=cmd:control(c)) for label,cmd in [('開始','start'),('暫停','pause'),('恢復','resume'),('修改','revise'),('阻塞','block'),('送審','submit-review'),('取消','cancel')]]]:
         row=ttk.Frame(frame);row.pack(fill='x',pady=3)
         for label,fn in items:ttk.Button(row,text=label,command=safe(fn)).pack(side='left',padx=2)
     row=ttk.Frame(frame);row.pack(fill='x',pady=3)
