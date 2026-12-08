@@ -16,7 +16,7 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 
 ## 最新工程進度總覽（每輪依固定 ID 重新計算）
 
-**88/115（76.52%）**。本輪完成 P07-T002、P07-T008、P07-T009、P07-T012，P07 7/12。P00–P06 工程結案；P07-T003/T004/T005/T006/T010 仍未完成，T006 最新版 macOS 安裝排程待確認。實際獨立評審、真人/實機、真實商品及商用批准保持原 P07–P09 ID。
+**89/115（77.39%）**。本輪完成 P07-T006 工程驗收，P07 8/12。P00–P06 工程結案；P07-T003/T004/T005/T010 仍未完成。Owner 實機及正式驗收保留 P09。
 
 | Phase | 工程 | 已完成／總數 | 完成率 |
 |---|---|---:|---:|
@@ -27,7 +27,7 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 | P04 | 宿主適配 | 11/11 | 100.00% |
 | P05 | 商機探索 | 11/11 | 100.00% |
 | P06 | 商品生產 | 11/11 | 100.00% |
-| P07 | 品質實驗室 | 7/12 | 58.33% |
+| P07 | 品質實驗室 | 8/12 | 66.67% |
 | P08 | 商業交付 | 0/10 | 0.00% |
 | P09 | 正式商用驗收 | 0/12 | 0.00% |
 
@@ -215,6 +215,8 @@ Mandatory approved-case readiness at local release: [415-test evidence](docs/evi
 
 ## P07 | Quality Laboratory
 
+P07-T006 engineering acceptance: [main installation matrix](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48098449722), tested commit 55ba10ae211d9965d053d01c83c7ddd6a338c194. Six clean installations SUCCESS (Ubuntu Python 3.10–3.13, Windows and macOS 3.12). macOS job 147590884843: 69 passed, 2 desktop display tests skipped; quality capture 10/10, LOCKED_INSTALL_PASS darwin 3.12.10. Core regression run 48098449712 SUCCESS. Scope is installed runtime and targeted regression, not native GUI or Owner device/host acceptance; those remain P09-T002/T005/T011. T003/T004/T005/T010 remain open. No new code or model trial in this documentation closeout.
+
 P07-T001 engineering acceptance: [structural verification](docs/evidence/P06-P07-structural-closeout.md). Supported safe subset of Agent Skills frontmatter, stable identity, bounded manifest and duplicate-key rejection, actual local reference checks, Python AST + bytecode compilation without execution, direct import declarations, strict JSON and local Draft 2020-12 schema. No complete YAML/runtime/import-graph/semantic/rights certification; subsequent P07 testing and independent review remain open. Core and targeted tests passed. P07 3/12.
 
 P07 second engineering batch: [capture, rights, repair and release boundary evidence](docs/evidence/P07-quality-capture.md). T002/T008/T009/T012 accepted at engineering scope: real original fixed QA unit/integration/normal/error/boundary output capture and byte comparison, provenance/release rights crosscheck, historical scope-bound defect/retest and changed expectation rejection, signed entitlement/confirmation/version-bound create-only release publication. Actual output 5/5 MATCH; defective fixture 4/5 before and 5/5 after. No arbitrary source execution, independent legal/semantic/identity review, real model or commercial product claim. Core 573 tests, 16 Chromium groups, 212-file scan; current clean install 5/6 SUCCESS; install (macos-latest, 3.12) (queued/unconfirmed). T006 remains open pending current macOS plus platform acceptance review. P07 7/12; T003/T004/T005/T006/T010 remain. Fixed 115 IDs.
@@ -224,7 +226,7 @@ P07 second engineering batch: [capture, rights, repair and release boundary evid
 - [ ] P07-T003 觸發與真實任務測試（可用宿主先執行；Owner 宿主操作集中 P09-T005/T009）
 - [ ] P07-T004 同模型同工具 A/B 與重複試驗（可用模型先實測；需 Owner 帳號的實測集中 P09-T009）
 - [ ] P07-T005 免費競品基準對照（可用工具先實測；需 Owner 帳號的對照集中 P09-T009）
-- [ ] P07-T006 平台相容性與回歸測試（工程可測環境先執行；Owner 實機驗收集中 P09-T002/T005/T011）
+- [x] P07-T006 平台相容性與回歸測試（工程可測環境先執行；Owner 實機驗收集中 P09-T002/T005/T011）
 - [x] P07-T007 敏感資訊、提示注入、危險腳本及權限掃描
 - [x] P07-T008 第三方授權、來源及原創性審查
 - [x] P07-T009 失敗診斷、修復與重測
