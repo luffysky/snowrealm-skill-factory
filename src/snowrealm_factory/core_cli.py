@@ -61,6 +61,10 @@ def main(argv=None, *, confirm=None):
         if name=='research-save': q.add_argument('file',type=Path)
         if name=='research-compare': q.add_argument('left'); q.add_argument('right')
         if name=='research-promote': q.add_argument('candidate'); q.add_argument('--sha256',required=True)
+    sub.add_parser('research-portfolio')
+    q=sub.add_parser('research-brief'); q.add_argument('mode'); q.add_argument('market'); q.add_argument('language')
+    q=sub.add_parser('research-experiment'); q.add_argument('file',type=Path); q.add_argument('candidate'); q.add_argument('plan',type=Path); q.add_argument('--observations',type=Path)
+    q=sub.add_parser('economics-scenarios'); q.add_argument('file',type=Path)
     q=sub.add_parser('economics'); q.add_argument('file',type=Path)
     q=sub.add_parser('research-preview'); q.add_argument('file',type=Path)
     q=sub.add_parser('research-select'); q.add_argument('file',type=Path); q.add_argument('candidate'); q.add_argument('--sha256',required=True)
@@ -184,6 +188,19 @@ def main(argv=None, *, confirm=None):
             elif a.cmd in ('blueprint-preview','blueprint-apply'):
                 from .product_blueprint import read_proposal, prepare
                 result=prepare(service,a.job,read_proposal(a.file),expected_revision=a.revision,apply=a.cmd=='blueprint-apply',expected_sha256=getattr(a,'sha256',None),license_path=a.license)
+            elif a.cmd in ('research-portfolio','research-brief','research-experiment','economics-scenarios'):
+                from .research_tools import portfolio, brief, experiment, scenarios
+                from .product_blueprint import read_proposal
+                from .opportunity import read_record
+                if a.cmd=='research-portfolio': result=portfolio(service,license_path=a.license)
+                elif a.cmd=='research-brief': result=brief(a.mode,a.market,a.language)
+                elif a.cmd=='research-experiment':
+                    licensing.require('discover',a.license)
+                    result=experiment(read_record(a.file),a.candidate,read_proposal(a.plan),read_proposal(a.observations) if a.observations else None)
+                else:
+                    data=read_proposal(a.file)
+                    if not isinstance(data,dict) or set(data)!={'base','volumes'}: raise ValueError('invalid scenarios')
+                    result=scenarios(data['base'],data['volumes'])
             elif a.cmd=='economics':
                 from .economics import evaluate
                 with a.file.open('rb') as f: raw=f.read(65537)

@@ -102,16 +102,18 @@ P04/P05 research validation and host adapter: [workflow](docs/OPPORTUNITY-LAB.md
 
 Local research history, confirmed candidate intake and hypothetical unit economics: [evidence](docs/evidence/P05-research-pool-local.md). T006/T008/T010 and P06-T001 progressed; cross-job management and live demand validation remain open.
 
+Cross-job normalized candidate grouping, twelve mode briefs and multi-volume economics: [batch evidence](docs/evidence/P05-portfolio-acceptance.md). T002/T006/T008 accepted at core level; actual research and demand validation remain open.
+
 ## P05 | Opportunity Lab
 
 - [ ] P05-T001 無構想新手探索
-- [ ] P05-T002 十二種探索模式：市場、痛點、競品、趨勢、能力、資產、行業、職業、組合、成本、創新、客群
+- [x] P05-T002 十二種探索模式：市場、痛點、競品、趨勢、能力、資產、行業、職業、組合、成本、創新、客群
 - [x] P05-T003 市場來源、日期及證據管理；目標市場及研究語言
 - [x] P05-T004 區分銷量、排名、評論、使用量及推估
 - [ ] P05-T005 免費及付費競品與需求缺口
-- [ ] P05-T006 候選去重、商機池及歷史
+- [x] P05-T006 候選去重、商機池及歷史
 - [x] P05-T007 商機評分及未知資料處理
-- [ ] P05-T008 開發成本、維護、定價與可行性
+- [x] P05-T008 開發成本、維護、定價與可行性
 - [ ] P05-T009 Top 候選深度研究及低成本需求驗證
 - [ ] P05-T010 自主選品批准及 GO/NO-GO
 - [ ] P05-T011 無網路降級及真實研究驗收
