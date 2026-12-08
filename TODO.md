@@ -39,6 +39,8 @@ Edition and offline issuer engineering acceptance: [edition delivery, update pol
 
 Shared job store atomic publication, cross-process locks, isolated staging and portable restore: [433-test evidence](docs/evidence/P00-P01-operation-locks.md). P01-T006 accepted for cooperating local processes; full direct-entry security remains open. P00-T006 has operation-specific adapters and fixtures but actual external bindings remain open. Generated free-account compatibility is required where feasible under PRODUCT-CONTRACT; actual plan-specific validation remains pending.
 
+P01 interrupted-batch recovery: [440 Python + 13 Chromium groups in GitHub CI](docs/evidence/P01-recovery-ci.md). All ten overlay blobs match the recovery manifest; clean Linux Python 3.13 dependency installation and pip check succeeded. T002/T007/T011/T013/T014 remain open for their full criteria; no new IDs checked. P00-T006 remains next. Owner acceptance stays in P09.
+
 ## P01 | Shared Runtime Core
 
 - [ ] P01-T001 同步既有本地原型並審查公開範圍

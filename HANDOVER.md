@@ -1,22 +1,22 @@
 # SnowRealm Skill Factory | 專案接手手冊
 
-## 2026-12-08 串流中斷接續（最高優先）
+## 2026-12-08 P01 中斷批次已恢復並重新驗證（最新）
 
-已確認本輪中斷前 main 為 b4bb38410a728c3cfbb17ff249cf923ce769bd10，正式 36/115（31.30%）。本次交接只更新文件，不把未提交程式算為完成。遠端上一個完整工程驗證是 433 Python / 13 browser；本地找回的未提交批次紀錄為 440 Python OK（21.340s）/ 13 browser PASS。已讀取原始測試紀錄及核對 128 個未變動檔案的 Git blob 摘要 8d6ead259ba2c72c；本次交接未重跑測試。
+接手時 main 為 e5df54d4e160e5048d22f1d94c8ca94ca1eef71a，其父 b4bb38410a728c3cfbb17ff249cf923ce769bd10；兩者只差 HANDOVER.md。恢復 ZIP SHA256 91aa402d274b72149e0f5acf8df469882dbb9cbb2c967d3a581d91193d86fc1c；十個 overlay 檔案及三份歷史紀錄的雜湊皆吻合 manifest。GitHub blob SHA1 全部與 manifest 一致。隔離恢復 commit 9a296b5d5e3caf455a2d0694651d3c3f44a9d1e2，測試 commit 842ec584b2a509bc277d95ea66ed050c5af8bb37，僅恢復十個檔案和新增 CI。原恢復包不再需要重覆疊加。
 
-另交付使用者 SnowRealm-Factory-PENDING-P01-b4bb384.zip（SHA256 91aa402d274b72149e0f5acf8df469882dbb9cbb2c967d3a581d91193d86fc1c）。這是未提交的增量恢復包，不是完整產品。包含 overlay/ 下十個原始碼／測試／依賴檔、manifest.json 及 evidence/ 三份紀錄。若本地工作區消失，先取得最新版 main，確認無同檔衝突，再核對 manifest，將 overlay/ 疊到乾淨 repo。不要用舊工作區的 TODO/HANDOVER 或其他舊文件覆寫 main。重新跑完整回歸，再按實際驗收結果更新 TODO/HANDOVER/evidence，提交程式。若已有人提交相同變更，核對 blob 後跳過重複工作。不要聲稱這十個檔案已推送。
+GitHub Actions [run 48008802396](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48008802396) 完整成功：Ubuntu 24.04、CPython 3.13、依賴安裝及 pip check 通過；440 Python tests OK（10.088 秒）、13 Chromium browser groups PASS。初始兩次 CI 分別因漏裝 Playwright QA transitive dependencies、ubuntu-latest 指向不支援的 Ubuntu 26.04 在安裝階段失敗；已修正並重跑。證據 [P01-recovery-ci.md](docs/evidence/P01-recovery-ci.md)。本地直接 clone DNS 失敗；舊 Library 快照比 main 落後 46 commits，未用於完整回歸或覆寫。完整回歸在真實 GitHub runner 執行，非本地假報。
 
-待恢復的批次：Catalog 每次修改驗證授權、直接入口測試（真實臨時簽章、過期、跨 series、竄改）；CLI 遮蔽操作日誌與錯誤分類、audit-log；日誌失敗不誤報操作回滾；Linux/Python 3.13 八個依賴版本快照及 wheel 離線安裝記錄。版本快照非 hash lock、非跨平台乾淨安裝；完整 P01-T002/T007/T011/T013/T014 仍未正式完成。先完成該批次，然後 P00/P01/P02 收尾。避免超大工具呼叫，可按小批次核對與提交，但不要縮減工程範圍。
+正式進度仍為 36/115（31.30%）。P01-T002/T007/T011/T013/T014 均部分推進，完整條件尚未滿足：跨平台 hash lock、全部日誌／進度契約、全入口權限盤點、靜態分析及其他整合驗收仍待完成。不要將 440 測試數轉為 TODO 完成數。P00-T006 優先：實際可信宿主操作綁定、網路、下載、MCP、GitHub 權限；本次 GitHub 開發 repo 的實際分支操作不是 Factory 私有交接宿主驗收。其後依 P01、P02 原順序。Owner 專屬測試統一 P09，不新增網站／金流。
 
-新增已討論的商業方向：P08/P09 記錄商城自動發貨及合法授權碼轉接／實測（先評估預簽授權池等離線方案，不新增金流服務）；同大版本免費更新。國際和中國大陸分區營運，實際商城資格、收款、交付及權限以平台驗證為準。SnowRealm Skill 網站仍延後。此處是待實作規格，不是已通過功能。
+商業方向仍為 P08/P09 評估商城自動發貨及合法離線授權轉接、同大版本免費更新、分區營運；正式發行須人工批准，尚未完成。
 
 ## 先確認實際狀態
 
 - Repo: `luffysky/snowrealm-skill-factory`, branch `main`.
 - 以 GitHub 最新 HEAD、TODO.md 和實際程式為準。本文件不是授權或驗收證據，也可能落後於後續提交。不要假設新對話可以讀到舊工作區或記住完整歷史。
-- 本次基準 commit `641fd2416a57255e9a844b022f9b803760658c0b`，本輪完成操作探測契約、共用工作區原子發布與跨程序鎖定，並記錄生成商品的免費帳號相容原則。用 GitHub 取得實際 HEAD，避免試圖在 commit 內容內記載自身 SHA。
+- 本次工程基準為 `e5df54d4e160e5048d22f1d94c8ca94ca1eef71a`；本輪已恢復中斷批次並在隔離 GitHub runner 完成重新回歸。用 GitHub 取得實際 HEAD，避免試圖在 commit 內容內記載自身 SHA。
 - 正式工程：36/115（31.30%）。P00 9/10、P01 7/14、P02 6/11、P03 2/13、P04 1/11、P05 6/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。僅代表 TODO 中的已驗收工程項目，不等於產品可售。以 TODO 實際計數更新。
-- 最新本地驗證：433 Python tests OK、13 browser groups PASS。證據：docs/evidence/P00-P01-operation-locks.md。真實模型、平台、獨立審查與正式發行尚未完成。
+- 最新遠端驗證：440 Python tests OK、13 browser groups PASS。證據：docs/evidence/P01-recovery-ci.md；上一已提交本地驗證見 docs/evidence/P00-P01-operation-locks.md。真實模型、平台、獨立審查與正式發行尚未完成。
 
 ## 使用者已確定的方向
 
