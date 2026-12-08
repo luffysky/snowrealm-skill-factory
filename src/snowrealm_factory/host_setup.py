@@ -16,9 +16,12 @@ def negotiate(reports=None, *, verified_probes=None):
         if name not in CAPABILITIES or status not in STATUSES:
             raise ValueError("invalid capability report")
         result[name] = "REPORTED" if status == "VERIFIED" else status
-    for name, probe in (verified_probes or {}).items():
+    probes = verified_probes or {}
+    # Reject an invalid probe batch before executing any callback.
+    for name, probe in probes.items():
         if name not in CAPABILITIES or not callable(probe):
             raise ValueError("invalid probe")
+    for name, probe in probes.items():
         try:
             outcome = probe()
             if outcome is True:
@@ -61,4 +64,8 @@ def first_run(capabilities, *, idea=None, preference="auto", github_opt_in=False
             "limitations":limitations,"requires_installation":False,
             "approval_required_before_production":True,
             "language":language,"message_language":message_language,
-            "interaction":"native_forms" if capabilities.get("native_forms")=="VERIFIED" else "text"}
+            "interaction":"native_forms" if capabilities.get("native_forms")=="VERIFIED" else "text",
+            "step":"CHOOSE_PRODUCT_PATH", "choices":[{"id":"DISCOVER","label":labels[0]},
+                    {"id":"CREATE","label":labels[1]}],
+            "live_research":"AVAILABLE" if plan["can_research_live"] else "NOT_RUN",
+            "script_tests":"NOT_RUN", "production_authorized":False}

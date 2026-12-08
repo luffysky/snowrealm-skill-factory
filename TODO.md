@@ -18,6 +18,8 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 
 Owner 於 2026-12-08 明確決定：凡需要本人親自測試、使用私人帳號、設備、購買訂閱、提供真實權限或作出最終人工批准的驗收，統一集中至 P09。P00–P08 由開發方先完成程式、文件、安裝包、測試案例、自動化回歸及可用環境的實測，不得因等待 Owner 而停下可自行完成的工程。不提前要求 Owner 測試；必須由 Owner 決策才能繼續的重大安全、費用或授權問題照常列 BLOCKED，不可代替批准。可用宿主的實測與能自行完成的真實研究不可延後；缺少外部宿主、獨立評審或環境時記錄限制、實際未執行項目、可重現步驟與 P09 對應 ID。模擬測試不得宣稱真實環境 PASS。若前置工程驗收完成且原本僅剩已轉列的 Owner 操作，可勾選前置項目並附實測證據及 P09 引用；本次重排不自動勾選任何項目。維持原 115 個 ID、十個 Phase 及完整 v1.0 發行標準，不重複計數或取消任何必要驗收。P09 不得在尚有必要工程或真實驗收未完成時標記完成。
 
+P00 language-first and low-capability engineering acceptance: [420 Python + 13 browser groups](docs/evidence/P00-engineering-closeout.md). T007/T010 accepted at scoped engineering level; T006 remains open for actual host adapter operations. Owner real host/novice/mobile acceptance is retained in P09-T004/T005/T010/T012. Full i18n remains a v1.0 requirement.
+
 ## P00 | Universal Bootstrap
 
 - [x] P00-T001 建立 Repository 並確認讀寫權限
@@ -26,10 +28,10 @@ Owner 於 2026-12-08 明確決定：凡需要本人親自測試、使用私人�
 - [x] P00-T004 編寫八項環境路由測試案例（執行驗收另列）
 - [x] P00-T005 OS、Python、Shell、檔案讀寫探測
 - [ ] P00-T006 宿主工具、網路、下載、MCP、GitHub 權限探測：工程實作與可用環境實測；須使用 Owner 帳號或設備的驗收集中 P09-T004/T005
-- [ ] P00-T007 首次啟動及新手引導；首啟先載入母語語言選項；完成工程流程與各介面可執行測試，Owner 體驗驗收集中 P09-T010/T012
+- [x] P00-T007 首次啟動及新手引導；首啟先載入母語語言選項；完成工程流程與各介面可執行測試，Owner 體驗驗收集中 P09-T010/T012
 - [x] P00-T008 使用者偏好與 Runtime Profile 分離保存；保存已確認語言偏好
 - [x] P00-T009 語言、成本、權限設定及重新探測；操作、商品、研究語言及市場分離
-- [ ] P00-T010 無 GitHub、無 CLI、無 Python、純對話情境工程驗收及手機純對話測試方案；Owner 實機操作集中 P09-T004/T010
+- [x] P00-T010 無 GitHub、無 CLI、無 Python、純對話情境工程驗收及手機純對話測試方案；Owner 實機操作集中 P09-T004/T010
 
 P01-T008 core ledger implementation and local unit tests: [evidence](docs/evidence/P01-task-ledger-local.md). Interface integration and independent acceptance remain open in their respective tasks.
 

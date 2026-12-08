@@ -155,7 +155,36 @@ def build_window(root, controller):
     return frame
 
 
+def build_language_selector(root, controller, on_confirm):
+    """First-use language selection; no probes or preference writes before consent."""
+    import tkinter as tk
+    from tkinter import ttk, messagebox
+    from .locales import LANGUAGES, selector
+    import locale
+    hint = locale.getlocale()[0]
+    info = selector(hint)
+    frame = ttk.Frame(root, padding=20); frame.pack(fill='both', expand=True)
+    ttk.Label(frame, text=info['prompt']).pack(anchor='w')
+    names = {name: code for code, (name, _) in LANGUAGES.items()}
+    value = tk.StringVar(value=LANGUAGES[info['recommended']][0])
+    ttk.Combobox(frame, textvariable=value, values=list(names), state='readonly').pack(fill='x', pady=12)
+    ttk.Label(frame, text='Confirm language / 確認語言 / 确认语言').pack(anchor='w')
+    def save():
+        code, result = controller.run('setup', '--language', names[value.get()], confirm=lambda _: True)
+        if code:
+            messagebox.showerror('Setup', 'Unable to save preferences.'); return
+        frame.destroy(); on_confirm()
+    ttk.Button(frame, text='Confirm / 確認 / 确认', command=save).pack(anchor='e', pady=8)
+    return frame
+
+
 def launch(workspace,license_path=None):
     controller=Controller(workspace,license_path)
+    from .bootstrap import load_preferences
     import tkinter as tk
-    root=tk.Tk();build_window(root,controller);root.mainloop()
+    root=tk.Tk()
+    if load_preferences(controller.workspace/'profiles/preferences.json')['language_confirmed']:
+        build_window(root,controller)
+    else:
+        build_language_selector(root,controller,lambda:build_window(root,controller))
+    root.mainloop()
