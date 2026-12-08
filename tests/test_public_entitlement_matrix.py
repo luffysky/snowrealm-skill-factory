@@ -19,7 +19,7 @@ from snowrealm_factory import (licensing, acceptance, benchmark, quality_score, 
     release, portable, text_handover, github_handover)
 from snowrealm_factory.interaction import batch_preview, batch_run
 from snowrealm_factory.engineering import prepare_product
-from snowrealm_factory import production_modes, test_capture
+from snowrealm_factory import production_modes, test_capture, paired_capture, commercial_delivery
 from snowrealm_factory.discovery import report, select_review, ResearchLibrary
 from snowrealm_factory.catalog import Catalog
 from snowrealm_factory.checkpoints import Checkpoints
@@ -98,11 +98,13 @@ class PublicEntitlementMatrixTests(unittest.TestCase):
             ('record',lambda:test_capture.capture(s,'a','0.1.0',expected_sha256=sha,adapter=yes,confirm=yes,license_path=path)),
             ('record',lambda:test_capture.retest_plan(s,'a','0.1.0',{},license_path=path)),
             ('record',lambda:test_capture.compare_retest(s,'a','0.1.0',{},{},license_path=path)),
+            ('record',lambda:paired_capture.capture(s,'a','0.1.0',{},expected_sha256=sha,adapter=yes,confirm=yes,license_path=path)),
+            ('package',lambda:commercial_delivery.listing_preview(s,'a','0.1.0',{},license_path=path)),
             ('gui',lambda:Controller(root,path)),
         ]
     def deny_all(self,path,mode):
         ops=self.paid(path)
-        self.assertEqual(len(ops),51)
+        self.assertEqual(len(ops),53)
         for index,(feature,operation) in enumerate(ops):
             with self.subTest(mode=mode,feature=feature,entry=index):
                 with self.assertRaisesRegex(PermissionError,'requires a higher edition|License verification failed'):

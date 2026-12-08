@@ -69,6 +69,9 @@ class Catalog:
             raw = f.read(4 * 1048576 + 1)
         if len(raw) > 4 * 1048576 or hashlib.sha256(raw).hexdigest() != archive_sha256:
             raise ValueError('archive hash mismatch')
+        from .commercial_delivery import verify_package
+        checked=verify_package(path,expected_sha256=archive_sha256,expected_version=version,expected_kind='buyer')
+        if checked['status']!='OWNER_APPROVED_LOCAL_RELEASE': raise ValueError('catalog requires release package')
         with self._db() as db:
             db.execute('BEGIN IMMEDIATE')
             old = db.execute('SELECT * FROM releases WHERE job=? AND version=?',(job,version)).fetchone()
@@ -127,3 +130,17 @@ class Catalog:
             rows=db.execute("SELECT * FROM feedback WHERE job=? AND version=? AND status='TRIAGED' ORDER BY id",(job,version))
             return {'mode':'REPAIR','job_id':job,'base_version':version,'feedback':[dict(r) for r in rows],
                     'next':'REVIEW_REQUIREMENTS','production_authorized':False,'release_authorized':False}
+
+    def update_preview(self, job, current, target):
+        """Compare recorded stable versions; neither install nor authorize access."""
+        _match(job, JOB); _match(current, VERSION); _match(target, VERSION)
+        if '-' in current or '-' in target:
+            raise ValueError('stable versions required')
+        before=tuple(map(int,current.split('.'))); after=tuple(map(int,target.split('.')))
+        if after<=before: raise ValueError('target must be newer')
+        with self._db() as db:
+            rows={r['version']:dict(r) for r in db.execute('SELECT * FROM releases WHERE job=? AND version IN (?,?)',(job,current,target))}
+        if set(rows)!={current,target}: raise ValueError('unknown update version')
+        return {'job':job,'current':rows[current],'target':rows[target],
+                'policy':'SAME_MAJOR_UPDATE_INCLUDED' if before[0]==after[0] else 'MAJOR_UPGRADE_REVIEW',
+                'backup_required':True,'entitlement':'NOT_VERIFIED','automatic_install':False,'release_authorized':False}

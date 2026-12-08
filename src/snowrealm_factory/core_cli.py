@@ -92,6 +92,9 @@ def _parser():
     command('gui')
     command('list')
     q=command('audit-log'); q.add_argument('--limit',type=int,default=100)
+    q=command('archive-verify'); q.add_argument('file',type=Path); q.add_argument('--sha256')
+    q=command('listing-preview'); q.add_argument('job'); q.add_argument('version'); q.add_argument('file',type=Path)
+    q=command('update-preview'); q.add_argument('job'); q.add_argument('current'); q.add_argument('target')
     q=command('catalog-list'); q.add_argument('--job')
     q=command('feedback-list'); q.add_argument('job')
     q=command('feedback-add'); q.add_argument('job'); q.add_argument('version'); q.add_argument('category',choices=['bug','feature','documentation','compatibility','other']); q.add_argument('detail')
@@ -264,6 +267,16 @@ def main(argv=None, *, confirm=None):
             elif a.cmd in ('list','next'):
                 from .navigation import inventory, next_action
                 result=inventory(service) if a.cmd=='list' else next_action(service,a.job)
+            elif a.cmd=='archive-verify':
+                from .commercial_delivery import verify_package
+                result=verify_package(a.file,expected_sha256=a.sha256)
+            elif a.cmd=='listing-preview':
+                from .commercial_delivery import listing_preview
+                from .release import read_document
+                result=listing_preview(service,a.job,a.version,read_document(a.file),license_path=a.license)
+            elif a.cmd=='update-preview':
+                from .catalog import Catalog
+                result=Catalog(root,a.license).update_preview(a.job,a.current,a.target)
             elif a.cmd in ('catalog-list','feedback-list','feedback-add','feedback-transition','repair-brief'):
                 from .catalog import Catalog
                 catalog=Catalog(root,a.license)

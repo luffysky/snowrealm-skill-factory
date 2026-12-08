@@ -196,6 +196,8 @@ def release(service, job, version, inventory, envelope, key_path, fingerprint, o
                 for name in sorted(files): z.writestr(zipfile.ZipInfo(name),files[name])
             with zipfile.ZipFile(stage) as z:
                 if z.testzip() or set(z.namelist())!=set(files) or any(z.read(n)!=raw for n,raw in files.items()):raise ValueError('release readback mismatch')
+            from .commercial_delivery import verify_package
+            verify_package(stage,expected_version=version,expected_kind='buyer')
             licensing.require('package',license_path)
             # Recheck live evidence and exact review before making bytes public.
             again,_=_assess(service,job,version,inventory,envelope,key_path,fingerprint,static,checked)

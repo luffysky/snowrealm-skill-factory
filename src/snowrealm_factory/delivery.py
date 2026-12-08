@@ -1,6 +1,8 @@
 """Separated delivery packages and fail-closed release readiness. No publication."""
 import hashlib
 import json
+import os
+import tempfile
 import zipfile
 from pathlib import Path
 from . import licensing
@@ -71,7 +73,9 @@ def package(service, job, version, output, *, kind, expected_sha256, confirm, li
     """Create a clearly labeled preview ZIP. Formal release deliberately unavailable."""
     licensing.require('package', license_path)
     suffix = {'buyer':'-BUYER-DRAFT.zip','development':'-DEVELOPMENT.zip'}.get(kind)
-    output = Path(output).resolve()
+    output = Path(output)
+    if output.is_symlink(): raise ValueError('unsafe delivery output')
+    output = output.resolve()
     if not suffix or not output.name.endswith(suffix) or output.is_relative_to(service.store.root):
         raise ValueError('invalid delivery kind or output')
     report = preview(service, job, version)
@@ -102,11 +106,16 @@ def package(service, job, version, output, *, kind, expected_sha256, confirm, li
         if sum(map(len,files.values()))>4*1048576 or any(SECRET.search(raw.decode('utf-8')) for raw in files.values()):
             raise ValueError('delivery exceeds limit or contains possible secret')
         files['manifest.json'] = _json(public)
-    with output.open('xb') as f:
-        try:
-            with zipfile.ZipFile(f,'w',compression=zipfile.ZIP_STORED) as z:
+        from .commercial_delivery import verify_package
+        with tempfile.TemporaryDirectory(dir=output.parent,prefix='.delivery-stage-') as tmp:
+            stage=Path(tmp)/'delivery.zip'
+            with zipfile.ZipFile(stage,'x',compression=zipfile.ZIP_STORED) as z:
                 for name in sorted(files): z.writestr(zipfile.ZipInfo(name),files[name])
-        except BaseException:
-            f.close(); output.unlink(missing_ok=True); raise
+            verify_package(stage,expected_version=version,expected_kind=kind)
+            licensing.require('package',license_path)
+            again,*_= _snapshot(service,job,version,static)
+            if digest(again)!=expected_sha256: raise ValueError('delivery changed before publication')
+            with stage.open('r+b') as stream: os.fsync(stream.fileno())
+            os.link(stage,output)
     return {'status':public['status'],'kind':kind,'archive_sha256':hashlib.sha256(output.read_bytes()).hexdigest(),
             'files':sorted(files),'release_authorized':False}

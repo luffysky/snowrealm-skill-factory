@@ -16,7 +16,7 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 
 ## 最新工程進度總覽（每輪依固定 ID 重新計算）
 
-**89/115（77.39%）**。本輪完成 P07-T006 工程驗收，P07 8/12。P00–P06 工程結案；P07-T003/T004/T005/T010 仍未完成。Owner 實機及正式驗收保留 P09。
+**93/115（80.87%）**。本輪完成 P08-T005/T006/T007/T010 工程驗收；P07 8/12、P08 4/10。P07-T003/T004/T005/T010 仍未完成，P08-T009 部分實作。完整遠端回歸待確認；正式商品及 Owner 驗收保留 P09。
 
 | Phase | 工程 | 已完成／總數 | 完成率 |
 |---|---|---:|---:|
@@ -28,7 +28,7 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 | P05 | 商機探索 | 11/11 | 100.00% |
 | P06 | 商品生產 | 11/11 | 100.00% |
 | P07 | 品質實驗室 | 8/12 | 66.67% |
-| P08 | 商業交付 | 0/10 | 0.00% |
+| P08 | 商業交付 | 4/10 | 40.00% |
 | P09 | 正式商用驗收 | 0/12 | 0.00% |
 
 每輪以完整驗收 4–5 個待辦為目標，相關工作合批，獨立測試並行；不為湊數降低驗收條件。更新全部 Phase 完成率、受影響 Phase 的逐項 ID、測試證據、HANDOVER。外部阻塞記錄後繼續獨立項；Owner 專屬操作集中 P09。
@@ -242,16 +242,18 @@ Local release receipt, version catalog and feedback/repair brief: [lifecycle and
 
 ## P08 | Commercial Studio
 
+P07 partial and P08 scoped engineering acceptance: [observed local test evidence](docs/evidence/P07-P08-commercial-boundary.md). T005/T006/T007/T010 accepted for separated seller/buyer draft, validated deterministic ZIP and staged publication, five independently extracted DEVELOPMENT runtimes with actual ephemeral signed entitlement/ceiling verification, and formal local release integrity/owner-consent/reviewer/quality gate. No paid private asset, production key, actual independent reviewer, market release, model inference or customer entitlement claimed. P08-T009 progressed with actual ZIP receipt validation and same-major/major-upgrade preview; update retrieval/maintenance acceptance remains open. P07-T003/T004/T005 partial paired capture implementation; T010 remains open. Local targeted 81 methods passed (8 modules); full local regression timed out, initial three old arbitrary-byte catalog fixtures corrected and their five-method module rerun passed. Full remote CI not yet observed. Fixed 115 IDs; 93/115 engineering, 80.87%, P08 4/10; no new phase.
+
 - [ ] P08-T001 三語安裝、操作及排錯文件；擴充至正式支援語系
 - [ ] P08-T002 商業授權與第三方聲明
 - [ ] P08-T003 商品示範及實測報告
 - [ ] P08-T004 商城要求、上架資料及新手操作教學；獨立販售平台研究，不自動上架
-- [ ] P08-T005 客戶交付包與商城資料分離
-- [ ] P08-T006 ZIP、雜湊、版本及可重現打包
-- [ ] P08-T007 各付費版本資源與授權發行隔離工程驗收；正式 Owner 金鑰及實際商業授權操作集中 P09-T006
+- [x] P08-T005 客戶交付包與商城資料分離
+- [x] P08-T006 ZIP、雜湊、版本及可重現打包
+- [x] P08-T007 各付費版本資源與授權發行隔離工程驗收；正式 Owner 金鑰及實際商業授權操作集中 P09-T006
 - [ ] P08-T008 本地及選用 GitHub 發行
 - [ ] P08-T009 商品目錄、更新、回饋及生命週期管理
-- [ ] P08-T010 正式發行閘門及人工批准機制工程驗收；真實 Owner 發行批准集中 P09-T012（宣傳與定價後置）
+- [x] P08-T010 正式發行閘門及人工批准機制工程驗收；真實 Owner 發行批准集中 P09-T012（宣傳與定價後置）
 
 ## P09 | Production Acceptance
 

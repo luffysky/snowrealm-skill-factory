@@ -1,4 +1,4 @@
-import base64, contextlib, hashlib, io, json, tempfile, unittest
+import base64, contextlib, hashlib, io, json, tempfile, unittest, zipfile
 from pathlib import Path
 from unittest.mock import patch
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -17,7 +17,13 @@ class CoreEntryGateTests(unittest.TestCase):
         self.license=self.root/'license.json';self.issue()
         original=licensing.verify
         p=patch.object(licensing,'verify',side_effect=lambda path:original(path,self.pub));p.start();self.addCleanup(p.stop)
-        self.archive=self.root/'test-RELEASE.zip';self.archive.write_bytes(b'fixture only')
+        self.archive=self.root/'test-RELEASE.zip'
+        files={n:b'fixture only' for n in ('SKILL.md','README.md','LICENSE.md','CHANGELOG.md')}
+        manifest=dict(protocol='SRF-PACKAGE/1',version='1.0.0',kind='buyer',status='OWNER_APPROVED_LOCAL_RELEASE',release_authorized=True,
+                      files={n:dict(sha256=hashlib.sha256(b).hexdigest(),bytes=len(b)) for n,b in files.items()})
+        with zipfile.ZipFile(self.archive,'w') as z:
+            for n,b in files.items():z.writestr(n,b)
+            z.writestr('manifest.json',json.dumps(manifest))
         self.sha=hashlib.sha256(self.archive.read_bytes()).hexdigest()
     def issue(self,**overrides):
         payload=dict(product=licensing.PRODUCT,edition='creator',license_id='fixture',release_series=licensing.RELEASE_SERIES)|overrides

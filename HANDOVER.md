@@ -1,5 +1,11 @@
 # SnowRealm Skill Factory | 專案接手手冊
 
+## 2026-12-08 P07 paired capture 與 P08 商業交付第一批（最新）
+
+基準 main b3f2e43e4b1b725020c96b6b8c496814bf108530。P07 partial and P08 scoped engineering acceptance: [observed local test evidence](docs/evidence/P07-P08-commercial-boundary.md). T005/T006/T007/T010 accepted for separated seller/buyer draft, validated deterministic ZIP and staged publication, five independently extracted DEVELOPMENT runtimes with actual ephemeral signed entitlement/ceiling verification, and formal local release integrity/owner-consent/reviewer/quality gate. No paid private asset, production key, actual independent reviewer, market release, model inference or customer entitlement claimed. P08-T009 progressed with actual ZIP receipt validation and same-major/major-upgrade preview; update retrieval/maintenance acceptance remains open. P07-T003/T004/T005 partial paired capture implementation; T010 remains open. Local targeted 81 methods passed (8 modules); full local regression timed out, initial three old arbitrary-byte catalog fixtures corrected and their five-method module rerun passed. Full remote CI not yet observed. Fixed 115 IDs; 93/115 engineering, 80.87%, P08 4/10; no new phase.
+
+正式工程 93/115（80.87%），P00 10/10、P01 14/14、P02 11/11、P03 13/13、P04 11/11、P05 11/11、P06 11/11、P07 8/12、P08 4/10、P09 0/12。Owner 指示直接提交 main，不建立分支，每輪合批 4–5 項，更新全部 Phase 及各受影響 ID。下一批優先 P07-T003/T004/T005/T010 可用真實宿主/獨立評審；外部阻塞時繼續 P08-T001/T002/T003/T004/T008/T009，不能假 PASS。以下歷史記錄保留。
+
 ## 2026-12-08 P07-T006 平台工程結案（最新）
 
 P07-T006 engineering acceptance: [main installation matrix](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48098449722), tested commit 55ba10ae211d9965d053d01c83c7ddd6a338c194. Six clean installations SUCCESS (Ubuntu Python 3.10–3.13, Windows and macOS 3.12). macOS job 147590884843: 69 passed, 2 desktop display tests skipped; quality capture 10/10, LOCKED_INSTALL_PASS darwin 3.12.10. Core regression run 48098449712 SUCCESS. Scope is installed runtime and targeted regression, not native GUI or Owner device/host acceptance; those remain P09-T002/T005/T011. T003/T004/T005/T010 remain open. No new code or model trial in this documentation closeout.
@@ -211,7 +217,7 @@ GitHub Actions [run 48008802396](https://github.com/luffysky/snowrealm-skill-fac
 - Repo: `luffysky/snowrealm-skill-factory`, branch `main`.
 - 以 GitHub 最新 HEAD、TODO.md 和實際程式為準。本文件不是授權或驗收證據，也可能落後於後續提交。不要假設新對話可以讀到舊工作區或記住完整歷史。
 - 本次工程基準為 750d6cd65ef2f1587a45437ab7466db878770238；P07 已驗收程式 4be113ce56f7ed36725450ce09bcb32f9281375f，實際 HEAD 以 GitHub 為準。
-- 正式工程：89/115（77.39%）。P00 10/10、P01 14/14、P02 11/11、P03 13/13、P04 11/11、P05 11/11、P06 11/11、P07 8/12、P08 0/10、P09 0/12。
+- 正式工程：93/115（80.87%）。P00 10/10、P01 14/14、P02 11/11、P03 13/13、P04 11/11、P05 11/11、P06 11/11、P07 8/12、P08 4/10、P09 0/12。
 - 最新已確認遠端驗證：573 Python、16 Chromium、212-file public gate、Ruff、最新版安裝 5/6 SUCCESS; install (macos-latest, 3.12) (queued/unconfirmed)；實際原創 5 cases、缺陷修復及權利一致性。證據 docs/evidence/P07-quality-capture.md。
 
 ## 使用者已確定的方向
@@ -237,7 +243,7 @@ GitHub Actions [run 48008802396](https://github.com/luffysky/snowrealm-skill-fac
 
 ## 下一批工作（以 TODO 為準）
 
-1. P00–P06 工程結案；P07 8/12，T006 工程結案，接續 T003/T004/T005/T010 可用宿主實際觸發/任務、同模型同工具重複比較、免費競品及獨立評審工程。不能用 synthetic 代替真實模型或真人。
+1. P00–P06 工程結案；P07 8/12，T006 工程結案，T003/T004/T005/T010 仍 open；P08 已完成四項工程，繼續未完成項 可用宿主實際觸發/任務、同模型同工具重複比較、免費競品及獨立評審工程。不能用 synthetic 代替真實模型或真人。
 2. P08/P09 按固定 ID，真實權利、真人評審、首款實際商品、帳號/實機、正式金鑰與批准不可取消。未驗收的外部環境明確 NOT_RUN。
 3. 每輪更新完整 TODO、HANDOVER、測試及 GitHub，不新增 Phase、網站、金流或行銷素材。
 

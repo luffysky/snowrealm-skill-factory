@@ -25,3 +25,8 @@ Linux Python 3.13.5: `xvfb-run -a env PYTHONPATH=src python -m unittest discover
 ## P01 application-layer acceptance
 
 Current paid public services use shared entitlement checks. JobStore public lifecycle controls cannot enter production; canonical production service verifies the current approved scope and entitlement. Confirmation-based paid operations recheck entitlement. Read-only planning and validation remain intentionally available without production authority. Local code is not DRM. New paid services must extend the current test inventory. See docs/evidence/P01-core-closeout.md. Real owner keys and formal release remain pending.
+
+
+## P08-T007 scoped edition isolation acceptance
+
+Five separate pinned DEVELOPMENT archives were built, extracted to independent temporary directories, and each executed in its own Python process using its packaged issuer public key and a real ephemeral Ed25519 Enterprise fixture signature. Every feature was evaluated through the packaged policy: effective edition exactly matched the package ceiling, all higher features were denied. Shared new commercial_delivery/paired_capture modules included in the explicit host-file allowlist. Existing no-key/no-private-assets, deterministic ZIP and wrong-fingerprint negative tests retained. This is engineering-only isolation of distributed policies, not DRM or a sale-ready package; no production issuer key, paid private asset or real customer license. Owner key custody, final five commercial ZIPs and buyer authorization remain P09-T006/T012. See [evidence](evidence/P07-P08-commercial-boundary.md).

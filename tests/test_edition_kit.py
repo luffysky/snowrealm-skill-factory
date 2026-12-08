@@ -1,4 +1,4 @@
-import base64, hashlib, json, sys, tempfile, unittest, zipfile
+import base64, hashlib, json, os, subprocess, sys, tempfile, unittest, zipfile
 from pathlib import Path
 from unittest.mock import patch
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -70,3 +70,24 @@ class EditionTests(unittest.TestCase):
         with self.assertRaises(PermissionError):L.effective_edition('enterprise')
         self.policy.unlink();self.policy.symlink_to(self.pub)
         with self.assertRaises(PermissionError):L.effective_edition('enterprise')
+
+    def test_five_isolated_runtime_archives_real_signed_entitlements(self):
+        fp=hashlib.sha256(self.key.public_key().public_bytes(Encoding.Raw,PublicFormat.Raw)).hexdigest()
+        self.issue(edition='enterprise')
+        probe="""import json,sys
+from snowrealm_factory import licensing as L
+from snowrealm_factory import commercial_delivery, paired_capture
+edition=L.effective_edition(L.verify(sys.argv[1])['edition'])
+allowed=[]
+for feature in L.FEATURES:
+    try: L.require(feature,sys.argv[1]); allowed.append(feature)
+    except PermissionError: pass
+print(json.dumps({'edition':edition,'allowed':sorted(allowed)}))
+"""
+        for edition,level in L.LEVELS.items():
+            target=self.root/f'{edition}-pinned-DEVELOPMENT.zip'; dest=self.root/edition
+            build(edition,target,issuer_public_key=self.pub,issuer_fingerprint=fp)
+            with zipfile.ZipFile(target) as z:z.extractall(dest)
+            env={**os.environ,'PYTHONPATH':str(dest/'src')}
+            output=subprocess.run([sys.executable,'-c',probe,str(self.license)],cwd=dest,env=env,capture_output=True,text=True,check=True,timeout=20)
+            self.assertEqual(json.loads(output.stdout),{'edition':edition,'allowed':sorted(k for k,v in L.FEATURES.items() if v<=level)})
