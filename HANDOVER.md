@@ -1,5 +1,15 @@
 # SnowRealm Skill Factory | 專案接手手冊
 
+## 2026-12-08 串流中斷接續（最高優先）
+
+已確認本輪中斷前 main 為 b4bb38410a728c3cfbb17ff249cf923ce769bd10，正式 36/115（31.30%）。本次交接只更新文件，不把未提交程式算為完成。遠端上一個完整工程驗證是 433 Python / 13 browser；本地找回的未提交批次紀錄為 440 Python OK（21.340s）/ 13 browser PASS。已讀取原始測試紀錄及核對 128 個未變動檔案的 Git blob 摘要 8d6ead259ba2c72c；本次交接未重跑測試。
+
+另交付使用者 SnowRealm-Factory-PENDING-P01-b4bb384.zip（SHA256 91aa402d274b72149e0f5acf8df469882dbb9cbb2c967d3a581d91193d86fc1c）。這是未提交的增量恢復包，不是完整產品。包含 overlay/ 下十個原始碼／測試／依賴檔、manifest.json 及 evidence/ 三份紀錄。若本地工作區消失，先取得最新版 main，確認無同檔衝突，再核對 manifest，將 overlay/ 疊到乾淨 repo。不要用舊工作區的 TODO/HANDOVER 或其他舊文件覆寫 main。重新跑完整回歸，再按實際驗收結果更新 TODO/HANDOVER/evidence，提交程式。若已有人提交相同變更，核對 blob 後跳過重複工作。不要聲稱這十個檔案已推送。
+
+待恢復的批次：Catalog 每次修改驗證授權、直接入口測試（真實臨時簽章、過期、跨 series、竄改）；CLI 遮蔽操作日誌與錯誤分類、audit-log；日誌失敗不誤報操作回滾；Linux/Python 3.13 八個依賴版本快照及 wheel 離線安裝記錄。版本快照非 hash lock、非跨平台乾淨安裝；完整 P01-T002/T007/T011/T013/T014 仍未正式完成。先完成該批次，然後 P00/P01/P02 收尾。避免超大工具呼叫，可按小批次核對與提交，但不要縮減工程範圍。
+
+新增已討論的商業方向：P08/P09 記錄商城自動發貨及合法授權碼轉接／實測（先評估預簽授權池等離線方案，不新增金流服務）；同大版本免費更新。國際和中國大陸分區營運，實際商城資格、收款、交付及權限以平台驗證為準。SnowRealm Skill 網站仍延後。此處是待實作規格，不是已通過功能。
+
 ## 先確認實際狀態
 
 - Repo: `luffysky/snowrealm-skill-factory`, branch `main`.
