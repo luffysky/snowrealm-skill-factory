@@ -56,3 +56,17 @@ def launch(host, *, confirmed_language=None, locale_hint=None, **kwargs):
     if 'language' in kwargs:
         raise ValueError('use confirmed_language')
     return start(host, language=choose(confirmed_language), **kwargs)
+
+
+def native_entry(host, *, confirmed_language=None, locale_hint=None, message=None,
+                 module=None, interaction='guided', profile=None, **trusted_probe_options):
+    """Native presentation follows actual trusted capability probes, not imported claims."""
+    from .interaction import native_turn
+    if confirmed_language is None:
+        return launch(host,locale_hint=locale_hint)
+    view=native_turn(language=confirmed_language,message=message,module=module,
+                     interaction=interaction,profile=profile)
+    plan=launch(host,confirmed_language=confirmed_language,
+                requested_module=view.get('route',{}).get('module'),**trusted_probe_options)
+    return {**view,'host':host,'presentation':'native_forms' if plan['capabilities']['native_forms']=='VERIFIED' else 'text',
+            'capabilities':plan['capabilities'],'host_acceptance':'NOT_RUN'}

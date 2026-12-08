@@ -17,6 +17,7 @@ from snowrealm_factory.gui import Controller
 from snowrealm_factory.interaction import (native_turn, form, execute_form, optional_profile,
     read_batch, batch_preview, batch_run, ModuleSessions, menu)
 from snowrealm_factory.locales import LANGUAGES
+from snowrealm_factory.host_adapter import native_entry
 from snowrealm_factory.intake_service import IntakeService
 from snowrealm_factory.protocol import dispatch
 from snowrealm_factory.navigation import ledger_snapshot
@@ -48,7 +49,10 @@ class InterfaceAcceptance(unittest.TestCase):
         self.assertEqual(native_turn(hint='ja',profile={'invalid':1})['step'],'SELECT_LANGUAGE')
         for code in LANGUAGES:
             r=menu(code)
-            self.assertEqual(len(r['modules']),13)
+            self.assertEqual(len(r['modules']),13);self.assertEqual(r['module_label_language'],code)
+            self.assertEqual(len(r['optional_questions']),6)
+            self.assertTrue(all(not q['required'] for q in r['optional_questions']))
+            self.assertEqual(native_turn(language=code,message=r['modules'][0]['label'])['route']['module'],'market-research')
             self.assertEqual(r['direction'],'rtl' if code=='ar' else 'ltr')
             self.assertEqual([a['id'] for a in r['optional_answers']],['UNKNOWN','NONE','SKIPPED','SELF_REPORTED'])
         for module in MODULE_ROUTES:
@@ -182,3 +186,41 @@ class InterfaceAcceptance(unittest.TestCase):
         self.assertEqual(code,0);self.assertEqual(r['step'],'SELECT_LANGUAGE')
         self.assertEqual(r['recommended'],'ar')
         self.assertEqual(self.call('native-turn','--language','en','--module','pricing')[1]['route']['module'],'pricing')
+
+    def test_native_observed_forms_only(self):
+        calls=[]
+        r=native_entry('other',locale_hint='ar',probes={'native_forms':lambda:calls.append(1) or True})
+        self.assertEqual(r['step'],'SELECT_LANGUAGE');self.assertEqual(calls,[])
+        r=native_entry('other',confirmed_language='ar',module='pricing',reports={'native_forms':'VERIFIED'})
+        self.assertEqual(r['presentation'],'text');self.assertEqual(r['capabilities']['native_forms'],'REPORTED')
+        r=native_entry('other',confirmed_language='ar',module='pricing',probes={'native_forms':lambda:calls.append(1) or True})
+        self.assertEqual(r['presentation'],'native_forms');self.assertEqual(calls,[1])
+        self.assertFalse(r['route']['production_authorized']);self.assertEqual(r['host_acceptance'],'NOT_RUN')
+
+    @unittest.skipUnless(os.environ.get('DISPLAY'),'display unavailable')
+    def test_actual_desktop_session_form(self):
+        import tkinter as tk
+        from tkinter import ttk
+        from snowrealm_factory.gui import build_window
+        root=tk.Tk()
+        def walk(w):
+            yield w
+            for child in w.winfo_children():yield from walk(child)
+        try:
+            frame=build_window(root,Controller(self.root,self.license));root.update()
+            tabs=next(w for w in walk(frame) if isinstance(w,ttk.Notebook));tabs.select(1);root.update()
+            panel=frame.nametowidget(tabs.tabs()[1])
+            group=next(w for w in walk(panel) if isinstance(w,ttk.Combobox) and 'sessions' in w['values'])
+            group.set('sessions');group.event_generate('<<ComboboxSelected>>');root.update()
+            command=next(w for w in walk(panel) if isinstance(w,ttk.Combobox) and 'module-open' in w['values'])
+            command.set('module-open');command.event_generate('<<ComboboxSelected>>');root.update()
+            combos=[w for w in walk(panel) if isinstance(w,ttk.Combobox)]
+            mod=next(w for w in combos if w not in (group,command) and 'pricing' in w['values'] and w.get()=='')
+            mod.set('pricing')
+            entry=next(w for w in walk(panel) if isinstance(w,ttk.Entry) and not isinstance(w,ttk.Combobox))
+            entry.insert(0,'en')
+            next(w for w in walk(panel) if isinstance(w,ttk.Button) and w['text']=='執行操作').invoke();root.update()
+            result=json.loads(next(w for w in walk(panel) if isinstance(w,tk.Text)).get('1.0','end'))
+            self.assertEqual(result['module'],'pricing');self.assertEqual(result['status'],'ACTIVE')
+            self.assertFalse(result['production_authorized']);self.assertEqual(list((self.root/'jobs').iterdir()),[])
+        finally:root.destroy()

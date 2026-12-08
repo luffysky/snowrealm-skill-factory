@@ -54,6 +54,35 @@ MODULE_NAMES = {
     'en': ('Market research','Opportunity discovery','Competitor analysis','Demand gaps','Commercial assessment','Pricing','Quality','Repair','Upgrade','Convert','Packaging','Marketplace research','Maintenance'),
     'zh-TW': ('市場研究','商機探索','競品分析','需求缺口','商業化評估','定價','品質驗證','修復','升級','轉換','交付包','販售平台研究','商品維護'),
     'zh-CN': ('市场研究','商机探索','竞品分析','需求缺口','商业化评估','定价','质量验证','修复','升级','转换','交付包','销售平台研究','商品维护'),
+    'ja': ('市場調査','事業機会探索','競合分析','需要のギャップ','商業化評価','価格設定','品質検証','修復','アップグレード','変換','納品パッケージ','販売先調査','製品保守'),
+    'ko': ('시장 조사','기회 탐색','경쟁 분석','수요 격차','사업화 평가','가격 설정','품질 검증','복구','업그레이드','변환','납품 패키지','판매 플랫폼 조사','제품 유지관리'),
+    'es': ('Investigación de mercado','Explorar oportunidades','Análisis de competidores','Brechas de demanda','Evaluación comercial','Precios','Calidad','Reparación','Actualización','Conversión','Paquete de entrega','Plataformas de venta','Mantenimiento'),
+    'pt': ('Pesquisa de mercado','Explorar oportunidades','Análise de concorrentes','Lacunas de demanda','Avaliação comercial','Preços','Qualidade','Reparo','Atualização','Conversão','Pacote de entrega','Plataformas de venda','Manutenção'),
+    'fr': ('Étude de marché','Recherche d’opportunités','Analyse concurrentielle','Besoins non satisfaits','Évaluation commerciale','Tarification','Qualité','Réparation','Mise à niveau','Conversion','Dossier de livraison','Plateformes de vente','Maintenance'),
+    'de': ('Marktforschung','Chancenanalyse','Wettbewerbsanalyse','Nachfragelücken','Kommerzielle Bewertung','Preisgestaltung','Qualität','Reparatur','Upgrade','Konvertierung','Lieferpaket','Verkaufsplattformen','Wartung'),
+    'id': ('Riset pasar','Pencarian peluang','Analisis pesaing','Kesenjangan permintaan','Evaluasi komersial','Penetapan harga','Kualitas','Perbaikan','Peningkatan','Konversi','Paket penyerahan','Platform penjualan','Pemeliharaan'),
+    'vi': ('Nghiên cứu thị trường','Khám phá cơ hội','Phân tích đối thủ','Khoảng trống nhu cầu','Đánh giá thương mại','Định giá','Chất lượng','Sửa lỗi','Nâng cấp','Chuyển đổi','Gói bàn giao','Nền tảng bán hàng','Bảo trì'),
+    'th': ('วิจัยตลาด','ค้นหาโอกาส','วิเคราะห์คู่แข่ง','ช่องว่างความต้องการ','ประเมินเชิงพาณิชย์','กำหนดราคา','ตรวจคุณภาพ','แก้ไข','อัปเกรด','แปลง','แพ็กเกจส่งมอบ','วิจัยแพลตฟอร์มขาย','บำรุงรักษา'),
+    'hi': ('बाज़ार अनुसंधान','अवसर खोज','प्रतिस्पर्धी विश्लेषण','मांग की कमी','व्यावसायिक मूल्यांकन','मूल्य निर्धारण','गुणवत्ता','सुधार','अपग्रेड','रूपांतरण','डिलीवरी पैकेज','बिक्री प्लेटफ़ॉर्म','रखरखाव'),
+    'ar': ('أبحاث السوق','استكشاف الفرص','تحليل المنافسين','فجوات الطلب','التقييم التجاري','التسعير','الجودة','الإصلاح','الترقية','التحويل','حزمة التسليم','منصات البيع','الصيانة'),
+    'ru': ('Исследование рынка','Поиск возможностей','Анализ конкурентов','Пробелы спроса','Коммерческая оценка','Ценообразование','Качество','Исправление','Обновление','Преобразование','Пакет поставки','Площадки продаж','Сопровождение'),
+}
+QUESTION_NAMES = {
+    'en': ('Interests','Daily life','Experience','Skills','Existing assets','Problems encountered'),
+    'zh-TW': ('興趣','日常生活','經驗','技能','既有素材','遇過的問題'),
+    'zh-CN': ('兴趣','日常生活','经验','技能','已有素材','遇过的问题'),
+    'ja': ('興味','日常生活','経験','技能','既存素材','困ったこと'),
+    'ko': ('관심사','일상생활','경험','기술','기존 자료','겪은 문제'),
+    'es': ('Intereses','Vida diaria','Experiencia','Habilidades','Recursos existentes','Problemas encontrados'),
+    'pt': ('Interesses','Vida diária','Experiência','Habilidades','Recursos existentes','Problemas encontrados'),
+    'fr': ('Intérêts','Vie quotidienne','Expérience','Compétences','Ressources existantes','Problèmes rencontrés'),
+    'de': ('Interessen','Alltag','Erfahrung','Fähigkeiten','Vorhandene Ressourcen','Erlebte Probleme'),
+    'id': ('Minat','Kehidupan sehari-hari','Pengalaman','Keterampilan','Aset yang ada','Masalah yang dialami'),
+    'vi': ('Sở thích','Cuộc sống hằng ngày','Kinh nghiệm','Kỹ năng','Tài nguyên sẵn có','Vấn đề từng gặp'),
+    'th': ('ความสนใจ','ชีวิตประจำวัน','ประสบการณ์','ทักษะ','ทรัพยากรที่มี','ปัญหาที่เคยพบ'),
+    'hi': ('रुचियाँ','दैनिक जीवन','अनुभव','कौशल','उपलब्ध संसाधन','सामने आई समस्याएँ'),
+    'ar': ('الاهتمامات','الحياة اليومية','الخبرة','المهارات','الموارد المتاحة','المشكلات التي واجهتها'),
+    'ru': ('Интересы','Повседневная жизнь','Опыт','Навыки','Имеющиеся ресурсы','Возникшие проблемы'),
 }
 # Exact aliases only. A real AI host interprets other natural-language requests
 # and proposes a stable module ID for user confirmation.
@@ -68,12 +97,13 @@ INTENTS = {
 
 def menu(language):
     language=choose(language);labels=LABELS[language]
-    names=MODULE_NAMES.get(language,MODULE_NAMES['en'])
+    names=MODULE_NAMES[language]
     return {'language':language,'direction':'rtl' if language=='ar' else 'ltr',
-            'prompt':labels[0],'module_label_language':language if language in MODULE_NAMES else 'en',
+            'prompt':labels[0],'module_label_language':language,
             'modules':[{'id':m,'label':name} for m,name in zip(MODULE_ROUTES,names)],
             'completion_actions':[{'id':a,'label':label} for a,label in zip(ACTIONS,labels[3:7])],
             'optional_answers':[{'id':a,'label':label} for a,label in zip(ANSWERS,labels[7:11])],
+            'optional_questions':[{'id':q,'label':label,'required':False} for q,label in zip(QUESTIONS,QUESTION_NAMES[language])],
             'production_authorized':False}
 
 
@@ -97,7 +127,9 @@ def native_turn(*, language=None, hint=None, message=None, module=None, interact
     language=choose(language)
     if interaction not in MODES or type(native_forms) is not bool: raise ValueError('invalid interaction')
     if message is not None and (not isinstance(message,str) or len(message)>20000): raise ValueError('invalid message')
-    selected=module if module is not None else INTENTS.get((message or '').strip().casefold())
+    phrase=(message or '').strip().casefold()
+    names={label.casefold():key for key,label in zip(MODULE_ROUTES,MODULE_NAMES[language])}
+    selected=module if module is not None else INTENTS.get(phrase,names.get(phrase,phrase if phrase in MODULE_ROUTES else None))
     info=menu(language)
     if selected is None:
         return {**info,'step':'SELECT_MODULE','interaction':interaction,'presentation':'native_forms' if native_forms else 'text',

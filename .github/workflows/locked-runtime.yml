@@ -11,6 +11,9 @@ on:
       - 'src/snowrealm_factory/github_handover.py'
       - 'tests/locked_install_smoke.py'
       - 'tests/test_p02_transfer_acceptance.py'
+      - 'src/snowrealm_factory/interaction.py'
+      - 'src/snowrealm_factory/host_adapter.py'
+      - 'tests/test_interface_acceptance.py'
       - 'pyproject.toml'
       - '.github/workflows/locked-runtime.yml'
   pull_request:
@@ -23,6 +26,9 @@ on:
       - 'src/snowrealm_factory/github_handover.py'
       - 'tests/locked_install_smoke.py'
       - 'tests/test_p02_transfer_acceptance.py'
+      - 'src/snowrealm_factory/interaction.py'
+      - 'src/snowrealm_factory/host_adapter.py'
+      - 'tests/test_interface_acceptance.py'
       - 'pyproject.toml'
       - '.github/workflows/locked-runtime.yml'
   workflow_dispatch:
