@@ -31,8 +31,9 @@ def main(argv=None, *, confirm=None):
     p.add_argument('--workspace',type=Path,required=True)
     p.add_argument('--license',type=Path)
     sub=p.add_subparsers(dest='cmd',required=True)
-    sub.add_parser('doctor')
-    sub.add_parser('env')
+    for name in ('doctor', 'env'):
+        q=sub.add_parser(name)
+        q.add_argument('--network', action='store_true', help='Opt-in public HTTPS fixture check (no account required)')
     q=sub.add_parser('language-options'); q.add_argument('--hint')
     sub.add_parser('config')
     q=sub.add_parser('setup')
@@ -118,7 +119,7 @@ def main(argv=None, *, confirm=None):
             from .gui import launch
             launch(root,a.license); return _finish(root,a.cmd,{'ok':True},emit=False)
         if a.cmd=='audit-log': result={'events':AuditStore(root/'logs').recent(a.limit),'authority':'LOCAL_HISTORY_ONLY'}
-        elif a.cmd in ('doctor','env'): result=setup(root,load_preferences(root/'profiles/preferences.json'))
+        elif a.cmd in ('doctor','env'): result=setup(root,load_preferences(root/'profiles/preferences.json'),network_probe=a.network)
         elif a.cmd=='language-options':
             from .locales import selector
             result=selector(a.hint)

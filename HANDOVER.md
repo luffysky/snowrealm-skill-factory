@@ -1,6 +1,12 @@
 # SnowRealm Skill Factory | 專案接手手冊
 
-## 2026-12-08 P01 中斷批次已恢復並重新驗證（最新）
+## 2026-12-08 P00-T006：本地 CLI 的真實 HTTPS 綁定（最新）
+
+基準 main 08af6577dbdeaa2d113c376c6549b142b173499c，main [run 48009189539](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48009189539) 已成功。透過 CI source archive 取得完整基準檔案；本次新增 doctor / env --network 明確選用的公共 HTTPS fixture 實際讀取，預設不連網、不使用 GitHub 帳號或 API。固定完整網址及 SHA-256、TLS 憑證/hostname 驗證、無轉址、連線/讀取 timeout 5 秒及讀取上限 65536 bytes；阻擋或雜湊不符保持 UNKNOWN，無自動重試或敏感錯誤輸出。runtime.probe_scope 明示只證明固定 fixture 讀取，不代表搜尋能力、付費 API 或其他宿主權限。
+
+Linux 本地完整回歸：448 Python tests OK（25.839 秒），13 Chromium groups PASS，新增 8 測試；本地真實網路檢查結果 UNKNOWN（非 PASS）。證據 [P00-network-binding.md](docs/evidence/P00-network-binding.md)。另將實際檢查加入 CI；依 GitHub Actions 該次執行結果另作驗收紀錄，不以 mock 當真實連線。P00-T006 尚未勾選：外部宿主 MCP、下載、私有 GitHub 交接之真實綁定驗收仍須完成；Owner 帳號/設備統一 P09。正式進度 36/115（31.30%），沒有重覆計數。下一批保持 P00-T006 → P01 未完成項 → P02 順序；不新增網站、金流或強制外部帳號。
+
+## 2026-12-08 P01 中斷批次已恢復並重新驗證
 
 接手時 main 為 e5df54d4e160e5048d22f1d94c8ca94ca1eef71a，其父 b4bb38410a728c3cfbb17ff249cf923ce769bd10；兩者只差 HANDOVER.md。恢復 ZIP SHA256 91aa402d274b72149e0f5acf8df469882dbb9cbb2c967d3a581d91193d86fc1c；十個 overlay 檔案及三份歷史紀錄的雜湊皆吻合 manifest。GitHub blob SHA1 全部與 manifest 一致。隔離恢復 commit 9a296b5d5e3caf455a2d0694651d3c3f44a9d1e2，測試 commit 842ec584b2a509bc277d95ea66ed050c5af8bb37，僅恢復十個檔案和新增 CI。原恢復包不再需要重覆疊加。
 

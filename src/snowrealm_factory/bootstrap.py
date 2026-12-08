@@ -1,4 +1,4 @@
-"""Explicit, non-networked environment probes and portable preferences."""
+"""Local-first environment probes and portable preferences."""
 import json
 import os
 import platform
@@ -105,13 +105,20 @@ def load_preferences(path):
     path = Path(path)
     return preferences(json.loads(path.read_text(encoding='utf-8'))) if path.exists() else preferences()
 
-def setup(workspace, values=None, reports=None):
+def setup(workspace, values=None, reports=None, *, network_probe=False):
+    if type(network_probe) is not bool:
+        raise ValueError('network probe must be explicitly enabled')
     p = preferences(values); runtime = probe(workspace)
     # Host assertions are not proof. Only an independently exercised adapter may promote them.
     for key, value in (reports or {}).items():
         if key not in HOST_CAPABILITIES or value not in STATUSES:
             raise ValueError('invalid host report')
         runtime['capabilities'][key] = 'REPORTED' if value == 'VERIFIED' else value
+    if network_probe:
+        from .host_probes import probe_operations, public_network_probe
+        statuses, _ = probe_operations({'network': public_network_probe})
+        runtime['capabilities'].update(statuses)
+        runtime['probe_scope'] = {'network': 'PINNED_PUBLIC_HTTPS_FIXTURE_ONLY'}
     return {'preferences': p, 'runtime': runtime,
             'route': route(runtime['capabilities'], p['interface'], p['github_opt_in'])}
 

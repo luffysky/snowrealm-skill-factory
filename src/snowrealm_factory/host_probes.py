@@ -3,9 +3,11 @@
 No credentials, paid API calls, publication, or unapproved remote writes.
 """
 import hashlib
+import http.client
 import io
 import re
 import secrets
+import ssl
 import zipfile
 from urllib.parse import urlsplit
 
@@ -14,6 +16,35 @@ OPERATIONS = frozenset({'network', 'archive_download', 'mcp', 'github_write'})
 REPO = re.compile(r'[A-Za-z0-9-]+/[A-Za-z0-9_.-]+')
 SHA256 = re.compile(r'[a-f0-9]{64}')
 LIMIT = 65536
+# Public, immutable, product-owned fixture. No job data or user-supplied URL
+# enters this request. A blocked endpoint means UNKNOWN, not global offline.
+PUBLIC_FIXTURE_URL = ('https://raw.githubusercontent.com/luffysky/snowrealm-skill-factory/'
+                      'e5df54d4e160e5048d22f1d94c8ca94ca1eef71a/README.md')
+PUBLIC_FIXTURE_SHA256 = '4113a57c822e7fd77910ead889f5dd3dc45e970b3e4418db070eda5de902c945'
+
+
+def fetch_public_fixture(url, limit):
+    """One explicit HTTPS GET; verify TLS, no redirect or credentials."""
+    if url != PUBLIC_FIXTURE_URL or type(limit) is not int or not 0 < limit <= LIMIT:
+        raise ValueError('fixture outside allowlist')
+    parsed = urlsplit(PUBLIC_FIXTURE_URL)
+    conn = http.client.HTTPSConnection(parsed.hostname, port=443, timeout=5,
+                                       context=ssl.create_default_context())
+    try:
+        conn.request('GET', parsed.path, headers={'Accept': 'text/plain', 'Connection': 'close',
+                                                  'User-Agent': 'SnowRealm-Factory-Probe/1'})
+        with conn.getresponse() as response:
+            if response.status != 200:
+                return None
+            raw = response.read(limit + 1)
+            return raw if len(raw) <= limit else None
+    finally:
+        conn.close()
+
+
+def public_network_probe():
+    """Only the pinned fixture read is proven; not search or paid API access."""
+    return network_read(fetch_public_fixture, PUBLIC_FIXTURE_URL, PUBLIC_FIXTURE_SHA256)
 
 
 def network_read(fetch, url, expected_sha256):

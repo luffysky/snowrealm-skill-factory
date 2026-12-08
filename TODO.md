@@ -20,6 +20,8 @@ Owner 於 2026-12-08 明確決定：凡需要本人親自測試、使用私人�
 
 P00 language-first and low-capability engineering acceptance: [420 Python + 13 browser groups](docs/evidence/P00-engineering-closeout.md). T007/T010 accepted at scoped engineering level; T006 remains open for actual host adapter operations. Owner real host/novice/mobile acceptance is retained in P09-T004/T005/T010/T012. Full i18n remains a v1.0 requirement.
 
+P00-T006 public HTTPS CLI binding: [local 448 tests + 13 Chromium groups](docs/evidence/P00-network-binding.md). Explicit network opt-in; fixed fixture and digest; local live result UNKNOWN, remaining host bindings open. No extra checkbox completed.
+
 ## P00 | Universal Bootstrap
 
 - [x] P00-T001 建立 Repository 並確認讀寫權限

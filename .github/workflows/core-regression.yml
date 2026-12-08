@@ -25,6 +25,10 @@ jobs:
           sudo apt-get install -y xvfb python3-tk
       - name: Python regression
         run: xvfb-run -a env PYTHONPATH=src python -m unittest discover -s tests -v
+      - name: Optional live public HTTPS fixture probe
+        run: |
+          timeout 25s python -m snowrealm_factory.core_cli --workspace "$RUNNER_TEMP/srf-network-probe" doctor --network > "$RUNNER_TEMP/srf-network.json"
+          python -c "import json,sys; d=json.load(open(sys.argv[1])); r=d['runtime']; print('network_fixture_status='+r['capabilities']['network']); print('scope='+r['probe_scope']['network'])" "$RUNNER_TEMP/srf-network.json"
       - name: Install Chromium
         run: |
           python -m playwright install --with-deps chromium

@@ -19,3 +19,8 @@ AI Native uses host_adapter.launch with a confirmed language, or returns the 15-
 A host probe callback is trusted adapter code, not an imported claim. Invalid batches are rejected before any callback runs. The launch adapter skips GitHub write-capability probes unless GitHub is opted into; opt-in alone is not permission to write. A callback must check the particular authorized operation and destination without unauthorized side effects. No actual third-party adapter integration is certified by the callback tests. A text-only launch exposes DISCOVER/CREATE choices, does not require installation, and labels unavailable research and script tests NOT_RUN. Keep native dialogue, copyable text and explicit limitations; never infer actual file persistence or release. Owner-device, account and novice acceptance is consolidated in P09; P00-T006 actual host adapter work remains open.
 
 Operation probes: trusted host adapters may pass an operations mapping to launch. Network fixture reads require a known digest and host-enforced endpoint allowlist/limits; archive transfer checks returned bytes; MCP ping checks request identity; private GitHub permission metadata is REPORTED at most. No automatic remote write is performed, and no generic callback or account name is proof of actual host acceptance. See docs/evidence/P00-P01-operation-locks.md for fixture coverage and limitations.
+
+
+### 選用網路探測（P00-T006）
+
+本地 `doctor`、`env` 預設不連網。需要驗證實際網路能力時，明確執行 `srf --workspace <本機工作區> doctor --network` 或 `srf --workspace <本機工作區> env --network`。它只讀取固定公開 HTTPS README fixture 並核對 SHA-256，不傳送工作區資料、帳密或使用付費 API；無需 GitHub 帳號。成功僅證明該 fixture 可讀，不能證明所有網站、搜尋或 AI 工具可用。失敗為 UNKNOWN，可繼續離線流程，不自動重試，不要求更換網路。下載、MCP、GitHub 寫入的能力仍獨立驗證。
