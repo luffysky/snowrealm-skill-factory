@@ -149,6 +149,8 @@ Separated buyer draft and development ZIP, version-bound release blockers: [deli
 
 Rights inventory, pinned reviewer signature and conditional local release: [delivery workflow and 332-test regression](docs/DELIVERY.md). T002/T005/T006/T010 partial; actual independent review, full rights audit, release catalog and commercial acceptance remain open.
 
+Local release receipt, version catalog and feedback/repair brief: [lifecycle and standalone tests](docs/PRODUCT-LIFECYCLE.md). T009 partial; integration test written, not run because the full local working tree is unavailable.
+
 ## P08 | Commercial Studio
 
 - [ ] P08-T001 三語安裝、操作及排錯文件；擴充至正式支援語系
