@@ -1,0 +1,32 @@
+name: Dependency lock candidate
+on:
+  push:
+    branches: ['recovery/p01-lock-20261208']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Obtain wheel hashes for fixed versions
+        run: python packaging/generate_runtime_lock.py "$RUNNER_TEMP/srf-locks"
+      - name: Clean hash-checked installation
+        run: |
+          python -m venv "$RUNNER_TEMP/locked-env"
+          P="$RUNNER_TEMP/locked-env/bin/python"
+          "$P" -m pip install --require-hashes --only-binary=:all: -r "$RUNNER_TEMP/srf-locks/requirements-runtime.lock" -r "$RUNNER_TEMP/srf-locks/requirements-build-backend.lock"
+          "$P" -m pip install --no-build-isolation --no-deps .
+          "$P" -m pip check
+          "$RUNNER_TEMP/locked-env/bin/srf" --workspace "$RUNNER_TEMP/srf-check" entitlements
+          "$RUNNER_TEMP/locked-env/bin/snowrealm-skill-fac" --workspace "$RUNNER_TEMP/srf-check" init lock-smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: srf-lock-candidate
+          path: ${{ runner.temp }}/srf-locks/
+          retention-days: 3
