@@ -33,6 +33,15 @@ class QualityTests(unittest.TestCase):
         r=inspect(self.s,'a','0.1.0');self.assertEqual(r['static_status'],'PASS');self.assertEqual(r['functional_tests'],'NOT_RUN');self.assertFalse(r['release_authorized'])
     def test_syntax_failure(self):
         self.p['version']='0.2.0';self.p['files'][2]['content']='def bad(';self.write();self.assertEqual(inspect(self.s,'a','0.2.0')['static_status'],'FAIL')
+    def test_legacy_scaffold_placeholder_blocks_release_readiness(self):
+        from snowrealm_factory.delivery import preview
+        self.p['version']='0.2.0';self.p['files'][1]['content']='TODO_FACTORY: implement product documentation'
+        self.write()
+        result=inspect(self.s,'a','0.2.0')
+        self.assertEqual(result['static_status'],'FAIL')
+        self.assertIn({'check':'placeholder:README.md','status':'FAIL'},result['checks'])
+        self.assertIn('STATIC_CHECK_FAILED',preview(self.s,'a','0.2.0')['blockers'])
+        self.assertFalse(result['release_authorized'])
     def test_manual_pass_scope_stable(self):
         r=self.rec();self.assertEqual(r['progress']['done'],1);d=self.s._read(self.job);self.assertTrue(scope_approved(d));self.assertEqual(scope_digest(d),self.scope);self.assertEqual(r['review_type'],'MANUAL');self.assertFalse(r['release_authorized'])
     def test_dependency(self): self.assertRaises(ValueError,self.rec,'S05-T001')

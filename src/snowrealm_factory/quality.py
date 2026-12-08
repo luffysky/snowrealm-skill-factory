@@ -28,6 +28,9 @@ def inspect(service, job, version):
         except (ValueError, KeyError, TypeError, UnicodeError):
             check('metadata_and_coverage',False)
         for name,raw in sorted(payload.items()):
+            # Preserve the v0.1 scaffold-placeholder gate; a draft may be saved,
+            # but an unresolved explicit marker cannot pass static release checks.
+            check('placeholder:'+name, b'TODO_FACTORY' not in raw)
             if name.endswith(('.py','.json')):
                 try:
                     if name.endswith('.py'): ast.parse(raw.decode('utf-8'),filename=name)

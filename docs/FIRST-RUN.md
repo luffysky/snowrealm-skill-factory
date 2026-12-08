@@ -29,3 +29,8 @@ Operation probes: trusted host adapters may pass an operations mapping to launch
 ### 統一宿主操作綁定（開發者介面）
 
 可信宿主整合可將實際 transport callable 傳入 `HostBindings(fetch=..., transfer=..., exchange=..., read_repository=..., repository=...)`，再透過 `host_adapter.launch(host, confirmed_language=..., bindings=...)` 啟動。不要從商品或交接 JSON 反序列化 callable 或權限。所有操作都可省略；提供 read_repository 時必須同時指定 repo；Github metadata 查詢另需 github_opt_in=True。不得同時提供 operations，亦不得與 probes 的同名操作重疊。實際外部 transport 的 timeout、權限與 endpoint 白名單由可信整合負責。下載回讀使用無私人資料的隨機合成 ZIP；MCP 只 ping 既有授權 session；GitHub 只查 metadata，不建立分支或寫入。結果 probe_scope 限定證據範圍，host_acceptance 保持 NOT_RUN 直到真實宿主驗收。無綁定時維持文字降級；本輪沒有宣稱任何第三方宿主已安裝或通過。
+
+
+### 共用任務模式路由（SRF-MODE-ROUTE/1）
+
+以 `srf --workspace WORKSPACE mode-route --idea "產品構想"` 查詢建議模式。選用 `--references` 表示已有參考文件（非讀取證明）；`--mode DISCOVER` 等明確選擇優先於推斷。支援 DISCOVER、CREATE、REFERENCE_INTAKE、BATCH、CONVERT、UPGRADE、AUDIT、REPAIR、BENCHMARK、RELEASE、MAINTAIN。回應含下一步、第一份資源、先決條件與建議模式；不產生任務或授權。Native launch 接受 has_references / requested_mode；CLI 與 GUI Controller 共享核心。離線 HTML v1 草稿仍限自動 DISCOVER/CREATE/REFERENCE_INTAKE。進階模式實際執行與權限另外核實，所有商品生產、付費工具、發行及遠端寫入仍需各自授權。

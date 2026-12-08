@@ -3,6 +3,7 @@ from .browser_intake import read_plan
 from .intake_service import digest
 from .planning_gate import eligible, scope_approved, scope_digest
 from .tasks import progress, validate
+from .onboarding import task_route
 
 
 def inventory(service):
@@ -40,7 +41,8 @@ def next_action(service, job):
                 return answer('REPAIR_PLANNING')
             if draft.exists():
                 data = read_plan(draft)
-                return answer('OPPORTUNITY_LAB' if data['mode'] == 'DISCOVER' else 'PROMOTE_DRAFT',
+                route = task_route(data['idea'],has_references=bool(data['documents']))
+                return answer(route['next'] if route['mode'] == 'DISCOVER' else 'PROMOTE_DRAFT',
                               mode=data['mode'], draft_sha256=digest(data))
             return answer('CHOOSE_MODE')
         data = service._read(directory)

@@ -7,10 +7,12 @@ HOSTS = ('chatgpt','codex','claude','claude-code','workbuddy','cursor','gemini-c
 
 
 def start(host, *, reports=None, probes=None, idea=None, language='en',
-          preference='auto', github_opt_in=False, operations=None, bindings=None):
+          preference='auto', github_opt_in=False, operations=None, bindings=None,
+          has_references=False, requested_mode=None):
     if host not in HOSTS: raise ValueError('unknown host; use other')
     # Validate preferences before invoking any trusted callback.
-    first_run({},idea=idea,language=language,preference=preference,github_opt_in=github_opt_in)
+    first_run({},idea=idea,language=language,preference=preference,github_opt_in=github_opt_in,
+              has_references=has_references,requested_mode=requested_mode)
     if bindings is not None:
         if type(bindings) is not HostBindings or operations is not None:
             raise ValueError('trusted bindings required; choose one operation interface')
@@ -32,7 +34,8 @@ def start(host, *, reports=None, probes=None, idea=None, language='en',
     skipped.extend(omitted)
     capabilities=negotiate(reports,verified_probes=probes)
     capabilities.update(observed)
-    plan=first_run(capabilities,idea=idea,language=language,preference=preference,github_opt_in=github_opt_in)
+    plan=first_run(capabilities,idea=idea,language=language,preference=preference,github_opt_in=github_opt_in,
+                   has_references=has_references,requested_mode=requested_mode)
     plan['skipped_probes']=skipped
     if bindings is not None:
         scopes = {'network':'PINNED_PUBLIC_HTTPS_FIXTURE_ONLY',

@@ -5,6 +5,7 @@ import tempfile
 import unicodedata
 from pathlib import Path
 from .intake_service import digest
+from .onboarding import task_route
 
 MAX = 1024 * 1024
 FIELDS = {'protocol','mode','idea','goal','language','allow_paid_api','github_opt_in','documents','production_authorized','status'}
@@ -37,7 +38,7 @@ def read_plan(path):
         if not content.strip() or '\x00' in content: raise ValueError('invalid content')
         seen.add(name.upper().lower());total+=len(content.encode())
     if total>MAX: raise ValueError('document size limit')
-    if p['mode']!=('REFERENCE_INTAKE' if docs else 'CREATE' if idea.strip() else 'DISCOVER'): raise ValueError('mode mismatch')
+    if p['mode']!=task_route(idea, has_references=bool(docs))['mode']: raise ValueError('mode mismatch')
     return p
 
 
@@ -79,8 +80,9 @@ def promote_draft(service, job, *, expected_sha256, confirm):
             raise ValueError('draft changed since preview')
         if service.store.read(job)['status'] != 'QUEUED' or (directory / 'planning.json').exists():
             raise ValueError('requires queued job without existing planning')
-        if p['mode'] == 'DISCOVER':
-            return {'mode':'DISCOVER','next':'OPPORTUNITY_LAB','production_authorized':False}
+        route = task_route(p['idea'], has_references=bool(p['documents']))
+        if route['mode'] == 'DISCOVER':
+            return {'mode':route['mode'],'next':route['next'],'production_authorized':False}
         docs = list(p['documents'])
         if p['idea'].strip():
             name = 'browser-idea.md'
@@ -97,4 +99,4 @@ def promote_draft(service, job, *, expected_sha256, confirm):
                   'status':'REVIEW_REQUIRED','production_authorized':False}
         service._save(directory, {'schema_version':1,'revision':0,'intake':intake,
                                   'review':None,'tasks':[],'approval':None,'production_authorized':False})
-        return {'mode':p['mode'],'next':'REVIEW','revision':0,'documents':len(records),'production_authorized':False}
+        return {'mode':route['mode'],'next':route['next'],'revision':0,'documents':len(records),'production_authorized':False}

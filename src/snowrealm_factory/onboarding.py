@@ -28,3 +28,47 @@ def route(capabilities, preference='auto', github_opt_in=False):
             'can_run_scripts': verified('script_execution'),
             'can_export_files': storage != 'text',
             'preference_fallback': preference != 'auto' and interface != preference}
+
+
+# The original prototype's modes, plus source-traceable reference intake.
+# Routes are advisory. Domain services retain all entitlement and approval gates.
+MODE_ROUTES = {
+    'DISCOVER': ('OPPORTUNITY_LAB', 'docs/OPPORTUNITY-LAB.md', ()),
+    'CREATE': ('REVIEW', 'docs/PRODUCT-ENGINEERING.md', ('product_brief',)),
+    'REFERENCE_INTAKE': ('REVIEW', 'docs/REFERENCE-INTAKE.md', ('reference_documents',)),
+    'BATCH': ('REVIEW_BATCH_JOBS', 'docs/PRODUCT-ENGINEERING.md', ('approved_jobs',)),
+    'CONVERT': ('INSPECT_EXISTING_PRODUCT', 'docs/PRODUCT-ENGINEERING.md', ('existing_product', 'source_rights')),
+    'UPGRADE': ('INSPECT_EXISTING_PRODUCT', 'docs/PRODUCT-ENGINEERING.md', ('existing_product', 'base_version')),
+    'AUDIT': ('INSPECT_EXISTING_PRODUCT', 'docs/QUALITY-LAB.md', ('existing_product',)),
+    'REPAIR': ('DIAGNOSE_FAILURE', 'docs/QUALITY-LAB.md', ('existing_product', 'failure_evidence')),
+    'BENCHMARK': ('PLAN_BENCHMARK', 'docs/QUALITY-LAB.md', ('product_version', 'baseline', 'test_cases')),
+    'RELEASE': ('REVIEW_RELEASE_GATES', 'docs/DELIVERY.md', ('product_version', 'release_evidence', 'owner_approval')),
+    'MAINTAIN': ('REVIEW_FEEDBACK', 'docs/PRODUCT-LIFECYCLE.md', ('product_version', 'feedback')),
+}
+
+
+def task_route(idea=None, *, has_references=False, requested_mode=None):
+    """Resolve one explicit or inferred task mode without I/O or authority.
+
+    Reference presence is only a hint. The importer verifies actual documents.
+    Prerequisites are for later review, never evidence of authorization.
+    """
+    if type(has_references) is not bool:
+        raise ValueError('reference presence must be boolean')
+    if idea is not None and (not isinstance(idea, str) or len(idea) > 20000 or '\x00' in idea or
+                             any(0xD800 <= ord(c) <= 0xDFFF for c in idea)):
+        raise ValueError('invalid product brief')
+    if requested_mode is not None and (not isinstance(requested_mode, str) or requested_mode not in MODE_ROUTES):
+        raise ValueError('unknown task mode')
+    idea = idea.strip() if idea else ''
+    recommended = 'REFERENCE_INTAKE' if has_references else 'CREATE' if idea else 'DISCOVER'
+    selected = requested_mode or recommended
+    step, resource, prerequisites = MODE_ROUTES[selected]
+    if selected == 'CREATE' and has_references:
+        step, resource = MODE_ROUTES['REFERENCE_INTAKE'][:2]
+        prerequisites += ('reference_documents',)
+    return {'protocol':'SRF-MODE-ROUTE/1', 'mode':selected, 'recommended_mode':recommended,
+            'selection':'EXPLICIT' if requested_mode is not None else 'INFERRED',
+            'next':step, 'resource':resource, 'prerequisites':list(prerequisites),
+            'idea':idea or None, 'references_reported':has_references, 'advisory':True,
+            'production_authorized':False, 'release_authorized':False, 'write_authorized':False}

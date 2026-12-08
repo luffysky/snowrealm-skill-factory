@@ -1,6 +1,16 @@
 # SnowRealm Skill Factory | 專案接手手冊
 
-## 2026-12-08 P01 公開樹與語法檢查閘門（最新）
+## 2026-12-08 P01 原型同步與共用模式路由驗收（最新）
+
+基準 main 3c294952dfb91ec4f2769eb3f27e4f36f2bfc7bc；[run 48011986381](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48011986381) SUCCESS，459 Python OK（7.226s），14 Chromium PASS，155 檔公開範圍掃描零 findings，語法 PASS，HTTPS VERIFIED。CI archive 155 檔摘要 68da2f2674b497e5 與 remote tree 一致。
+
+本輪核對原始 v0.1.0 14 檔、early main 13 檔、111 檔開發快照及已恢復增量，逐項完成對照，不恢復較弱的舊發行入口。詳 [PROTOTYPE-RECONCILIATION](docs/PROTOTYPE-RECONCILIATION.md)。補回遺失的 TODO_FACTORY 明確占位符檢查。共用 task_route 支援原有十種模式及 REFERENCE_INTAKE，CLI mode-route、GUI Controller、Native 共享，瀏覽器既有三種 draft 自動路由共享；顯式研究不會轉成商品生產。任何 route 不授權生產、發布或遠端寫入，實際進階模式執行留原 P06-T009，完整介面留 P03。
+
+本地完整回歸 467 Python OK（26.891s）、14 Chromium PASS、compileall PASS；新增 8 個測試，十個變更程式/測試/SKILL.md blob 核對一致。詳 [P01-prototype-routing.md](docs/evidence/P01-prototype-routing.md)。正式勾選 P01-T001、P01-T004，38/115（33.04%）：P00 9/10、P01 9/14、P02 6/11、P03 2/13、P04 1/11、P05 6/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。T001 僅為已知原型對照與當前公開範圍審查，非完整歷史秘密掃描或正式發行權利審查。
+
+Owner 要求每輪回覆列出全部 Phase 完成數與比例及本輪涉及 Phase 完整 T001/T002…勾選，TODO.md 更新總覽與各 ID，HANDOVER.md 記錄基準、實測、commit、阻塞、下一步。每輪優先完成可驗收工作；外部阻塞不拖住獨立後續項，不反覆停在同一完成率，也不假勾選。維持 115 ID。P00-T006 外部 MCP/私人 repo 等仍 open；Owner 帳號與設備留 P09。下一輪優先 P01-T002 hash lock 與乾淨安裝，再 T007/T011/T013/T014，之後 P02。不新增網站、金流、Phase 或額外費用。
+
+## 2026-12-08 P01 公開樹與語法檢查閘門
 
 基準 main 2e08c8671f03cb52778628f9a392b770e4cdc125，[CI run 48011318204](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48011318204) SUCCESS；取得其 artifact 16145957147，152 個追蹤檔 path/blob 摘要 d1363bfd4a554d16 與 remote tree 一致。P00 外部宿主真實驗收仍 open，Owner 帳號/設備留 P09-T004/T005；可獨立完成的 P01 工作不等待。
 
@@ -34,9 +44,9 @@ GitHub Actions [run 48008802396](https://github.com/luffysky/snowrealm-skill-fac
 
 - Repo: `luffysky/snowrealm-skill-factory`, branch `main`.
 - 以 GitHub 最新 HEAD、TODO.md 和實際程式為準。本文件不是授權或驗收證據，也可能落後於後續提交。不要假設新對話可以讀到舊工作區或記住完整歷史。
-- 本次工程基準為 `e5df54d4e160e5048d22f1d94c8ca94ca1eef71a`；本輪已恢復中斷批次並在隔離 GitHub runner 完成重新回歸。用 GitHub 取得實際 HEAD，避免試圖在 commit 內容內記載自身 SHA。
-- 正式工程：36/115（31.30%）。P00 9/10、P01 7/14、P02 6/11、P03 2/13、P04 1/11、P05 6/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。僅代表 TODO 中的已驗收工程項目，不等於產品可售。以 TODO 實際計數更新。
-- 最新已確認遠端驗證：448 Python tests OK、13 browser groups PASS、HTTPS fixture VERIFIED（run 48010191360）；本輪本地 453 Python + 14 browser groups PASS，證據 docs/evidence/P00-host-bindings.md。真實模型、平台、獨立審查與正式發行尚未完成。
+- 本次工程基準為 `3c294952dfb91ec4f2769eb3f27e4f36f2bfc7bc`；完成原型對照及共用模式路由。以 GitHub 實際 HEAD 為準。
+- 正式工程：38/115（33.04%）。P00 9/10、P01 9/14、P02 6/11、P03 2/13、P04 1/11、P05 6/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。以 TODO 實際計數更新，非商用發行完成率。
+- 最新已確認遠端驗證：459 Python + 14 Chromium、155-file public gate、HTTPS VERIFIED（run 48011986381）；本輪本地 467 Python + 14 Chromium + compileall PASS，見 docs/evidence/P01-prototype-routing.md。外部宿主和正式發行尚未完成。
 
 ## 使用者已確定的方向
 
@@ -62,7 +72,7 @@ GitHub Actions [run 48008802396](https://github.com/luffysky/snowrealm-skill-fac
 ## 下一批工作（以 TODO 為準）
 
 1. 優先收尾 P00-T006：T007/T010 已完成語言入口及低能力工程驗收；已加入網路雜湊、下載回讀、MCP ping、GitHub 權限區分等探測契約；真實外部綁定操作仍待執行。Owner 實機及帳號驗收留 P09；不可把模擬回呼當作真實宿主驗收。
-2. P01/P02：T006 共用工作區與鎖定已驗收，接續授權入口、依賴鎖、CI、交接與敏感資料測試；正式金鑰與 Owner 實際帳號驗收集中 P09。
+2. P01/P02：T001/T004/T006 已驗收；下一個獨立可完成項 P01-T002 完整 hash lock 與乾淨安裝，之後 T007/T011/T013/T014，再 P02；正式金鑰及 Owner 帳號驗收集中 P09。
 3. 依序收尾 P03–P08 的介面、宿主、商機、商品生產、品質及交付；先做核心，後做全面 i18n。P07 強制品質閘門已接入，但真實模型與競品測試、獨立評審及安全 REVIEW 清除政策仍待驗證。所有可自行執行的實測不可推給 Owner。
 4. P09 集中真實設備、帳號、非工程師操作、首款 Market Intelligence Pro、真實外部測試、獨立評審、金鑰及最終批准。先準備完整驗收包及逐步指南；未完成的必要項目禁止發行。
 

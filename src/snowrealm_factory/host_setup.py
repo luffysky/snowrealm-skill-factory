@@ -1,5 +1,5 @@
 """Host-independent onboarding. Reports are not authorization."""
-from .onboarding import route, STATUSES
+from .onboarding import route, task_route, STATUSES
 from .locales import resource_language
 
 CAPABILITIES = frozenset({"host_ai","network","archive_download","mcp","github_write",
@@ -35,7 +35,7 @@ def negotiate(reports=None, *, verified_probes=None):
     return result
 
 def first_run(capabilities, *, idea=None, preference="auto", github_opt_in=False,
-              language="zh-TW"):
+              language="zh-TW", has_references=False, requested_mode=None):
     """Return a beginner-friendly plan; no installation or external action."""
     message_language = resource_language(language)
     if type(github_opt_in) is not bool:
@@ -53,14 +53,23 @@ def first_run(capabilities, *, idea=None, preference="auto", github_opt_in=False
       "en": ("Explore product ideas", "Plan the requested product", "Provide market sources; live research is unverified",
              "Text handover only; no file creation claimed", "Script tests not run")
     }[message_language]
-    has_idea = isinstance(idea,str) and bool(idea.strip())
+    mode = task_route(idea, has_references=has_references, requested_mode=requested_mode)
+    mode_labels = {
+        'zh-TW': ('審查參考文件', '審查批次任務', '檢查既有商品', '診斷失敗', '規劃基準測試', '檢查發行閘門', '審查回饋'),
+        'zh-CN': ('审查参考文件', '审查批次任务', '检查现有商品', '诊断失败', '规划基准测试', '检查发布关卡', '审查反馈'),
+        'en': ('Review reference documents', 'Review batch jobs', 'Inspect existing product', 'Diagnose failure', 'Plan benchmark', 'Review release gates', 'Review feedback'),
+    }[message_language]
+    ref, batch, inspect, repair, benchmark, release, maintain = mode_labels
+    actions = {'DISCOVER':labels[0], 'CREATE':ref if has_references else labels[1],
+               'REFERENCE_INTAKE':ref, 'BATCH':batch, 'CONVERT':inspect, 'UPGRADE':inspect,
+               'AUDIT':inspect, 'REPAIR':repair, 'BENCHMARK':benchmark, 'RELEASE':release, 'MAINTAIN':maintain}
     limitations=[]
     if not plan["can_research_live"]: limitations.append(labels[2])
     if plan["storage"] == "text": limitations.append(labels[3])
     if not plan["can_run_scripts"]: limitations.append(labels[4])
-    return {**plan,"schema_version":1,"mode":"CREATE" if has_idea else "DISCOVER",
-            "idea":idea.strip() if has_idea else None,
-            "next_action":labels[1] if has_idea else labels[0],
+    return {**plan,"schema_version":1,"mode":mode["mode"], "mode_route":mode,
+            "idea":mode["idea"],
+            "next_action":actions[mode["mode"]],
             "limitations":limitations,"requires_installation":False,
             "approval_required_before_production":True,
             "language":language,"message_language":message_language,

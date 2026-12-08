@@ -10,6 +10,7 @@ from .audit_store import AuditStore, dispatch_logged
 from .planning_gate import approve, scope_digest
 from .bootstrap import initialize, setup, load_preferences, preferences
 from . import licensing
+from .onboarding import MODE_ROUTES, task_route
 
 
 def _finish(root, command, result, *, logged=False, emit=True):
@@ -36,6 +37,7 @@ def main(argv=None, *, confirm=None):
         q.add_argument('--network', action='store_true', help='Opt-in public HTTPS fixture check (no account required)')
     q=sub.add_parser('language-options'); q.add_argument('--hint')
     sub.add_parser('config')
+    q=sub.add_parser('mode-route'); q.add_argument('--idea'); q.add_argument('--references',action='store_true'); q.add_argument('--mode',choices=tuple(MODE_ROUTES))
     q=sub.add_parser('setup')
     q.add_argument('--language',required=True)
     for key in ('conversation-language','research-language','product-language','documentation-language','target-market'):
@@ -123,6 +125,8 @@ def main(argv=None, *, confirm=None):
         elif a.cmd=='language-options':
             from .locales import selector
             result=selector(a.hint)
+        elif a.cmd=='mode-route':
+            result=task_route(a.idea,has_references=a.references,requested_mode=a.mode)
         elif a.cmd=='config':
             result=load_preferences(root/'profiles/preferences.json')
         elif a.cmd=='setup':

@@ -21,7 +21,8 @@ Probe only relevant host tools. VERIFIED requires an observed successful probe; 
 | DISCOVER (no idea) | docs/OPPORTUNITY-LAB.md | Research actual sources, separate metrics from sales, mark unknowns, compare free/paid alternatives; require explicit selection. Without web, mark research blocked, ideas hypotheses. |
 | CREATE (idea) | docs/PRODUCT-ENGINEERING.md | Define audience, goal, deliverables and acceptance cases. |
 | REFERENCE_INTAKE | docs/REFERENCE-INTAKE.md | Cite source and lines; separate requirements, ideas, questions and conflicts. |
-| CONVERT / UPGRADE / REPAIR / AUDIT | docs/PRODUCT-ENGINEERING.md | Inspect existing work and rights; audit alone does not authorize changes. |
+| BATCH / CONVERT / UPGRADE | docs/PRODUCT-ENGINEERING.md | Inspect existing work, rights and each approved job before execution. |
+| REPAIR / AUDIT | docs/QUALITY-LAB.md | Inspect failure evidence; audit alone does not authorize changes. |
 | Test / benchmark | docs/QUALITY-LAB.md | Actual results, matched conditions and version-bound evidence. |
 | Package / RELEASE | docs/DELIVERY.md | Separate draft, development and approved buyer packages; no automatic marketplace publication. |
 | Maintenance | docs/PRODUCT-LIFECYCLE.md | Feedback and repair are unapproved input for a new version. |
@@ -31,4 +32,4 @@ Probe only relevant host tools. VERIFIED requires an observed successful probe; 
 ## Shared workflow
 S00 environment; S01 research; S02 specification/acceptance; S03 architecture/knowledge; S04 implementation; S05 actual tests and baseline; S06 repair/security/rights; S07 docs/package; S08 independent acceptance and human release; S09 maintenance after release.
 
-With CLI use `init`, `list`, `status`, `next` for state; `next` is advisory. Use `intake`, `review`, `approve`, authorized `start` and `submit-review` with current revision and scope. For HTML drafts use `browser-preview`, `browser-import`, `browser-promote`. For exact commands load only the relevant resource or help. For handover use checkpoint/export/import or text when entitled. Text-only hosts provide copyable actual contents and mark file writing/tests/ZIP unavailable if not verified. Missing resources are a limitation; ask only for the needed excerpt. Do not load the whole kit or repeat the full history/TODO by default. This is a development-stage workflow, not a completed commercial release.
+With CLI use `mode-route` (advisory; never grants authority), `init`, `list`, `status`, `next` for state; `next` is advisory. Use `intake`, `review`, `approve`, authorized `start` and `submit-review` with current revision and scope. For HTML drafts use `browser-preview`, `browser-import`, `browser-promote`. For exact commands load only the relevant resource or help. For handover use checkpoint/export/import or text when entitled. Text-only hosts provide copyable actual contents and mark file writing/tests/ZIP unavailable if not verified. Missing resources are a limitation; ask only for the needed excerpt. Do not load the whole kit or repeat the full history/TODO by default. This is a development-stage workflow, not a completed commercial release.

@@ -14,6 +14,25 @@ Scoped core acceptance: [333 Python + 12 browser checks](docs/evidence/core-acce
 
 Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host kits](docs/evidence/core-acceptance-batch-3.md). T006/T008 in P02, T001 in P03, T001 in P04, T002/T003 in P06 accepted at their scoped engineering level. [Token efficiency](docs/TOKEN-EFFICIENCY.md) is required across interfaces; actual host and commercial acceptance remain open.
 
+## 最新工程進度總覽（每輪依固定 ID 重新計算）
+
+**38/115（33.04%）**。本輪新增驗收 P01-T001、P01-T004。
+
+| Phase | 工程 | 已完成／總數 | 完成率 |
+|---|---|---:|---:|
+| P00 | 通用啟動 | 9/10 | 90.00% |
+| P01 | 共用核心 | 9/14 | 64.29% |
+| P02 | 跨 AI 交接 | 6/11 | 54.55% |
+| P03 | 多介面 | 2/13 | 15.38% |
+| P04 | 宿主適配 | 1/11 | 9.09% |
+| P05 | 商機探索 | 6/11 | 54.55% |
+| P06 | 商品生產 | 3/11 | 27.27% |
+| P07 | 品質實驗室 | 2/12 | 16.67% |
+| P08 | 商業交付 | 0/10 | 0.00% |
+| P09 | 正式商用驗收 | 0/12 | 0.00% |
+
+每輪交付須更新此總覽、所有受影響 Phase 的完整 T001/T002…勾選、實際證據及 HANDOVER.md。優先完成可驗收工作；受阻項記錄原因，繼續可獨立完成的後續項，不反覆停在同一完成率，不為提高百分比降低驗收標準。Owner 操作集中 P09。
+
 ## 工程驗收與 Owner 最終驗收分流
 
 Owner 於 2026-12-08 明確決定：凡需要本人親自測試、使用私人帳號、設備、購買訂閱、提供真實權限或作出最終人工批准的驗收，統一集中至 P09。P00–P08 由開發方先完成程式、文件、安裝包、測試案例、自動化回歸及可用環境的實測，不得因等待 Owner 而停下可自行完成的工程。不提前要求 Owner 測試；必須由 Owner 決策才能繼續的重大安全、費用或授權問題照常列 BLOCKED，不可代替批准。可用宿主的實測與能自行完成的真實研究不可延後；缺少外部宿主、獨立評審或環境時記錄限制、實際未執行項目、可重現步驟與 P09 對應 ID。模擬測試不得宣稱真實環境 PASS。若前置工程驗收完成且原本僅剩已轉列的 Owner 操作，可勾選前置項目並附實測證據及 P09 引用；本次重排不自動勾選任何項目。維持原 115 個 ID、十個 Phase 及完整 v1.0 發行標準，不重複計數或取消任何必要驗收。P09 不得在尚有必要工程或真實驗收未完成時標記完成。
@@ -49,12 +68,14 @@ P01-T001 initial public scope review: [base tree inventory and limited credentia
 
 P01-T001/T014 current public snapshot and Python syntax gate: [459 Python + 14 Chromium groups](docs/evidence/P01-public-tree-gate.md). Base 152-file public archive passed scoped gate; CI integration added. Prototype reconciliation, comprehensive security/history/rights review, dependency integrity and remaining static/core acceptance stay open. No extra checkbox checked.
 
+P01-T001/T004 accepted: [prototype reconciliation](docs/PROTOTYPE-RECONCILIATION.md) and [467 Python + 14 Chromium groups](docs/evidence/P01-prototype-routing.md). Shared advisory routing of all original modes plus REFERENCE_INTAKE; restored legacy explicit scaffold marker gate. Full execution/UI, comprehensive history/security and rights remain their existing tasks. Next P01-T002.
+
 ## P01 | Shared Runtime Core
 
-- [ ] P01-T001 同步既有本地原型並審查公開範圍
+- [x] P01-T001 同步既有本地原型並審查公開範圍
 - [ ] P01-T002 Python 套件、安裝入口及依賴鎖定
 - [x] P01-T003 任務、商品、狀態、能力、證據 Schema
-- [ ] P01-T004 共用服務及任務模式路由（含 REFERENCE_INTAKE）
+- [x] P01-T004 共用服務及任務模式路由（含 REFERENCE_INTAKE）
 - [x] P01-T005 狀態機、暫停、恢復、取消、阻塞
 - [x] P01-T006 工作區隔離、原子寫入及並行鎖定
 - [ ] P01-T007 統一日誌、錯誤、進度及 JSON 輸出
