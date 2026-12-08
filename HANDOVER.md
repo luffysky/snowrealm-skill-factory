@@ -1,12 +1,14 @@
 ## 2026-12-09 最終工程接管（latest update）
 
-接管基準 `main` `a10420d5c2e741b558c81c06b1926fc3aea348e7`，保持直接在 main 工作；固定任務仍為 106/115（92.17%），本次沒有勾選新的 P09 ID。最新既有 Core CI `48140116646` 於公開樹 gate 因兩個新增 `tools/` 路徑未審核而失敗，Python regression 尚未開始；前兩個相鄰提交也在同一 gate 停止。已加入單一明確工具路徑 allowlist，新增 inventory symlink/非一般檔/根目錄負向測試與 allowlist 準入/拒絕測試。當前本機 `PYTHONPATH=src python -m unittest discover -s tests`：625 項通過、5 項 skipped（本容器無顯示器）；`compileall`、`git diff --check` 通過。修復後遠端 CI 尚待 main push，必須以新 commit runs 更新此節，舊 run 不代表新版本通過。
+接管基準 `main` `bbfb6f13f20eff50752eef48a76c082a98b9c838`，保持直接在 main 工作；固定任務仍為 106/115（92.17%），本次沒有勾選新的 P09 ID。`a10420d` 的 Core CI `48140116646` 及前兩個相鄰提交都因新 `tools/` 路徑未列入公開樹 allowlist 而在 regression 前失敗。`bbfb6f1` 加入單一精確 owner-tool allowlist 及 symlink/非一般檔/根目錄、明確準入/拒絕測試；Core regression [48144098781](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48144098781) 成功，625 tests、Chromium、public-tree gate、compileall、Ruff、固定 HTTPS、MCP stdio、public GitHub metadata 全部 success。其後再補 inventory Windows symlink race 防護，當前 13 個 targeted inventory/audit 測試通過，該最後修正的完整 Core CI 等新 commit 驗證。本機完整 625 tests/5 display skips 是修正前 run，不能代替最終 commit。鎖定安裝矩陣 [48144098800](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48144098800) 與原生三平台 build [48144098839](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48144098839) 在記錄時仍 queued；不宣稱通過。
 
 新增 owner 驗收 runbook：[P09-OWNER-ACCEPTANCE.md](docs/P09-OWNER-ACCEPTANCE.md)，涵蓋 Windows/Linux 實機、無工具純文字、Codex/Claude/WorkBuddy 實際交接、合法授權、Market Intelligence Pro 工廠生產、配對 A/B、獨立審查、非工程師/手機/i18n 與最終批准。`tools/owner_acceptance_inventory.py` 僅雜湊與分類輸入為 `UNVERIFIED`，從不核准或判定 PASS。
 
 Market Intelligence Pro 首輪市場掃描：[P09-market-intelligence-pro-scan.md](docs/evidence/P09-market-intelligence-pro-scan.md)。實際 `discovery-start` 在 community 回傳 `BLOCKED_LIVE_RESEARCH`；連接的 Web 搜尋工具可提供來源，但 Factory CLI 沒有把已觀察的外部搜尋能力傳入該 research session 的選項，因此來源以外部觀察記錄，沒有冒充 Factory 驗證。`commercial-report`、scope approval、product write、任務清單/商品版本與 ZIP 尚未執行。當前 `srf entitlements` 是 community，不能進入 `discover`/`scaffold`；未取得 owner-controlled Creator entitlement。`docs/EDITION-DELIVERY.md` 明定不得在共享 AI 執行環境生成正式 issuer private key；故 P09-T007/T008 被如實保留 BLOCKED，直到有效 license 與 Factory scope approval 可用。市場假設、買家、需求、付費意願均未證實。
 
 程式審查：`market_intelligence_metrics.py` 是孤立的重複分類小工具，未接入 Factory 流程且現有 `opportunity.py`/`discovery.py` 已有 evidence-typed 指標與銷售/排名代理限制，故已刪除，不宣稱它是商品引擎。Owner inventory 工具仍是輔助證據清點，非驗收器。
+
+已用現有 `build_edition.py` 從 `bbfb6f1` 建成五版 `v0.2 DEVELOPMENT` ZIP，驗 ZIP CRC、85 檔案、版別政策和無私鑰/客戶授權/owner-tools 路徑。完整大小與 SHA-256：[development candidate evidence](docs/evidence/P09-development-edition-candidates.md)。這些只是工程交付測試包，manifest 明確 `release_authorized=false`，沒有 owner issuer public key、商用授權、真實買家 entitlement 或 v1.0.0 版本，不得標為正式 RC。正式五版 v1.0 仍 P09-T006/T012。
 
 P09 剩餘阻塞：T002 需最新 Actions 三平台結果與 Owner 可用實機；T004/T005 需實際低能力宿主、私人帳號及 AI provider 操作；T006 需 Owner 保管的正式簽署金鑰、合法授權/商用權利；T007/T008 需 Factory 商品完整生命周期及有效 entitlement；T009 需真正模型/競品重複試驗與獨立真人；T010 需非工程師、15 語系真人審閱及 iOS/Android；T012 需五版正式 v1.0.0、獨立驗收與 Owner 最終批准。不可用本機模擬、過去 CI 或此 Web 搜尋取代。
 
