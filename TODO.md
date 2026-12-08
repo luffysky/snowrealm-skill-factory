@@ -12,6 +12,8 @@ P00 host setup: [local evidence](docs/evidence/P00-host-setup-local.md). T007 im
 
 Scoped core acceptance: [333 Python + 12 browser checks](docs/evidence/core-acceptance-batch.md). T008/T009 in P00, T003/T005 in P01, T002 in P03, T003/T004/T007 in P05 passed their core implementation criteria. P04/P09 actual host and commercial release gates remain open.
 
+Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host kits](docs/evidence/core-acceptance-batch-3.md). T006/T008 in P02, T001 in P03, T001 in P04, T002/T003 in P06 accepted at their scoped engineering level. [Token efficiency](docs/TOKEN-EFFICIENCY.md) is required across interfaces; actual host and commercial acceptance remain open.
+
 ## P00 | Universal Bootstrap
 
 - [x] P00-T001 建立 Repository 並確認讀寫權限
@@ -55,9 +57,9 @@ Checkpoint core: [local evidence](docs/evidence/P02-checkpoints-local.md). T002 
 - [x] P02-T003 交接包含原始碼、需求、決策、待辦、證據及下一步
 - [ ] P02-T004 本地、ZIP、文字及選用 GitHub 交接
 - [ ] P02-T005 敏感資訊及私有資料排除
-- [ ] P02-T006 安全匯入：路徑穿越、符號連結、ZIP bomb、大小、重複檔名
+- [x] P02-T006 安全匯入：路徑穿越、符號連結、ZIP bomb、大小、重複檔名
 - [x] P02-T007 manifest 及雜湊檢查
-- [ ] P02-T008 匯入不自動執行及權限重新協商
+- [x] P02-T008 匯入不自動執行及權限重新協商
 - [ ] P02-T009 衝突、版本差異及回滾
 - [ ] P02-T010 GitHub 分支隔離及權限驗證
 - [ ] P02-T011 實際跨 AI 中途交接與離線恢復驗收；手機及語言偏好交接
@@ -66,7 +68,7 @@ P03 shared list/next and AI Native entry: [targeted evidence](docs/evidence/P03-
 
 ## P03 | Multi-Interface
 
-- [ ] P03-T001 CLI 套件及 srf／snowrealm-skill-fac 入口
+- [x] P03-T001 CLI 套件及 srf／snowrealm-skill-fac 入口
 - [x] P03-T002 setup、doctor、env、config、init、list、status、next
 - [ ] P03-T003 discover、create、pause、resume、checkpoint、handover、export、import
 - [ ] P03-T004 validate、test、audit、adapt、build、release、report
@@ -82,7 +84,7 @@ P03 shared list/next and AI Native entry: [targeted evidence](docs/evidence/P03-
 
 ## P04 | Platform Adaptation
 
-- [ ] P04-T001 共用 Skill 規格及能力需求
+- [x] P04-T001 共用 Skill 規格及能力需求
 - [ ] P04-T002 Codex 適配
 - [ ] P04-T003 Claude Code／Claude 適配
 - [ ] P04-T004 WorkBuddy 適配
@@ -117,8 +119,8 @@ P06 blueprint, PRD/TODO export, versioned product artifacts and draft ZIP: [work
 ## P06 | Product Engineering
 
 - [ ] P06-T001 商品 PRD、定位、功能及驗收規格（含既有 MD 匯入、需求追溯、衝突及變更管理）
-- [ ] P06-T002 按需求生成商品專屬 Phase 與完整待辦
-- [ ] P06-T003 先定義測試案例與預期輸出
+- [x] P06-T002 按需求生成商品專屬 Phase 與完整待辦
+- [x] P06-T003 先定義測試案例與預期輸出
 - [ ] P06-T004 Skill 架構、能力邊界及依賴設計
 - [ ] P06-T005 專業知識查核及來源管理
 - [ ] P06-T006 核心 SKILL.md 與工作流程
