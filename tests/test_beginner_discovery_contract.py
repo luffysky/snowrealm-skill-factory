@@ -24,8 +24,8 @@ class BeginnerDiscoveryContractTests(unittest.TestCase):
         self.assertIn('one main question per turn', opportunity)
         self.assertIn('也可以自由回答', opportunity)
         self.assertIn('never preselect choices', skill.casefold())
-        self.assertIn('Show all options unselected', opportunity)
-        self.assertIn('delegation requires an explicit user choice', opportunity)
+        self.assertIn('On every multiple-choice turn, show all options unselected', opportunity)
+        self.assertIn('uncertainty is not consent to delegate', opportunity)
 
     def test_no_idea_language_routes_to_interview_without_research(self):
         variants = (

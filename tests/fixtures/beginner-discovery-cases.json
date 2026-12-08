@@ -10,6 +10,7 @@
         "first_question": "goal",
         "one_main_question": true,
         "options_preselected": false,
+        "every_choice_turn_unselected": true,
         "research_allowed": false,
         "product_candidates_before_intake": false
       }
