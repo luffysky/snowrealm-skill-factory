@@ -8,7 +8,7 @@ from .tasks import progress, validate
 def inventory(service):
     rows, invalid = [], []
     for path in sorted(service.store.root.iterdir()):
-        if not path.is_dir() or path.is_symlink():
+        if path.name.startswith('.srf-stage-') or not path.is_dir() or path.is_symlink():
             continue
         try:
             rows.append(service.store.read(path.name))

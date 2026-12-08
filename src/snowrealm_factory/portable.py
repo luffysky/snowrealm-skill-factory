@@ -233,9 +233,7 @@ def import_snapshot(service, archive, job_id, *, license_path=None):
     records['HANDOVER.md'] = _handover(records['lifecycle.json'], old)
     _validate_names(records)
     # Original archive remains with the caller; no imported evidence is trusted.
-    with tempfile.TemporaryDirectory(dir=service.store.root) as tmp:
-        stage = Path(tmp)/'staged'; stage.mkdir()
-        service.store._write(stage,state)
+    with service.store.new_job(job_id) as (stage, state):
         service._save(stage,plan)
         # Imported files are inert; never import executable permissions.
         for name, raw in records.items():
@@ -243,13 +241,4 @@ def import_snapshot(service, archive, job_id, *, license_path=None):
             target = stage / name
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(raw)
-        # mkdir reserves the name; never overwrite another job.
-        destination.mkdir(exist_ok=False)
-        try:
-            for entry in stage.iterdir():
-                os.replace(entry,destination/entry.name)
-        except BaseException:
-            import shutil
-            shutil.rmtree(destination)
-            raise
     return state

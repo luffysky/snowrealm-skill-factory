@@ -1,0 +1,96 @@
+"""Operation-specific capability checks for trusted host bindings.
+
+No credentials, paid API calls, publication, or unapproved remote writes.
+"""
+import hashlib
+import io
+import re
+import secrets
+import zipfile
+from urllib.parse import urlsplit
+
+
+OPERATIONS = frozenset({'network', 'archive_download', 'mcp', 'github_write'})
+REPO = re.compile(r'[A-Za-z0-9-]+/[A-Za-z0-9_.-]+')
+SHA256 = re.compile(r'[a-f0-9]{64}')
+LIMIT = 65536
+
+
+def network_read(fetch, url, expected_sha256):
+    """Fetch a trusted, allowlisted public HTTPS fixture with a known digest.
+
+    The host binding must enforce the endpoint allowlist, timeout and byte limit.
+    No endpoint from imported product data is eligible.
+    """
+    parsed = urlsplit(url)
+    if parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
+        raise ValueError('public HTTPS fixture required')
+    if not isinstance(expected_sha256, str) or not SHA256.fullmatch(expected_sha256):
+        raise ValueError('trusted fixture digest required')
+    raw = fetch(url, LIMIT)
+    return isinstance(raw, bytes) and 0 < len(raw) <= LIMIT and hashlib.sha256(raw).hexdigest() == expected_sha256 or None
+
+
+def archive_roundtrip(transfer):
+    """Verify bytes retrieved through the actual download path, not ZIP creation."""
+    marker = secrets.token_hex(16).encode('ascii')
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, 'w') as archive:
+        archive.writestr('probe.txt', marker)
+    raw = buf.getvalue()
+    received = transfer('srf-capability-probe.zip', raw)
+    return isinstance(received, bytes) and received == raw or None
+
+
+def mcp_ping(exchange):
+    """Exercise MCP ping on an already-authorized connected session."""
+    rid = secrets.token_hex(16)
+    response = exchange({'jsonrpc': '2.0', 'id': rid, 'method': 'ping'})
+    return isinstance(response, dict) and response.get('jsonrpc') == '2.0' and response.get('id') == rid and response.get('result') == {} and 'error' not in response or None
+
+
+def github_permission(read_repository, repository):
+    """Read only the explicitly selected repository's permission metadata.
+
+    A push flag is REPORTED, not proof of a successful write. Actual authorized
+    branch creation/readback is handled by github_handover.create_handover.
+    """
+    if not isinstance(repository, str) or not REPO.fullmatch(repository):
+        raise ValueError('explicit repository required')
+    info = read_repository(repository)
+    if not isinstance(info, dict) or info.get('repository_full_name') != repository:
+        return 'UNKNOWN'
+    if info.get('visibility') != 'private':
+        return 'UNAVAILABLE'
+    permissions = info.get('permissions')
+    if not isinstance(permissions, dict):
+        return 'UNKNOWN'
+    push = permissions.get('push')
+    return 'REPORTED' if push is True else 'UNAVAILABLE' if push is False else 'UNKNOWN'
+
+
+def probe_operations(operations, *, github_opt_in=False):
+    """Run only trusted callbacks, one per requested operation.
+
+    Each callback is constructed by the installed adapter using the checks
+    above. Ordinary results may verify operations, but GitHub metadata never
+    grants write authority. Failures are redacted, with no automatic retries.
+    """
+    if type(github_opt_in) is not bool or not isinstance(operations, dict):
+        raise ValueError('invalid operation probe configuration')
+    if any(k not in OPERATIONS or not callable(v) for k, v in operations.items()):
+        raise ValueError('invalid operation probe')
+    statuses, skipped = {}, []
+    for name, operation in operations.items():
+        if name == 'github_write' and not github_opt_in:
+            skipped.append(name)
+            continue
+        try:
+            result = operation()
+        except Exception:
+            result = None
+        if name == 'github_write':
+            statuses[name] = result if isinstance(result, str) and result in ('REPORTED', 'UNAVAILABLE', 'UNKNOWN') else 'UNKNOWN'
+        else:
+            statuses[name] = 'VERIFIED' if result is True else 'UNAVAILABLE' if result is False else 'UNKNOWN'
+    return statuses, skipped

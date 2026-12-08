@@ -37,6 +37,8 @@ P01-T008 core ledger implementation and local unit tests: [evidence](docs/eviden
 
 Edition and offline issuer engineering acceptance: [edition delivery, update policy and verification](docs/EDITION-DELIVERY.md). T009/T010/T012 accepted for tested shared policy, series-bound signatures and isolated encrypted owner tooling; actual production keys, paid assets, direct-entry coverage, operational custody, buyer updates and commercial acceptance remain open.
 
+Shared job store atomic publication, cross-process locks, isolated staging and portable restore: [433-test evidence](docs/evidence/P00-P01-operation-locks.md). P01-T006 accepted for cooperating local processes; full direct-entry security remains open. P00-T006 has operation-specific adapters and fixtures but actual external bindings remain open. Generated free-account compatibility is required where feasible under PRODUCT-CONTRACT; actual plan-specific validation remains pending.
+
 ## P01 | Shared Runtime Core
 
 - [ ] P01-T001 同步既有本地原型並審查公開範圍
@@ -44,7 +46,7 @@ Edition and offline issuer engineering acceptance: [edition delivery, update pol
 - [x] P01-T003 任務、商品、狀態、能力、證據 Schema
 - [ ] P01-T004 共用服務及任務模式路由（含 REFERENCE_INTAKE）
 - [x] P01-T005 狀態機、暫停、恢復、取消、阻塞
-- [ ] P01-T006 工作區隔離、原子寫入及並行鎖定
+- [x] P01-T006 工作區隔離、原子寫入及並行鎖定
 - [ ] P01-T007 統一日誌、錯誤、進度及 JSON 輸出
 - [x] P01-T008 共用待辦引擎：穩定 ID、依賴、證據、驗收及勾選
 - [x] P01-T009 版本功能矩陣與授權政策

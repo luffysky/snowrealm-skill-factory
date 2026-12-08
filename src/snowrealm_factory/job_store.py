@@ -25,22 +25,47 @@ class JobStore:
             raise ValueError('unsafe job directory')
         return p
 
+    def _checked_directory(self, directory):
+        directory = Path(directory)
+        if directory != self.directory(directory.name) or not directory.is_dir():
+            raise ValueError('directory outside job store or missing')
+        return directory
+
     @contextmanager
     def locked(self, directory):
-        lock = directory / '.state.lock'
+        directory = self._checked_directory(directory)
+        with self._exclusive(directory / '.state.lock'):
+            yield
+
+    @contextmanager
+    def _exclusive(self, lock):
         try:
             fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
         except FileExistsError as e:
             raise ValueError('job busy; inspect stale lock before recovery') from e
+        identity = os.fstat(fd)
         try:
             os.write(fd, str(os.getpid()).encode())
             yield
         finally:
             os.close(fd)
-            lock.unlink()
+            # Do not delete a replacement lock during explicit stale-lock recovery.
+            try:
+                current = lock.lstat()
+                if (current.st_dev, current.st_ino) == (identity.st_dev, identity.st_ino):
+                    lock.unlink()
+            except FileNotFoundError:
+                pass
 
     def _write(self, directory, state):
+        directory = self._checked_directory(directory)
+        self._atomic_write_state(directory, state)
+
+    @staticmethod
+    def _atomic_write_state(directory, state):
         validate_record('state', state)
+        if state['job_id'] != directory.name:
+            raise ValueError('state belongs to another job')
         fd, name = tempfile.mkstemp(prefix='.state-', dir=directory)
         try:
             with os.fdopen(fd, 'w', encoding='utf-8') as f:
@@ -50,12 +75,28 @@ class JobStore:
         finally:
             if os.path.exists(name): os.unlink(name)
 
+    @contextmanager
+    def new_job(self, job_id):
+        """Publish a complete new job atomically among cooperating core processes."""
+        destination = self.directory(job_id)
+        with self._exclusive(self.root / ('.reserve-' + job_id + '.lock')):
+            if destination.exists() or destination.is_symlink():
+                raise FileExistsError('job already exists')
+            with tempfile.TemporaryDirectory(prefix='.srf-stage-', dir=self.root) as tmp:
+                stage = Path(tmp) / job_id
+                stage.mkdir()
+                state = {'schema_version':1,'job_id':job_id,'status':'QUEUED','revision':0}
+                self._atomic_write_state(stage, state)
+                yield stage, state
+                if self.directory(job_id) != destination or destination.exists() or destination.is_symlink():
+                    raise FileExistsError('job already exists')
+                if stage.is_symlink() or not stage.is_dir():
+                    raise ValueError('unsafe staged job')
+                stage.rename(destination)
+
     def create(self, job_id):
-        directory = self.directory(job_id)
-        directory.mkdir(exist_ok=False)
-        state = {'schema_version':1,'job_id':job_id,'status':'QUEUED','revision':0}
-        with self.locked(directory):
-            self._write(directory, state)
+        with self.new_job(job_id) as (_, state):
+            pass
         return state
 
     def read(self, job_id):
