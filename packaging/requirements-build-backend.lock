@@ -1,0 +1,4 @@
+# SnowRealm Factory development wheel lock; explicit pins, SHA-256, no source distributions.
+# Review version and hash changes before committing. Use pip --require-hashes --only-binary=:all:.
+setuptools==82.0.1 \
+    --hash=sha256:a59e362652f08dcd477c78bb6e7bd9d80a7995bc73ce773050228a348ce2e5bb

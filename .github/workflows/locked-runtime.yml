@@ -1,0 +1,45 @@
+name: Locked runtime installation
+on:
+  push:
+    branches: [main, 'recovery/**']
+    paths:
+      - 'packaging/requirements-*.lock'
+      - 'packaging/build_host_kit.py'
+      - 'pyproject.toml'
+      - '.github/workflows/locked-runtime.yml'
+  pull_request:
+    paths:
+      - 'packaging/requirements-*.lock'
+      - 'packaging/build_host_kit.py'
+      - 'pyproject.toml'
+      - '.github/workflows/locked-runtime.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: '3.10'
+          - os: ubuntu-24.04
+            python: '3.11'
+          - os: ubuntu-24.04
+            python: '3.12'
+          - os: ubuntu-24.04
+            python: '3.13'
+          - os: windows-latest
+            python: '3.12'
+          - os: macos-latest
+            python: '3.12'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Fresh venv and hash-checked installed entry points
+        run: python tests/locked_install_smoke.py

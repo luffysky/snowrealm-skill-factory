@@ -6,6 +6,7 @@ External AI-host compatibility is NOT_RUN, not implied by this smoke.
 """
 import asyncio
 import json
+import os
 from pathlib import Path
 import sys
 import urllib.request
@@ -22,7 +23,7 @@ async def exchange_mcp(request):
     # Launch only the known QA server; do not execute a job-supplied command.
     proc = await asyncio.create_subprocess_exec(sys.executable, '-c', SERVER,
         stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
-        stderr=None, limit=65536)
+        stderr=None, limit=65536, env={k:v for k,v in os.environ.items() if k!='SRF_QA_GITHUB_TOKEN'})
     async def send(value):
         proc.stdin.write((json.dumps(value, separators=(',', ':'))+'\n').encode())
         await asyncio.wait_for(proc.stdin.drain(), 5)
@@ -65,9 +66,11 @@ async def exchange_mcp(request):
 def read_repository(name):
     if name != REPOSITORY:
         raise ValueError('QA repository allowlist')
-    req = urllib.request.Request('https://api.github.com/repos/'+REPOSITORY,
-                                 headers={'Accept':'application/vnd.github+json',
-                                          'User-Agent':'SnowRealm-Factory-QA'})
+    headers={'Accept':'application/vnd.github+json','User-Agent':'SnowRealm-Factory-QA'}
+    token=os.environ.get('SRF_QA_GITHUB_TOKEN')
+    if token:
+        headers['Authorization']='Bearer '+token
+    req=urllib.request.Request('https://api.github.com/repos/'+REPOSITORY,headers=headers)
     class NoRedirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self,*args,**kwargs):
             return None

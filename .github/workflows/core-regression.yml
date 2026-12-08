@@ -17,8 +17,8 @@ jobs:
           python-version: '3.13'
       - name: Install test dependencies
         run: |
-          python -m pip install -r packaging/requirements-runtime-linux-py313.lock
-          python -m pip install --no-deps .
+          python -m pip install --require-hashes --only-binary=:all: -r packaging/requirements-runtime.lock -r packaging/requirements-build-backend.lock
+          python -m pip install --no-build-isolation --no-deps .
           python -m pip install playwright==1.57.0
           python -m pip check
           sudo apt-get update
@@ -35,6 +35,8 @@ jobs:
           timeout 25s python -m snowrealm_factory.core_cli --workspace "$RUNNER_TEMP/srf-network-probe" doctor --network > "$RUNNER_TEMP/srf-network.json"
           python -c "import json,sys; d=json.load(open(sys.argv[1])); r=d['runtime']; print('network_fixture_status='+r['capabilities']['network']); print('scope='+r['probe_scope']['network'])" "$RUNNER_TEMP/srf-network.json"
       - name: Live MCP protocol and public GitHub permission smoke
+        env:
+          SRF_QA_GITHUB_TOKEN: ${{ github.token }}
         run: |
           python -m venv "$RUNNER_TEMP/srf-mcp-qa"
           "$RUNNER_TEMP/srf-mcp-qa/bin/python" -m pip install mcp==1.26.0

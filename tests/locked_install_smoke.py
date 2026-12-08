@@ -1,0 +1,33 @@
+"""Clean runtime install in a new environment, including both installed CLI aliases."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import venv
+
+ROOT=Path(__file__).resolve().parents[1]
+
+def run(args, cwd):
+    return subprocess.run([str(x) for x in args],cwd=cwd,check=True,text=True,
+                          stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=180)
+
+with tempfile.TemporaryDirectory(prefix='srf-lock-qa-') as tmp:
+    root=Path(tmp);env=root/'env';venv.create(env,with_pip=True)
+    bin_dir=env/('Scripts' if os.name=='nt' else 'bin')
+    suffix='.exe' if os.name=='nt' else ''
+    p=bin_dir/('python'+suffix)
+    result=run([p,'-m','pip','install','--require-hashes','--only-binary=:all:',
+                '-r',ROOT/'packaging/requirements-runtime.lock',
+                '-r',ROOT/'packaging/requirements-build-backend.lock'],root)
+    print(result.stdout)
+    result=run([p,'-m','pip','install','--no-deps','--no-build-isolation',ROOT],root)
+    print(result.stdout)
+    print(run([p,'-m','pip','check'],root).stdout.strip())
+    def cli(name,*args):
+        return json.loads(run([bin_dir/(name+suffix),'--workspace',root/'workspace',*args],root).stdout)
+    assert cli('srf','entitlements')['edition']=='community'
+    assert cli('snowrealm-skill-fac','init','lock-smoke')['status']=='QUEUED'
+    assert cli('srf','status','lock-smoke')['result']['status']=='QUEUED'
+    print('LOCKED_INSTALL_PASS '+sys.platform+' '+sys.version.split()[0])
