@@ -15,6 +15,12 @@ def _plan(service, job, version):
     scope = scope_digest(plan)
     if not scope_approved(plan) or manifest['scope_sha256'] != scope:
         raise ValueError('current approved scope required')
+    return _suite_from_plan(job,version,plan,manifest)
+
+
+def _suite_from_plan(job,version,plan,manifest):
+    scope=scope_digest(plan)
+    if manifest['scope_sha256']!=scope:raise ValueError('historical scope mismatch')
     blueprint = plan['review'].get('product_blueprint')
     if not blueprint:
         raise ValueError('approved product blueprint required')

@@ -58,7 +58,8 @@ def _evaluate(service, job, version, suite):
         _keys(case,'id input expected_output repetitions')
         cid=case['id'];n=case['repetitions']
         if not isinstance(cid,str) or not ID.fullmatch(cid) or cid in by or type(n) is not int or not 1<=n<=10: raise ValueError('invalid case')
-        _text(case['input']);_text(case['expected_output']);by[cid]=case
+        if not isinstance(case['input'],str) or len(case['input'])>10000 or '\x00' in case['input']:raise ValueError('invalid case input')
+        _text(case['expected_output']);by[cid]=case
     expected={(c['id'],i) for c in cases for i in range(1,c['repetitions']+1)}
     if len(expected)>200: raise ValueError('trial limit')
     directory=service.store.directory(job)

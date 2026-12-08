@@ -133,6 +133,8 @@ class QualityCaptureTests(unittest.TestCase):
         self.assertEqual(result['status'],'MATCH')
         self.assertEqual(result['previous_failed_cases'][0]['current_status'],'PASS')
         self.assertFalse(result['release_authorized'])
+        forged=copy.deepcopy(prior);forged['failures'][0]['expected_output']='forged'
+        with self.assertRaises(ValueError):test_capture.compare_retest(self.s,'a','0.2.0',forged,current['observations'],license_path=self.license)
         ev=prior['failures'][0]['evidence'];(self.s.store.directory('a')/ev['path']).write_bytes(b'tampered')
         with self.assertRaises(ValueError):test_capture.compare_retest(self.s,'a','0.2.0',prior,current['observations'],license_path=self.license)
 
@@ -152,6 +154,28 @@ class QualityCaptureTests(unittest.TestCase):
                 'license':p['terms'] if p else 'Generated synthetic fixture','source':p['source'] if p else 'Approved scope',
                 'status':'CLEARED','evidence_path':'evidence/rights-note.txt'})
         return {'protocol':'SRF-RIGHTS/1','manifest_sha256':verify_artifacts(self.s,'a',version)['manifest_sha256'],'entries':entries}
+
+    def test_license_tamper_during_confirmation(self):
+        self.build();p=test_capture.plan(self.s,'a','0.1.0')
+        calls=[]
+        def consent(_):
+            value=json.loads(self.license.read_text())
+            value['payload']['edition']='enterprise'
+            self.license.write_text(json.dumps(value));return True
+        with self.assertRaises(PermissionError):test_capture.capture(self.s,'a','0.1.0',expected_sha256=p['capture_sha256'],
+            adapter=lambda *_:calls.append(1),confirm=consent,license_path=self.license)
+        self.assertEqual(calls,[])
+
+    def test_blank_approved_boundary_is_valid_in_paired_evaluator(self):
+        self.build()
+        from snowrealm_factory.quality_score import benchmark_plan
+        from snowrealm_factory.benchmark import evaluate as compare
+        config={'profile':{'model':'synthetic fixture','toolset':'none','settings':'fixed'},
+                'baseline':{'kind':'no_skill','name':'fixture','version':'1'},'repetitions':2}
+        p=benchmark_plan(self.s,'a','0.1.0',config)
+        self.assertEqual(p['expected_pairs'],10)
+        r=compare(self.s,'a','0.1.0',{**p['benchmark'],'trials':[]},license_path=self.license)
+        self.assertEqual(r['status'],'INCOMPLETE');self.assertIsNone(r['candidate_score_percent'])
 
     def test_rights_crosscheck_and_direct_release_request(self):
         self.build();inventory=self.inventory()

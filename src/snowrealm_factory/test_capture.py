@@ -11,7 +11,7 @@ import uuid
 from pathlib import Path
 
 from . import licensing
-from .acceptance import _plan, evaluate
+from .acceptance import _plan, _suite_from_plan, evaluate
 from .intake_service import digest
 from .planning_gate import scope_digest, scope_approved
 from .product_artifacts import _read_version
@@ -125,13 +125,32 @@ def retest_plan(service,job,version,observations,*,license_path=None):
         if result['status']!='PASS':
             case=by[result['id']]
             failures.append({'case_id':result['id'],'task_id':case['task_id'],'kind':case['kind'],
-                'level':case['level'],'status':result['status'],'expected_output':case['expected_output'],
+                'level':case['level'],'status':result['status'],'input':case['input'],'expected_output':case['expected_output'],
                 'evidence':result['evidence'],'action':'COLLECT_MISSING_OUTPUT' if result['status']=='NOT_RUN' else 'REPRODUCE_AND_REPAIR'})
     return {'protocol':'SRF-RETEST/1','version':version,'manifest_sha256':suite['manifest_sha256'],
         'suite_sha256':suite['suite_sha256'],'failures':failures,
         'retest_all_case_ids':[c['id'] for c in suite['cases']],
         'next':'REVIEW_REPAIR_SCOPE' if any(f['status'] in ('FAIL','ERROR') for f in failures) else 'COLLECT_OR_REVIEW',
         'observations':'EXTERNAL_UNVERIFIED','production_authorized':False,'release_authorized':False}
+
+
+def _historical_suite(directory,job,manifest):
+    """Find an immutable historical scope matching the actual baseline manifest."""
+    from .portable import _strict_json
+    history=directory/'planning-history'
+    if history.is_symlink() or not history.is_dir():raise ValueError('historical plan unavailable')
+    paths=sorted(history.glob('*.json'))
+    if len(paths)>1000:raise ValueError('historical plan limit')
+    for path in paths:
+        if path.is_symlink() or not path.is_file():raise ValueError('unsafe historical record')
+        with path.open('rb') as stream:raw=stream.read(4*LIMIT+1)
+        if len(raw)>4*LIMIT:raise ValueError('historical record exceeds limit')
+        old=_strict_json(raw)
+        if path.name!=f"{old['revision']}-{digest(old)}.json":raise ValueError('historical record hash mismatch')
+        if old['approval'] is not None or old['production_authorized'] is not False:raise ValueError('historical authority forbidden')
+        if scope_digest(old)==manifest['scope_sha256']:
+            return _suite_from_plan(job,manifest['version'],old,manifest)
+    raise ValueError('matching historical scope unavailable')
 
 
 def compare_retest(service,job,version,prior,observations,*,license_path=None):
@@ -152,6 +171,9 @@ def compare_retest(service,job,version,prior,observations,*,license_path=None):
             raise ValueError('repair baseline mismatch')
         manifest,_=_read_version(directory,lineage['base_version'])
         if digest(manifest)!=prior['manifest_sha256']:raise ValueError('prior version changed')
+        original=_historical_suite(directory,job,manifest)
+        if original['suite_sha256']!=prior.get('suite_sha256'):raise ValueError('prior suite mismatch')
+        old_cases={r['id']:r for r in original['cases']}
         # Evidence path+hash must still be readable and belong to old version.
         failures=prior.get('failures')
         if not isinstance(failures,list) or len(failures)>1000:raise ValueError('invalid prior diagnostic')
@@ -159,17 +181,31 @@ def compare_retest(service,job,version,prior,observations,*,license_path=None):
         for failure in failures:
             if not isinstance(failure,dict) or failure.get('status') not in ('FAIL','ERROR','NOT_RUN') or not isinstance(failure.get('case_id'),str) or failure['case_id'] in seen:raise ValueError('invalid prior failure')
             seen.add(failure['case_id']);ev=failure.get('evidence')
+            case=old_cases.get(failure['case_id'])
+            if case is None or failure.get('input')!=case['input'] or failure.get('expected_output')!=case['expected_output']:
+                raise ValueError('prior case changed')
             if failure['status']=='NOT_RUN':
                 if ev is not None:raise ValueError('unrun failure has evidence')
             elif not isinstance(ev,dict) or ev!=_evidence(directory,ev['path'],prior['version']+'@'+prior['manifest_sha256']):
                 raise ValueError('prior failure evidence changed')
+            if failure['status']=='FAIL':
+                with (directory/ev['path']).open('rb') as stream:raw=stream.read(LIMIT+1)
+                if raw.decode('utf-8')==case['expected_output']:raise ValueError('claimed failure actually matched')
     current=evaluate(service,job,version,observations,license_path=license_path)
     with service.store.locked(directory):
         again=service._read(directory)
         if scope_digest(again)!=scope_digest(planning) or not scope_approved(again) or digest(_read_version(directory,version)[0])!=current['manifest_sha256']:raise ValueError('repair scope changed')
+    new_plan=plan(service,job,version)
+    if new_plan['suite_sha256']!=current['suite_sha256']:raise ValueError('current suite changed')
     by={r['id']:r for r in current['results']}
-    outcomes=[{'case_id':cid,'current_status':by.get(cid,{}).get('status','REMOVED'),
-               'prior_status':'REPORTED_NOT_INDEPENDENTLY_VERIFIED'} for cid in sorted(seen)]
+    new_cases={r['id']:r for r in new_plan['cases']}
+    outcomes=[]
+    for cid in sorted(seen):
+        new=new_cases.get(cid);old=old_cases[cid]
+        status=by.get(cid,{}).get('status','REMOVED')
+        if new is not None and any(new.get(k)!=old.get(k) for k in ('input','expected_output','kind','level')):
+            status='CHANGED_EXPECTATION_OR_INPUT'
+        outcomes.append({'case_id':cid,'current_status':status,'prior_status':'REPORTED_NOT_INDEPENDENTLY_VERIFIED'})
     return {'protocol':'SRF-RETEST-COMPARISON/1','prior_manifest_sha256':prior['manifest_sha256'],
         'current_manifest_sha256':current['manifest_sha256'],'previous_failed_cases':outcomes,
         'current_report':current,'status':'MATCH' if current['status']=='MATCH' and outcomes and all(r['current_status']=='PASS' for r in outcomes) else 'INCOMPLETE_OR_FAILED',
