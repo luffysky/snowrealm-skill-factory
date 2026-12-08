@@ -4,7 +4,7 @@ from .onboarding import MODULE_ROUTES
 
 # Curated operation groups. A route does not claim domain execution is finished.
 GROUPS = {
-    'environment': ('config','setup','doctor','env','entitlements','adapt','host-profile','host-matrix','host-text','audit-log'),
+    'environment': ('config','setup','doctor','env','entitlements','adapt','host-profile','host-matrix','host-text','localized-summary','localized-guide','audit-log'),
     'sessions': ('native-turn','form-schema','form-run','module-open','module-status','module-action','module-run','batch-preview','batch-run'),
     'research': ('discover','discovery-start','commercial-report','commercial-select','library-save','library-load','library-list','research-preview','research-save','research-history','research-compare','research-portfolio','research-experiment','research-select','research-promote','economics','economics-scenarios'),
     'planning': ('create','list','status','next','progress','ledger','planning','intake','preview-change','review','approve','blueprint-preview','blueprint-apply','blueprint-report','browser-preview','browser-import','browser-promote'),

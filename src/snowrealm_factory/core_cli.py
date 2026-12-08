@@ -81,6 +81,8 @@ def _parser():
     q=command('host-profile'); q.add_argument('host')
     command('host-matrix')
     q=command('host-text'); q.add_argument('--language'); q.add_argument('--hint'); q.add_argument('--message'); q.add_argument('--module',choices=tuple(MODULE_ROUTES)); q.add_argument('--interaction',choices=['guided','expert','auto'],default='guided')
+    q=command('localized-summary'); q.add_argument('file',type=Path); q.add_argument('--language',required=True)
+    q=command('localized-guide'); q.add_argument('--language',required=True)
     command('entitlements')
     command('gui')
     command('list')
@@ -182,6 +184,10 @@ def main(argv=None, *, confirm=None):
             result=selector(a.hint)
         elif a.cmd=='mode-route':
             result=task_route(a.idea,has_references=a.references,requested_mode=a.mode,requested_module=a.module)
+        elif a.cmd in ('localized-summary','localized-guide'):
+            from .presentation import human_summary,quickstart,direction
+            from .interaction import read_form
+            result=human_summary(a.language,read_form(a.file)) if a.cmd=='localized-summary' else {'language':a.language,'direction':direction(a.language),'text':quickstart(a.language),'production_authorized':False}
         elif a.cmd in ('host-profile','host-matrix','host-text'):
             from .host_profiles import profile,compatibility,text_entry
             if a.cmd=='host-profile': result=profile(a.host)
