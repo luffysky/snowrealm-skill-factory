@@ -18,7 +18,8 @@ jobs:
       - name: Install test dependencies
         run: |
           python -m pip install -r packaging/requirements-runtime-linux-py313.lock
-          python -m pip install --no-deps . playwright==1.57.0
+          python -m pip install --no-deps .
+          python -m pip install playwright==1.57.0
           python -m pip check
           sudo apt-get update
           sudo apt-get install -y xvfb python3-tk
