@@ -1,0 +1,8 @@
+# P07-T011: mandatory local release quality gate
+
+Parent a2a124bd5a110971974979778fe51adc6a11de40. Local Linux Python 3.13.5:
+- `PYTHONPATH=src:tests python -m unittest discover -s tests -p test_release.py -v`: 23 tests, OK (3.448 seconds).
+- `xvfb-run -a env PYTHONPATH=src python -m unittest discover -s tests -v`: 415 tests, OK (15.610 seconds), nine more than 406.
+- `python tests/browser_smoke.py`: 12 PASS groups, emulated viewport, not actual mobile hardware.
+
+Engineering acceptance T011: approved functional and paired observations are required by formal release, evaluated again from files, bound to SRF-REVIEW-REQUEST/2 and checked again after owner confirmation. Tests cover missing evidence, missing trials, functional failure, changed output before/during approval, package-only entitlement, forged precomputed score input, baseline execution error, and cross-assessment path reuse. Prior release tests remain passing. Mandatory internal scoring uses the package entitlement, not a forced Professional upgrade; standalone benchmark tooling retains its existing entitlement. The conservative exact-match and clean-static-security policy remains an engineering default. Existing v1 reviewer attestations must be renewed. Fixtures are synthetic, signatures use temporary keys and successful entitlements/confirmations are mocked. No real model or competitor execution, independent reviewer identity, marketplace publication, production license, or actual commercial acceptance is claimed. REVIEW finding clearance, complete direct-entry security and actual host tests remain open. HANDOVER.md updated in this batch as requested.

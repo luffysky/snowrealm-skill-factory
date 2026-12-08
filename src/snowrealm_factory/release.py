@@ -14,6 +14,7 @@ from .delivery import _snapshot, _json
 from .intake_service import digest
 from .quality import _evidence, inspect
 from .portable import SECRET
+from .quality_score import _score
 
 CHECKS = {'functional_tests', 'baseline_comparison', 'security', 'rights', 'buyer_package', 'independent_acceptance'}
 ORIGINS = {'original', 'generated', 'user_supplied', 'third_party', 'unknown'}
@@ -71,20 +72,44 @@ def _rights(directory, report, buyer, inventory):
     return {'inventory_sha256':digest(inventory),'evidence':evidence,'blockers':sorted(blockers),'status':'DECLARATIONS_ONLY'}
 
 
-def _request(service, job, version, inventory, static):
+def _quality(service, job, version, quality, license_path):
+    if quality is None: return None
+    # Packaging entitlement permits mandatory gate evaluation, not standalone benchmark tooling.
+    licensing.require('package',license_path)
+    _fields(quality,'config functional benchmark')
+    return _score(service,job,version,quality['config'],quality['functional'],quality['benchmark'])
+
+
+def _quality_gate(directory, delivery, quality):
+    if quality is None:
+        return {'status':'MISSING','blockers':['QUALITY_EVIDENCE_REQUIRED']}
+    if quality['manifest_sha256']!=delivery['manifest_sha256'] or quality['planning_revision']!=delivery['planning_revision']:
+        raise ValueError('quality snapshot changed')
+    evidence = [r['evidence'] for r in quality['functional']['results']]
+    evidence += [r[arm]['evidence'] for r in quality['benchmark']['rows'] for arm in ('baseline','candidate')]
+    for e in evidence:
+        if e is not None and e!=_evidence(directory,e['path'],delivery['version']+'@'+delivery['manifest_sha256']):
+            raise ValueError('quality output changed')
+    return {'status':quality['status'],'report_sha256':digest(quality),'plan_sha256':quality['plan_sha256'],
+            'blockers':['QUALITY:'+x for x in quality['blockers']]}
+
+
+def _request(service, job, version, inventory, static, quality):
     directory=service.store.directory(job)
     report,buyer,_,manifest,_=_snapshot(service,job,version,static)
     rights=_rights(directory,report,buyer,inventory)
-    request={'protocol':'SRF-REVIEW-REQUEST/1','job_id':job,'version':version,
+    gate=_quality_gate(directory,report,quality)
+    request={'protocol':'SRF-REVIEW-REQUEST/2','job_id':job,'version':version,
              'delivery_sha256':digest(report),'manifest_sha256':report['manifest_sha256'],
-             'rights':rights,'blockers':sorted(report['blockers']+rights['blockers'])}
+             'rights':rights,'quality':gate,'blockers':sorted(report['blockers']+rights['blockers']+gate['blockers'])}
     return request,buyer
 
 
-def review_request(service, job, version, inventory):
+def review_request(service, job, version, inventory, *, quality=None, license_path=None):
+    checked=_quality(service,job,version,quality,license_path)
     static=inspect(service,job,version)
     with service.store.locked(service.store.directory(job)):
-        req,_=_request(service,job,version,inventory,static)
+        req,_=_request(service,job,version,inventory,static,checked)
     return {'request':req,'request_sha256':digest(req),'release_authorized':False}
 
 
@@ -121,12 +146,12 @@ def _attestation(directory, request, envelope, key):
             'blockers':sorted(blockers)}
 
 
-def _assess(service, job, version, inventory, envelope, key_path, fingerprint, static):
+def _assess(service, job, version, inventory, envelope, key_path, fingerprint, static, quality):
     directory=service.store.directory(job)
     # Trust is supplied by the owner, not by a job or imported package.
     if Path(key_path).resolve().is_relative_to(service.store.root): raise ValueError('reviewer key must be outside job storage')
     key=reviewer_key(key_path,fingerprint)
-    request,buyer=_request(service,job,version,inventory,static)
+    request,buyer=_request(service,job,version,inventory,static,quality)
     review=_attestation(directory,request,envelope,key)
     result={'protocol':'SRF-RELEASE-PREVIEW/1','request_sha256':digest(request),'reviewer_key_sha256':fingerprint,
             'review':review,'blockers':sorted(request['blockers']+review['blockers']),
@@ -134,24 +159,26 @@ def _assess(service, job, version, inventory, envelope, key_path, fingerprint, s
     return result,buyer
 
 
-def preview(service, job, version, inventory, envelope, key_path, fingerprint):
+def preview(service, job, version, inventory, envelope, key_path, fingerprint, *, quality=None, license_path=None):
+    checked=_quality(service,job,version,quality,license_path)
     static=inspect(service,job,version)
     with service.store.locked(service.store.directory(job)):
-        r,_=_assess(service,job,version,inventory,envelope,key_path,fingerprint,static)
+        r,_=_assess(service,job,version,inventory,envelope,key_path,fingerprint,static,checked)
     return {**r,'preview_sha256':digest(r)}
 
 
-def release(service, job, version, inventory, envelope, key_path, fingerprint, output, *, expected_sha256, confirm, license_path=None):
+def release(service, job, version, inventory, envelope, key_path, fingerprint, output, *, expected_sha256, confirm, license_path=None, quality=None):
     licensing.require('package',license_path)
     output=Path(output).resolve()
     if not output.name.endswith('-RELEASE.zip') or output.is_relative_to(service.store.root): raise ValueError('invalid release output')
-    proposed=preview(service,job,version,inventory,envelope,key_path,fingerprint)
+    proposed=preview(service,job,version,inventory,envelope,key_path,fingerprint,quality=quality,license_path=license_path)
     if proposed['preview_sha256']!=expected_sha256 or proposed['blockers']: raise PermissionError('release blockers or stale preview')
     if not callable(confirm) or confirm(json.loads(json.dumps(proposed))) is not True: raise PermissionError('owner approval required')
     licensing.require('package',license_path)
+    checked=_quality(service,job,version,quality,license_path)
     static=inspect(service,job,version)
     with service.store.locked(service.store.directory(job)):
-        current,buyer=_assess(service,job,version,inventory,envelope,key_path,fingerprint,static)
+        current,buyer=_assess(service,job,version,inventory,envelope,key_path,fingerprint,static,checked)
         if digest(current)!=expected_sha256 or current['blockers']: raise ValueError('release changed during confirmation')
         if sum(map(len,buyer.values()))>1048576 or any(SECRET.search(b.decode('utf-8')) for b in buyer.values()): raise ValueError('invalid buyer payload')
         public={'protocol':'SRF-PACKAGE/1','version':version,'kind':'buyer','status':'OWNER_APPROVED_LOCAL_RELEASE',

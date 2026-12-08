@@ -18,6 +18,11 @@ def _plan(service, job, version):
     blueprint = plan['review'].get('product_blueprint')
     if not blueprint:
         raise ValueError('approved product blueprint required')
+    features = blueprint['features']
+    required = {r['id'] for r in plan['review']['items'] if r['kind']=='requirement'}
+    ids = [f['requirement_id'] for f in features]
+    if not required or len(ids)!=len(set(ids)) or set(ids)!=required:
+        raise ValueError('incomplete approved case coverage')
     cases = []
     for index, f in enumerate(sorted(blueprint['features'], key=lambda f: f['requirement_id']), 1):
         cases.extend({**case,'task_id':f'S05-T{index:03}','comparison':'EXACT_UTF8'} for case in feature_cases(f))
@@ -33,6 +38,10 @@ def plan_cases(service, job, version):
 
 def evaluate(service, job, version, observations, *, license_path=None):
     licensing.require('record',license_path)
+    return _evaluate(service, job, version, observations)
+
+
+def _evaluate(service, job, version, observations):
     if not isinstance(observations,dict) or set(observations)!={'suite_sha256','results'}:
         raise ValueError('invalid acceptance observations')
     directory = service.store.directory(job)

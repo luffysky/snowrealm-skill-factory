@@ -37,9 +37,9 @@ def main(argv=None, *, confirm=None):
     q=sub.add_parser('feedback-add'); q.add_argument('job'); q.add_argument('version'); q.add_argument('category',choices=['bug','feature','documentation','compatibility','other']); q.add_argument('detail')
     q=sub.add_parser('feedback-transition'); q.add_argument('id'); q.add_argument('status',choices=['OPEN','TRIAGED','CLOSED']); q.add_argument('--revision',type=int,required=True); q.add_argument('--note',required=True)
     q=sub.add_parser('repair-brief'); q.add_argument('job'); q.add_argument('version')
-    q=sub.add_parser('review-request'); q.add_argument('job'); q.add_argument('version'); q.add_argument('rights',type=Path)
+    q=sub.add_parser('review-request'); q.add_argument('job'); q.add_argument('version'); q.add_argument('rights',type=Path); q.add_argument('--quality',type=Path)
     for name in ('release-preview','release-package'):
-        q=sub.add_parser(name); q.add_argument('job'); q.add_argument('version'); q.add_argument('rights',type=Path); q.add_argument('attestation',type=Path); q.add_argument('--reviewer-key',type=Path,required=True); q.add_argument('--fingerprint',required=True)
+        q=sub.add_parser(name); q.add_argument('job'); q.add_argument('version'); q.add_argument('rights',type=Path); q.add_argument('attestation',type=Path); q.add_argument('--reviewer-key',type=Path,required=True); q.add_argument('--fingerprint',required=True); q.add_argument('--quality',type=Path)
         if name=='release-package': q.add_argument('output',type=Path); q.add_argument('--sha256',required=True)
     q=sub.add_parser('delivery-preview'); q.add_argument('job'); q.add_argument('version')
     q=sub.add_parser('delivery-package'); q.add_argument('job'); q.add_argument('version'); q.add_argument('output',type=Path); q.add_argument('--kind',choices=['buyer','development'],required=True); q.add_argument('--sha256',required=True)
@@ -143,16 +143,17 @@ def main(argv=None, *, confirm=None):
             elif a.cmd in ('review-request','release-preview','release-package'):
                 from .release import read_document, review_request, preview, release
                 rights=read_document(a.rights)
-                if a.cmd=='review-request': result=review_request(service,a.job,a.version,rights)
+                quality=read_document(a.quality) if a.quality else None
+                if a.cmd=='review-request': result=review_request(service,a.job,a.version,rights,quality=quality,license_path=a.license)
                 else:
                     args=(service,a.job,a.version,rights,read_document(a.attestation),a.reviewer_key,a.fingerprint)
-                    if a.cmd=='release-preview': result=preview(*args)
+                    if a.cmd=='release-preview': result=preview(*args,quality=quality,license_path=a.license)
                     else:
                         def consent(report):
                             if not sys.stdin.isatty(): return False
                             print(json.dumps(report,ensure_ascii=False,indent=2),file=sys.stderr)
                             return input('Type RELEASE to approve local buyer package: ')=='RELEASE'
-                        result=release(*args,a.output,expected_sha256=a.sha256,confirm=confirm or consent,license_path=a.license)
+                        result=release(*args,a.output,expected_sha256=a.sha256,confirm=confirm or consent,license_path=a.license,quality=quality)
             elif a.cmd in ('delivery-preview','delivery-package'):
                 from .delivery import preview, package
                 if a.cmd=='delivery-preview': result=preview(service,a.job,a.version)

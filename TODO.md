@@ -144,6 +144,8 @@ Heuristic security scanner and read-only repair diagnosis: [395-test evidence](d
 
 Approved-case paired benchmark and conservative readiness scoring: [406-test evidence](docs/evidence/P07-quality-score.md). T004/T005/T009/T011 progressed; real trials, independent verification and enforcement at the formal release API remain open. No additional items accepted in this batch.
 
+Mandatory approved-case readiness at local release: [415-test evidence](docs/evidence/P07-release-gate.md). T011 accepted for tested fail-closed scoring and formal release integration; real host trials, independent acceptance and full direct-entry security remain open. HANDOVER.md must be refreshed in each development batch.
+
 ## P07 | Quality Laboratory
 
 - [ ] P07-T001 結構、metadata、引用、依賴及程式碼驗證
@@ -156,7 +158,7 @@ Approved-case paired benchmark and conservative readiness scoring: [406-test evi
 - [ ] P07-T008 第三方授權、來源及原創性審查
 - [ ] P07-T009 失敗診斷、修復與重測
 - [ ] P07-T010 獨立評審、證據綁定版本及防虛報
-- [ ] P07-T011 硬性品質閘門與評分
+- [x] P07-T011 硬性品質閘門與評分
 - [ ] P07-T012 版本權限及直接入口防繞過驗收
 
 Separated buyer draft and development ZIP, version-bound release blockers: [delivery workflow and local tests](docs/DELIVERY.md). T005/T006/T010 partially implemented; independent reviewer and formal release remain blocked.

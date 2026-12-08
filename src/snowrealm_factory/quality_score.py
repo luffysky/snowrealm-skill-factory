@@ -1,7 +1,7 @@
 """Approved-case paired benchmark planning and fail-closed readiness scoring."""
 from . import licensing
-from .acceptance import plan_cases, evaluate as functional
-from .benchmark import evaluate as paired, summary, _keys, _text
+from .acceptance import plan_cases, _evaluate as functional
+from .benchmark import _evaluate as paired, summary, _keys, _text
 from .intake_service import digest
 from .quality import _evidence
 
@@ -32,18 +32,24 @@ def score(service, job, version, config, observations, benchmark_observations, *
     """Recompute from evidence files; never trust an imported PASS/score report."""
     licensing.require('record',license_path)
     licensing.require('benchmark',license_path)
+    return _score(service, job, version, config, observations, benchmark_observations)
+
+
+def _score(service, job, version, config, observations, benchmark_observations):
     plan = benchmark_plan(service, job, version, config)
     _keys(benchmark_observations, 'plan_sha256 trials')
     if benchmark_observations['plan_sha256'] != plan['plan_sha256']:
         raise ValueError('benchmark plan changed')
     before = summary(service, job, version)
-    a = functional(service, job, version, observations, license_path=license_path)
-    b = paired(service, job, version, {**plan['benchmark'],'trials':benchmark_observations['trials']}, license_path=license_path)
+    a = functional(service, job, version, observations)
+    b = paired(service, job, version, {**plan['benchmark'],'trials':benchmark_observations['trials']})
     after = summary(service, job, version)
     if digest(before) != digest(after) or a['manifest_sha256'] != after['manifest_sha256'] or b['manifest_sha256'] != after['manifest_sha256']:
         raise ValueError('product or evidence changed during assessment')
     directory = service.store.directory(job)
     evidence = [r['evidence'] for r in a['results']] + [row[arm]['evidence'] for row in b['rows'] for arm in ('baseline','candidate')]
+    paths = [e['path'] for e in evidence if e is not None]
+    if len(set(paths)) != len(paths): raise ValueError('output evidence reused across assessments')
     with service.store.locked(directory):
         if service._read(directory)['revision'] != after['revision']:
             raise ValueError('planning revision changed during assessment')
@@ -59,6 +65,7 @@ def score(service, job, version, config, observations, benchmark_observations, *
     if a['status'] != 'MATCH': blockers.append('FUNCTIONAL_NOT_MATCHED')
     if b['status'] != 'COMPLETE': blockers.append('PAIRED_INCOMPLETE')
     elif b['candidate_score_percent'] != 100: blockers.append('CANDIDATE_NOT_ALL_PASS')
+    if any(r['baseline']['status']=='ERROR' for r in b['rows']): blockers.append('BASELINE_EXECUTION_ERROR')
     if b['delta_percentage_points'] is not None and b['delta_percentage_points'] < 0:
         blockers.append('BASELINE_REGRESSION')
     total = sum(a['counts'].values())

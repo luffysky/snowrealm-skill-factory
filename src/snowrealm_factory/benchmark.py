@@ -40,6 +40,10 @@ def _keys(value, keys):
 def evaluate(service, job, version, suite, *, license_path=None):
     """Shared declared model/tools/input and repetition count; external outputs are unverified."""
     licensing.require('benchmark',license_path)
+    return _evaluate(service, job, version, suite)
+
+
+def _evaluate(service, job, version, suite):
     _keys(suite,'protocol manifest_sha256 profile baseline cases trials')
     if suite['protocol']!='SRF-BENCHMARK/1' or not isinstance(suite['manifest_sha256'],str) or not SHA.fullmatch(suite['manifest_sha256']): raise ValueError('invalid suite version')
     profile=suite['profile'];_keys(profile,'model toolset settings')
