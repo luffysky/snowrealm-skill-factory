@@ -69,3 +69,7 @@ Exact UTF-8 output comparisons preserve raw line endings; the fixed synthetic QA
 
 ### P07 second engineering acceptance
 [Actual evidence](evidence/P07-quality-capture.md): T002/T008/T009/T012 accepted at scoped engineering level. Actual original synthetic fixed-script capture, raw UTF-8 bytes, historical baseline retest, declaration consistency and direct release integrity/entitlement negative checks. Core 573 Python, 16 Chromium, 5/6 SUCCESS; install (macos-latest, 3.12) (queued/unconfirmed); T006 remains open for current matrix confirmation. No general arbitrary-script execution/sandbox, independent legal or semantic originality, actual provider model trial or real reviewer acceptance. P07 7/12.
+
+
+## P07-T006 platform engineering closeout
+P07-T006 engineering acceptance: [main installation matrix](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48098449722), tested commit 55ba10ae211d9965d053d01c83c7ddd6a338c194. Six clean installations SUCCESS (Ubuntu Python 3.10–3.13, Windows and macOS 3.12). macOS job 147590884843: 69 passed, 2 desktop display tests skipped; quality capture 10/10, LOCKED_INSTALL_PASS darwin 3.12.10. Core regression run 48098449712 SUCCESS. Scope is installed runtime and targeted regression, not native GUI or Owner device/host acceptance; those remain P09-T002/T005/T011. T003/T004/T005/T010 remain open. No new code or model trial in this documentation closeout.
