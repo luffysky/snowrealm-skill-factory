@@ -1,6 +1,24 @@
 # SnowRealm Skill Factory | 專案接手手冊
 
-## 2026-12-08 P06 收尾及 P07 結構驗收（最新）
+## 2026-12-08 P07 品質實驗室第二批（最新）
+
+基準 main 750d6cd65ef2f1587a45437ab7466db878770238；已驗收程式 4be113ce56f7ed36725450ce09bcb32f9281375f。本輪完成 P07-T002、P07-T008、P07-T009、P07-T012，P07 7/12，總進度 88/115（76.52%）：P00 10/10、P01 14/14、P02 11/11、P03 13/13、P04 11/11、P05 11/11、P06 11/11、P07 7/12、P08 0/10、P09 0/12。P00–P06 保持結案；固定 115 ID，完整商用 v1.0，不新增網站、金流或行銷素材。T006 因最新版 macOS 待排程保留未勾，不以先前 macOS PASS 替代。剩 T003/T004/T005/T006/T010。
+
+T002：已核准 examples 可選 level unit/integration；原 normal/error/boundary 區分、空白/空字串額外案例與 paired evaluator 支援。test-capture-plan 綁定 manifest/scope/suite/planning+lifecycle revision/cases/digest，CLI、GUI 共用。可信 in-process test_capture.capture adapter 明確注入，record entitlement/consent，執行前、每案例及結束重驗權限/版本，adapter 只收到 reviewed bytes 與 input、不直接收到 expected_output；不以 JSON 指定 executor、不自動 shell/subprocess/remote。adapter 負責隔離、權限、資源限制；Factory 不宣稱任意腳本 sandbox。COMPLETED/ERROR/NOT_RUN 與實際 bounded UTF-8 輸出，拒 caller PASS、空白 bytes 無診斷、NUL/可能敏感值、偽造 NOT_RUN；實際 evidence create-only、原 acceptance evaluator 重算、不寫 task PASS、不授權 release。結果仍 EXTERNAL_UNVERIFIED；可信回呼不是獨立實測證明。固定原創 QA 在獨立暫存目錄用 Python -I -B，2 unit、3 integration，normal 2/error 1/boundary 2，5/5 MATCH；本機報告保留 actual stdout。無外部模型呼叫。
+
+T008：rights-review 共用正式 release._rights，再對 v2 engineering provenance、actual version manifest/baseline hashes、每檔 origin/source/terms、generated origin、existing byte match、third party notices 與 evidence 交叉查核。權利矛盾直接列 release request blocker；不讓同一產品以不同發行清單改寫來源。原 v1 為 LEGACY_UNASSESSED，既有完整 inventory gate 保留。DECLARATIONS_CONSISTENT 只是聲明一致，非實際權利或法律、語義原創、獨立審查證明；第三方權利文件與真人獨立 reviewer 必須後續查證。實際本地 original synthetic QA 一致性通過，矛盾來源/授權條款/生成 origin 拒絕的測試成功。
+
+T009：retest-plan 重算 observed functional failure/missing；retest-compare 綁 v2 REPAIR lineage、實際 baseline manifest、歷史 scope hash 與原 approved suite，重查 prior evidence bytes 與 case input/expected，拒偽造失敗、篡改 evidence；當 input/expectation/level/kind 改變或 case removed 不算原 defect 修好。新 scope、舊版保留、不覆寫、重新批准；原創 QA 實際壞版 whitespace count 1 vs 0，4/5 PASS，匯入缺陷、修復新版 actual 0、5/5 MATCH，prior evidence 篡改與 forged expectation 拒絕。舊 ERROR 狀態仍為 caller-reported，非獨立觀察。新版本 functional evaluation 不是正式放行。失敗診斷和 repair brief 保持原有規則。
+
+T012：正式 release 在 cooperative job lock 下 staging ZIP、CRC/bytes readback、重查 entitlement、scope/manifest、raw observations 和 reviewer/evidence、確認後 hash；fsync 與 hardlink create-only 原子發布本地檔案，不覆寫、不自動外部發行。測試實際成功 local synthetic reviewer ZIP、拒重複路徑，staging 期間 evidence 變更時拒 publish，無殘留輸出；實際 Ed25519 fixture entitlement signature tamper 在確認期間拒 execution，直接 capture/retest paid negative matrix 擴至 51 入口，既有 direct CLI/API 和 release gate 全回歸。此為 cooperative local process 安全邊界，非防本機惡意檔案操作/防破解 DRM。真實獨立 reviewer、正式 Owner 金鑰、實機及完整買家包仍 P09。
+
+CI [48097374398](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48097374398) job 147587070158 SUCCESS，573 Python（38.970s；新增十個）、16 Chromium PASS、212-file public gate 零 findings、compileall/Ruff selected checks、HTTPS/MCP/public GitHub GET VERIFIED。最新矩陣 [48097374363](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48097374363) 5/6 SUCCESS; install (macos-latest, 3.12) (queued/unconfirmed)，Linux 3.10–3.13、Windows 3.12 completed SUCCESS；Windows job 147587071449 新十項 OK（6.111s）；macOS 147587071340 未確認。初版 Windows 13299e3 run 48096889333 在 exact UTF-8 output 因 print CRLF vs expected LF 失敗，改原創 QA script/unit harness explicit binary UTF-8 LF，未在 evaluator 正規化/降門檻；新版 Win PASS。先前正式 main 750d6cd65ef2f1587a45437ab7466db878770238 的 48095463519/48095463460/48095463728/48095463355 全 SUCCESS（含六組安裝），不冒充最新版。20e21a8 宿主 QA 48096503029/48096503225 SUCCESS，後續產品品質程式變動仍以本輪 core/matrix 為準。
+
+本地取自 final CI artifact 16185385708，212 path/blob aggregate 6fb31f326eb8707c 與 GitHub tree d0085be8cba3de46c6e2d3e596229ae810527920 相符。實際執行固定原創 QA capture 5 個，manifest 37b5f8cf6845034d6a7cff352ae92eeb787b37a0ab07c6c0b14174b3636a8727，actual stdout count 2/0/0、INVALID_INPUT、count 2（原始 UTF-8 LF），全部 PASS。實際 rights-review DECLARATIONS_CONSISTENT，非獨立法律審查；本地臨時簽章與 consent 為 QA fixtures。詳 [P07-quality-capture.md](docs/evidence/P07-quality-capture.md)。前一候選 13299e3 本地八項也成功，但以 final 實測為準。
+
+下一批優先 T006 最新版 macOS/平台矩陣結果及剩 T003/T004/T005/T010，實際可用宿主觸發/任務及同模型同工具 A/B/免費競品，不把 synthetic fixture 冒充 real model；可用工具先實測，缺少外部帳號或 reviewer 具體列 NOT_RUN/P09。P08/P09 按原 ID，完整商用版。每輪 TODO/HANDOVER/測試/GitHub 更新，不新增 Phase。
+
+## 2026-12-08 P06 收尾及 P07 結構驗收
 
 基準 main 28e1f5a9bdd10170989473f5551ed1ad4b6f618a；已驗收程式 7094d4fa56f3eb52f2df57f80c65860ff578da29。本輪完成 P06-T009、P06-T010、P06-T011、P07-T001，P06 11/11、P07 3/12；總進度 84/115（73.04%）：P00 10/10、P01 14/14、P02 11/11、P03 13/13、P04 11/11、P05 11/11、P06 11/11、P07 3/12、P08 0/10、P09 0/12。維持固定 115 ID；P00–P06 工程結案。P07–P09 實際功能、獨立評審、權利、專業/Owner、正式發行不得省略。
 
@@ -186,9 +204,9 @@ GitHub Actions [run 48008802396](https://github.com/luffysky/snowrealm-skill-fac
 
 - Repo: `luffysky/snowrealm-skill-factory`, branch `main`.
 - 以 GitHub 最新 HEAD、TODO.md 和實際程式為準。本文件不是授權或驗收證據，也可能落後於後續提交。不要假設新對話可以讀到舊工作區或記住完整歷史。
-- 本次工程基準為 28e1f5a9bdd10170989473f5551ed1ad4b6f618a；P06/P07 已驗收程式 7094d4fa56f3eb52f2df57f80c65860ff578da29，實際 HEAD 以 GitHub 為準。
-- 正式工程：84/115（73.04%）。P00 10/10、P01 14/14、P02 11/11、P03 13/13、P04 11/11、P05 11/11、P06 11/11、P07 3/12、P08 0/10、P09 0/12。
-- 最新已確認遠端驗證：563 Python、16 Chromium、208-file public gate、Ruff、最新安裝 5/6 SUCCESS; install (macos-latest, 3.12) (queued/unconfirmed)；上一 modes-only 6/6；本地三語 27-file draft、6 實際 script、SAHP；實際缺陷修復 QA。證據 docs/evidence/P06-P07-structural-closeout.md。
+- 本次工程基準為 750d6cd65ef2f1587a45437ab7466db878770238；P07 已驗收程式 4be113ce56f7ed36725450ce09bcb32f9281375f，實際 HEAD 以 GitHub 為準。
+- 正式工程：88/115（76.52%）。P00 10/10、P01 14/14、P02 11/11、P03 13/13、P04 11/11、P05 11/11、P06 11/11、P07 7/12、P08 0/10、P09 0/12。
+- 最新已確認遠端驗證：573 Python、16 Chromium、212-file public gate、Ruff、最新版安裝 5/6 SUCCESS; install (macos-latest, 3.12) (queued/unconfirmed)；實際原創 5 cases、缺陷修復及權利一致性。證據 docs/evidence/P07-quality-capture.md。
 
 ## 使用者已確定的方向
 
@@ -213,9 +231,9 @@ GitHub Actions [run 48008802396](https://github.com/luffysky/snowrealm-skill-fac
 
 ## 下一批工作（以 TODO 為準）
 
-1. P00–P06 工程結案；P07 3/12，優先依依賴完成 T002/T006/T008/T009/T012 中 4–5 項，實際功能與 benchmark/競品/獨立評審不以靜態取代。
-2. P08/P09 按固定 ID，合法權利、真人評審、真實商品、帳號/設備/實際模型、正式金鑰及批准仍需完成。缺少的模型/宿主具體保留 NOT_RUN。
-3. 每輪更新完整 TODO、HANDOVER、測試及 GitHub；不新增 Phase、網站、金流或行銷素材。
+1. P00–P06 工程結案；P07 7/12，先核對 T006 最新 macOS 與平台矩陣，再 T003/T004/T005/T010 可用宿主實際觸發/任務、同模型同工具重複比較、免費競品及獨立評審工程。不能用 synthetic 代替真實模型或真人。
+2. P08/P09 按固定 ID，真實權利、真人評審、首款實際商品、帳號/實機、正式金鑰與批准不可取消。未驗收的外部環境明確 NOT_RUN。
+3. 每輪更新完整 TODO、HANDOVER、測試及 GitHub，不新增 Phase、網站、金流或行銷素材。
 
 ## 新對話可貼的指令
 
