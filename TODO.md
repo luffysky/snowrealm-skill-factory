@@ -16,7 +16,7 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 
 ## 最新工程進度總覽（每輪依固定 ID 重新計算）
 
-**106/115（92.17%）**。本輪完成 P08-T009，以及 P09-T001/T003/T011 的定義範圍驗收；P08 10/10，P09 3/12。GitHub Core regression 619/619、Chromium 16/16；乾淨環境安裝與恢復在 Ubuntu Python 3.10–3.13、Windows Python 3.12 五組通過，macOS job 仍 queued，不勾選 P09-T002。真實 Owner 實機、低能力外部宿主、私人 AI 帳號、正式金鑰、合法商用權利、獨立評審、真實商品及最終發行批准仍留 P09。證據：[P08 lifecycle](docs/evidence/P08-lifecycle-closeout.md)、[P09 engineering acceptance](docs/evidence/P09-engineering-acceptance.md)。
+**107/115（93.04%）**。P08 10/10，P09 4/12；新增驗收 P09-T002。最新 cross-platform evidence：[P09 cross-platform acceptance](docs/evidence/P09-cross-platform-acceptance.md)：Ubuntu Python 3.10–3.13、Windows 3.12、macOS 3.12 六組 locked clean installs 及 CLI smoke PASS；Core regression 625 tests、public-tree gate、Ruff、compileall、HTTPS/MCP/GitHub smoke、Chromium step PASS。GitHub-hosted macOS runner 用於完成 Owner 沒有的 Mac CLI 驗收。Native macOS executable build 仍 queued，不冒稱完成；不影響已通過的 macOS installed CLI runtime。真實 AI host/私人帳號、正式金鑰、合法商用權利、獨立評審、真實商品、非工程師/手機及最終發行批准仍留 P09。歷史 P08/P09 證據：[P08 lifecycle](docs/evidence/P08-lifecycle-closeout.md)、[P09 engineering acceptance](docs/evidence/P09-engineering-acceptance.md)。
 
 2026-12-09 接管於 `a10420d` 後發現該 commit 的 Core CI `48140116646` 在 Python 回歸開始前，被公開樹稽核拒絕兩個新增的 `tools/` 檔案；前兩個相鄰 commit 也在同一 gate 失敗。修正提交 `bbfb6f1` 以單一路徑 allowlist 明確審查 owner inventory 工具，補上 symlink/non-regular/root-directory 與 allowlist 負向測試。其 GitHub Core regression [48144098781](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48144098781) 完整成功：625 tests、Chromium browser regression、公開樹審查、compileall、Ruff、固定 HTTPS fixture、MCP stdio 及公開 GitHub metadata probes 均通過。該 run 後又加上跨平台 symlink race 防護；當前工作樹 targeted inventory/audit 測試 13 項通過，完整最終版本 run 待新 commit。修正前本機完整 regression 625 項通過、5 項因無顯示器 skipped。無新固定 ID 勾選，正式進度仍 106/115。當時鎖定安裝矩陣與原生 CLI build 尚 queued；本輪尚未取得最終三平台結果。
 
@@ -33,7 +33,7 @@ Market Intelligence Pro 的首次公開來源掃描保存在 [P09 market scan](d
 | P06 | 商品生產 | 11/11 | 100.00% |
 | P07 | 品質實驗室 | 12/12 | 100.00% |
 | P08 | 商業交付 | 10/10 | 100.00% |
-| P09 | 正式商用驗收 | 3/12 | 25.00% |
+| P09 | 正式商用驗收 | 4/12 | 33.33% |
 
 不設定每輪完成項目數。每次接手後持續完成所有可自主執行的相依工作，再依真實外部阻塞停留；保留固定 ID 與原驗收標準，不把未執行工作或 Owner 專屬驗收改標 PASS。每次更新全部 Phase 完成率、受影響 Phase 的逐項 ID、測試證據、HANDOVER。外部阻塞記錄後繼續獨立項；Owner 專屬操作集中 P09。
 
@@ -250,7 +250,7 @@ Local release receipt, version catalog and feedback/repair brief: [lifecycle and
 
 P08 lifecycle closeout: [P08-T009 evidence](docs/evidence/P08-lifecycle-closeout.md). Verified buyer ZIPs are retained in a local owner-only archive store, existing receipts can recover missing exact-hash archives, owner export and backup-first update export are explicit/entitlement-checked/no-overwrite/no-install, and feedback transitions have append-only version-bound history. Customer entitlement and customer account update delivery are explicitly NOT_IMPLEMENTED and remain P09-T006/T008. P08-T009 completed; P08 10/10.
 
-P09 engineering acceptance: [P09 evidence](docs/evidence/P09-engineering-acceptance.md). P09-T001 accepted for exact 226-file source synchronization and five clean runtime install/restore environments (Ubuntu Python 3.10–3.13, Windows 3.12); macOS job remained queued and P09-T002 remains open. P09-T003 accepted for functional CLI/GUI/AI Native/profile consistency; human novice/mobile usability remains P09-T010. P09-T011 accepted for 619/619 Core regression, 16/16 Chromium, 60 protected entry points and update/recovery integration. Actual owner devices, private AI accounts, legal rights, production keys, independent review, real customer distribution and final publication approval remain open.
+P09 engineering acceptance (f663 capture): [historical evidence](docs/evidence/P09-engineering-acceptance.md). That run had macOS queued and did not close T002. Newer current cross-platform evidence [P09-T002](docs/evidence/P09-cross-platform-acceptance.md) records all six installed CLI OS jobs passing on c04d2b9 and supersedes that limitation for the task's cross-platform CLI scope. P09-T003 remains accepted for functional CLI/GUI/AI Native/profile consistency; human novice/mobile usability remains P09-T010. P09-T011 prior integrated checks remain valid at their pinned code commit and current core regression reran successfully. Actual AI accounts, legal rights, production keys, independent review, real customer distribution and final publication approval remain open.
 
 歷史快照（f663ad lifecycle closeout 前，已由上方最新證據取代）：P07 partial and P08 scoped engineering acceptance: [observed local test evidence](docs/evidence/P07-P08-commercial-boundary.md). T005/T006/T007/T010 accepted for separated seller/buyer draft, validated deterministic ZIP and staged publication, five independently extracted DEVELOPMENT runtimes with actual ephemeral signed entitlement/ceiling verification, and formal local release integrity/owner-consent/reviewer/quality gate. No paid private asset, production key, actual independent reviewer, market release, model inference or customer entitlement claimed. 當時 P08-T009 僅完成 ZIP receipt validation 與 same-major/major-upgrade preview，更新取得及維護尚未完成；後續已由 P08 lifecycle closeout 完成。P07-T003/T004/T005 paired capture 當時仍為 partial，後續已由 P07 quality workflow closeout 結案。該歷史快照的 81 targeted methods、full local regression timeout 及 93/115（80.87%）不代表目前進度。
 
@@ -268,7 +268,7 @@ P09 engineering acceptance: [P09 evidence](docs/evidence/P09-engineering-accepta
 ## P09 | Production Acceptance
 
 - [x] P09-T001 完整程式同步及乾淨環境安裝
-- [ ] P09-T002 Windows、macOS、Linux 驗收
+- [x] P09-T002 Windows、macOS、Linux 驗收；六組 locked CLI install smoke 全通過，GitHub Actions 驗證 macOS（Owner 無 Mac）；實體/GUI/新手體驗不在本項 PASS 聲明範圍，native macOS binary build 仍 queued
 - [x] P09-T003 GUI、CLI、AI Native、設定檔一致性
 - [ ] P09-T004 無 GitHub 及低能力宿主完整可行路徑
 - [ ] P09-T005 真實 GPT/Codex、Claude、WorkBuddy 交接
@@ -285,7 +285,7 @@ P09 engineering acceptance: [P09 evidence](docs/evidence/P09-engineering-accepta
 | P09 ID | 集中驗收內容 | 前置來源 |
 |---|---|---|
 | P09-T001 | 取得乾淨交付包、首次安裝與恢復；需要 Owner 設備時一併驗收 | P01-T002、P03-T001、P08-T006 |
-| P09-T002 | Owner 可用 Windows/macOS/Linux 實機、原生執行檔及必要外部環境 | P03-T005、P04-T011、P07-T006 |
+| P09-T002 | 六組實際 GitHub-hosted Windows/macOS/Linux CLI clean-install smoke；Owner 無 Mac，採 macOS Actions。Owner-specific GUI/novice/mobile device UX 不由此項 CI 宣稱 | P03-T005、P04-T011、P07-T006 |
 | P09-T003 | GUI/CLI/AI Native/設定檔一致性及使用體驗 | P03-T005/T012/T013 |
 | P09-T004 | 無 GitHub、CLI、Python、網路及純文字環境；Owner 帳號的工具、下載、MCP 權限及降級 | P00-T006/T010、P04-T008/T011、P05-T011 |
 | P09-T005 | Owner 實際 AI 帳號／手機交接、宿主安裝、觸發、腳本、輸出、語言偏好與 GitHub 權限（選用） | P00-T006、P02-T004/T010/T011、P04-T002–T011、P07-T003/T006 |

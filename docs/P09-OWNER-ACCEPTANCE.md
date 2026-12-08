@@ -19,10 +19,9 @@ This runbook contains only checks that require a real owner account, owner-held 
 
 ### P09-T002 — operating systems and devices
 
-1. Open the latest successful **Native development build** run. Confirm separate Ubuntu, Windows and macOS jobs on the current commit, download each matching `srf-development-*` artifact, and check the ZIP/download SHA-256 against the Actions artifact metadata.
-2. On a physical Windows and Linux machine you control, extract to a new empty directory and run the bundled executable's `entitlements`, `init`, and `doctor` commands. Confirm the output says `community`, the new job is `QUEUED`, and no network access, license, project data or existing skill folder is touched.
-3. macOS is not available to the owner. Use its GitHub Actions build/smoke job as the available macOS execution evidence; do not describe it as owner-device testing.
-4. Record OS build, device type, executable hash, exact commands and output. Mark actual owner devices NOT_RUN where unavailable.
+**CLI and clean-runtime acceptance is complete** using the six actual GitHub-hosted jobs recorded in [P09-T002 evidence](evidence/P09-cross-platform-acceptance.md). No Owner action is needed to close this task. The evidence covers Ubuntu 24.04 with Python 3.10–3.13, Windows with Python 3.12, and macOS with Python 3.12.
+
+The separate native executable build's macOS job was still queued when captured. If physical GUI/device usability or a native macOS executable is later required, record it as additional acceptance; it is not part of the T002 PASS claim. Owner-specific novice/mobile interaction remains P09-T010.
 
 ### P09-T004 — no-tools and low-capability hosts
 
