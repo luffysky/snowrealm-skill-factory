@@ -16,7 +16,7 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 
 ## 最新工程進度總覽（每輪依固定 ID 重新計算）
 
-**102/115（88.70%）**。本輪完成 P08-T001/T002/T003/T004/T008 工程驗收，P08 9/10；P00–P07 保持工程結案。P08-T009 尚未完成。真實商用權利、各語言與宿主實機、私人帳號 GitHub 發行及 Owner 批准保留 P09。最新完整遠端回歸待確認。
+**106/115（92.17%）**。本輪完成 P08-T009，以及 P09-T001/T003/T011 的定義範圍驗收；P08 10/10，P09 3/12。GitHub Core regression 619/619、Chromium 16/16；乾淨環境安裝與恢復在 Ubuntu Python 3.10–3.13、Windows Python 3.12 五組通過，macOS job 仍 queued，不勾選 P09-T002。真實 Owner 實機、低能力外部宿主、私人 AI 帳號、正式金鑰、合法商用權利、獨立評審、真實商品及最終發行批准仍留 P09。證據：[P08 lifecycle](docs/evidence/P08-lifecycle-closeout.md)、[P09 engineering acceptance](docs/evidence/P09-engineering-acceptance.md)。
 
 | Phase | 工程 | 已完成／總數 | 完成率 |
 |---|---|---:|---:|
@@ -28,8 +28,8 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 | P05 | 商機探索 | 11/11 | 100.00% |
 | P06 | 商品生產 | 11/11 | 100.00% |
 | P07 | 品質實驗室 | 12/12 | 100.00% |
-| P08 | 商業交付 | 9/10 | 90.00% |
-| P09 | 正式商用驗收 | 0/12 | 0.00% |
+| P08 | 商業交付 | 10/10 | 100.00% |
+| P09 | 正式商用驗收 | 3/12 | 25.00% |
 
 每輪以完整驗收 4–5 個待辦為目標，相關工作合批，獨立測試並行；不為湊數降低驗收條件。更新全部 Phase 完成率、受影響 Phase 的逐項 ID、測試證據、HANDOVER。外部阻塞記錄後繼續獨立項；Owner 專屬操作集中 P09。
 
@@ -244,7 +244,9 @@ Local release receipt, version catalog and feedback/repair brief: [lifecycle and
 
 ## P08 | Commercial Studio
 
-P08-T001/T002/T003/T004/T008 scoped engineering acceptance: [evidence](docs/evidence/P08-commercial-workflow.md). Common installation/operation/troubleshooting guide authored for 15 supported locales including RTL; product-specific authored prose remains existing en/zh-TW/zh-CN. Seller draft recomputes rights and functional observations, includes exact approved LICENSE/third-party notices, evidence hashes and explicitly selected matched demonstration cases, default no raw input/output. Observed public marketplace policy and manual setup instructions: itch.io category review, Gumroad AI-services restriction (clarify category), Lemon Squeezy wind-down. Optional private GitHub draft plan verifies signed current local release and exact archive/catalog receipt; trusted host callback requires opt-in, separate consent, private destination and exact readback; actual external upload NOT_RUN, manual draft instructions included. No commercial rights certification, account eligibility, real publication, or complete locale/native validation claimed. Nine new workflow tests, seven audit tests, five entitlement-matrix methods (57 entries), 23 release and eight quality-workflow tests passed (52 targeted methods total). Local complete discovery timed out during edition tests; current remote CI pending. Prior P07 main Core regression blocked by explicit JSON path; narrow allowlist repair and negative tests passed. Previous locked matrix five SUCCESS, macOS cancelled. P08 9/10, total 102/115 (88.70%). P08-T009 remains open.
+P08 lifecycle closeout: [P08-T009 evidence](docs/evidence/P08-lifecycle-closeout.md). Verified buyer ZIPs are retained in a local owner-only archive store, existing receipts can recover missing exact-hash archives, owner export and backup-first update export are explicit/entitlement-checked/no-overwrite/no-install, and feedback transitions have append-only version-bound history. Customer entitlement and customer account update delivery are explicitly NOT_IMPLEMENTED and remain P09-T006/T008. P08-T009 completed; P08 10/10.
+
+P09 engineering acceptance: [P09 evidence](docs/evidence/P09-engineering-acceptance.md). P09-T001 accepted for exact 226-file source synchronization and five clean runtime install/restore environments (Ubuntu Python 3.10–3.13, Windows 3.12); macOS job remained queued and P09-T002 remains open. P09-T003 accepted for functional CLI/GUI/AI Native/profile consistency; human novice/mobile usability remains P09-T010. P09-T011 accepted for 619/619 Core regression, 16/16 Chromium, 60 protected entry points and update/recovery integration. Actual owner devices, private AI accounts, legal rights, production keys, independent review, real customer distribution and final publication approval remain open.
 
 P07 partial and P08 scoped engineering acceptance: [observed local test evidence](docs/evidence/P07-P08-commercial-boundary.md). T005/T006/T007/T010 accepted for separated seller/buyer draft, validated deterministic ZIP and staged publication, five independently extracted DEVELOPMENT runtimes with actual ephemeral signed entitlement/ceiling verification, and formal local release integrity/owner-consent/reviewer/quality gate. No paid private asset, production key, actual independent reviewer, market release, model inference or customer entitlement claimed. P08-T009 progressed with actual ZIP receipt validation and same-major/major-upgrade preview; update retrieval/maintenance acceptance remains open. P07-T003/T004/T005 partial paired capture implementation; T010 remains open. Local targeted 81 methods passed (8 modules); full local regression timed out, initial three old arbitrary-byte catalog fixtures corrected and their five-method module rerun passed. Full remote CI not yet observed. Fixed 115 IDs; 93/115 engineering, 80.87%, P08 4/10; no new phase.
 
@@ -256,14 +258,14 @@ P07 partial and P08 scoped engineering acceptance: [observed local test evidence
 - [x] P08-T006 ZIP、雜湊、版本及可重現打包
 - [x] P08-T007 各付費版本資源與授權發行隔離工程驗收；正式 Owner 金鑰及實際商業授權操作集中 P09-T006
 - [x] P08-T008 本地及選用 GitHub 發行
-- [ ] P08-T009 商品目錄、更新、回饋及生命週期管理
+- [x] P08-T009 商品目錄、更新、回饋及生命週期管理
 - [x] P08-T010 正式發行閘門及人工批准機制工程驗收；真實 Owner 發行批准集中 P09-T012（宣傳與定價後置）
 
 ## P09 | Production Acceptance
 
-- [ ] P09-T001 完整程式同步及乾淨環境安裝
+- [x] P09-T001 完整程式同步及乾淨環境安裝
 - [ ] P09-T002 Windows、macOS、Linux 驗收
-- [ ] P09-T003 GUI、CLI、AI Native、設定檔一致性
+- [x] P09-T003 GUI、CLI、AI Native、設定檔一致性
 - [ ] P09-T004 無 GitHub 及低能力宿主完整可行路徑
 - [ ] P09-T005 真實 GPT/Codex、Claude、WorkBuddy 交接
 - [ ] P09-T006 各版本合法授權、拒絕偽造及功能隔離
@@ -271,7 +273,7 @@ P07 partial and P08 scoped engineering acceptance: [observed local test evidence
 - [ ] P09-T008 生成商品專屬待辦、證據及接續驗收
 - [ ] P09-T009 首款商品真實 A/B、競品對照及獨立審查
 - [ ] P09-T010 非工程師從無構想到交付的易用性測試；各語言非工程師及手機驗收；零專長八類情境、五類使用者及獨立模組驗收
-- [ ] P09-T011 安全、授權、安裝及發行完整回歸
+- [x] P09-T011 安全、授權、安裝及發行完整回歸
 - [ ] P09-T012 完整 v1.0.0 發行包及人工批准；完成手機及 i18n 發行驗收
 
 ### P09 集中 Owner／外部環境驗收清單（附屬於原有 12 個 ID，不另計項目數）
