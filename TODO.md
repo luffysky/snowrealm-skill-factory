@@ -16,7 +16,7 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 
 ## 最新工程進度總覽（每輪依固定 ID 重新計算）
 
-**59/115（51.30%）**。本輪新增驗收 P03-T008、P03-T009、P03-T010、P03-T011、P03-T012，P03 工程 12/13。
+**63/115（54.78%）**。本輪新增驗收 P04-T002、P04-T003、P04-T008、P04-T010；P03-T013 部分進展，P04 工程 5/11。
 
 | Phase | 工程 | 已完成／總數 | 完成率 |
 |---|---|---:|---:|
@@ -24,7 +24,7 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 | P01 | 共用核心 | 14/14 | 100.00% |
 | P02 | 跨 AI 交接 | 11/11 | 100.00% |
 | P03 | 多介面 | 12/13 | 92.31% |
-| P04 | 宿主適配 | 1/11 | 9.09% |
+| P04 | 宿主適配 | 5/11 | 45.45% |
 | P05 | 商機探索 | 6/11 | 54.55% |
 | P06 | 商品生產 | 3/11 | 27.27% |
 | P07 | 品質實驗室 | 2/12 | 16.67% |
@@ -137,18 +137,22 @@ P03 second interface batch: [Native forms, independent sessions, bounded JSON/YA
 - [x] P03-T012 所有介面呈現同一待辦、證據及進度
 - [ ] P03-T013 介面一致性、各語言、RTL、手機易用性工程測試及新手驗收案例；真人新手與 Owner 使用體驗集中 P09-T003/T010/T012
 
+P03-T013 progress: 15 localized offline-planner menus, notices, primary statuses, product languages, actual Arabic RTL and responsive language switching are implemented and passed Chromium. Full desktop/native detailed labels, CLI human-readable localization, reports/docs and formatting still incomplete; do not check T013 yet. See [P04-host-delivery-batch.md](docs/evidence/P04-host-delivery-batch.md).
+
+P04 first delivery batch: T002/T003/T008/T010 accepted for engineering adaptation and package generation, not actual provider activation. Documented Codex/Claude Code local project skill directories and Claude named-folder upload structure; actual safe local placement tested; 15 hosts share files/text and capability contracts; six native layout candidates tested. ChatGPT and WorkBuddy upload layouts remain unverified candidates and T004/T005 open. Remaining platform-specific adaptation/evaluation, complete installation restrictions and actual host installation/trigger/output matrix T004–T007/T009/T011 open. Owner account/device acceptance remains P09. See [HOST-DELIVERY](docs/HOST-DELIVERY.md) and [evidence](docs/evidence/P04-host-delivery-batch.md). Next complete P03-T013 and P04 remaining items in dependency order.
+
 ## P04 | Platform Adaptation
 
 - [x] P04-T001 共用 Skill 規格及能力需求
-- [ ] P04-T002 Codex 適配
-- [ ] P04-T003 Claude Code／Claude 適配
+- [x] P04-T002 Codex 適配
+- [x] P04-T003 Claude Code／Claude 適配
 - [ ] P04-T004 WorkBuddy 適配
 - [ ] P04-T005 ChatGPT 原生及檔案模式
 - [ ] P04-T006 Cursor、Gemini CLI、OpenCode、CodeBuddy 適配
 - [ ] P04-T007 OpenClaw、Antigravity、Copilot、Cline 適配評估
-- [ ] P04-T008 DeepSeek 等純對話及本地模型 Agent 降級
+- [x] P04-T008 DeepSeek 等純對話及本地模型 Agent 降級
 - [ ] P04-T009 平台限制、依賴及安裝文件
-- [ ] P04-T010 同源生成平台包及能力降級
+- [x] P04-T010 同源生成平台包及能力降級
 - [ ] P04-T011 可用宿主的實際安裝、觸發、腳本、輸出測試及相容性矩陣；缺少宿主的可重現測試方案與限制；Owner 帳號、iOS/Android 實機驗收集中 P09-T002/T004/T005/T010
 
 P04/P05 research validation and host adapter: [workflow](docs/OPPORTUNITY-LAB.md), [targeted evidence](docs/evidence/P05-opportunity-local.md). T001–T007 and T010 partially implemented; real host wiring, history, economics and live research acceptance remain open.

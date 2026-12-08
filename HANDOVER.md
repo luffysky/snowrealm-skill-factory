@@ -1,6 +1,20 @@
 # SnowRealm Skill Factory | 專案接手手冊
 
-## 2026-12-08 P03 多介面第二批驗收（最新）
+## 2026-12-08 P04 宿主交付第一批與 P03 語系進展（最新）
+
+基準 main b72a8d18afde3d84f94784d9551e1aa8f3ab9ee5，已驗收程式 d706715d0c4e8c30e7e41a274fbfdd9f2c8522e9。本輪完成 P04-T002、P04-T003、P04-T008、P04-T010，正式 63/115（54.78%）：P00 10/10、P01 14/14、P02 11/11、P03 12/13、P04 5/11、P05 6/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。P03-T013 仍 open；不為提高百分比而把部分翻譯視為完整語系驗收。
+
+P03：離線 HTML 15 種語系主要標籤、安全提示、確認、交接文字及主要狀態，實際 lang/dir，Arabic RTL；商品語言可獨立選 15 個代碼；切換介面語言保留草稿。核心 browser_intake 與 JS 驗證同步。真實 Chromium 手機 viewport 模擬逐一切換語系，核對 RTL、觸控尺寸、無橫向溢出及資料保留。完整桌面及 Native 細項標籤、CLI 人類可讀錯誤、報告/文件、日期數字貨幣格式及實際裝置/語言審閱未完成；T013 不勾選。
+
+P04：host_profiles 提供各宿主文件路徑、候選包型別、NOT_RUN 狀態與 CLI host-profile/host-matrix/host-text。依官方資料，Codex .agents/skills、Claude Code .claude/skills、Claude 網頁版 named-folder ZIP；CodeBuddy 專案候選亦實作。產生六個目標的 deterministic native 候選包，所有宿主保留同源 files/text kit；實際在臨時專案寫入並核對完整 manifest，需確認、拒絕既有路徑及符號連結；不修改 global 設定、不自動啟用或執行。局部失敗保留目錄以供檢查，不是任意外部程序/檔案系統攻擊的安全沙箱。純文字入口在網路及 subprocess 禁止的 QA 中驗證 15 語系、獨立模組及零專長起點，不虛報寫檔、測試、下載、持久化或真實研究。
+
+P04-T002/T003 是工程格式與專案安裝路徑完成；P04-T008/T010 是同源文字降級與候選包生成完成。不是第三方 AI 實際觸發驗收。ChatGPT/WorkBuddy 的上傳 ZIP layout 仍只標 candidate，T004/T005 未勾；其他宿主適配/評估、完整限制/依賴/安裝文件、可用宿主實際觸發測試 T006/T007/T009/T011 未勾。Owner 私人帳號/設備依原 P09，不要求立即操作；本次沒有安裝到 Owner 電腦。
+
+CI：[run 48068565457](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48068565457) SUCCESS，520 Python OK（18.797s）、16 Chromium groups PASS、182-file public gate 零 findings、compileall/Ruff 選定重大檢查及 HTTPS/MCP/public GitHub GET VERIFIED。[run 48067853886](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48067853886) 六組乾淨安裝/原 transfer 與 interface smoke SUCCESS（早一個宿主工程 commit e50fb8f；其後 browser language 更新由完整 Linux 回歸驗證），不是六組實際宿主啟用。詳 [P04-host-delivery-batch.md](docs/evidence/P04-host-delivery-batch.md)、[HOST-DELIVERY](docs/HOST-DELIVERY.md)。
+
+下一批先補 P03-T013 尚缺工程並合批 P04-T004/T005/T006/T007/T009，最後 P04-T011；缺少帳號/環境標 NOT_RUN，保留 P09 原驗收。不要求 Owner 開電腦即可授權本機操作；仍透過已連接 GitHub/CI 工程。維持固定 115 IDs、完整 v1.0、不新增網站/金流或行銷素材，每輪 4–5 項目標，按實測勾選。
+
+## 2026-12-08 P03 多介面第二批驗收
 
 基準 main b0e3b39df0b88bc6e3a6b40f7ad8b3c85f24fcf7；已驗收程式 1f026f7463c618a2090b3f39c7870898e7c7108a。本輪完成 P03-T008、P03-T009、P03-T010、P03-T011、P03-T012，P03 12/13，正式 59/115（51.30%）：P00 10/10、P01 14/14、P02 11/11、P03 12/13、P04 1/11、P05 6/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。
 
@@ -98,9 +112,9 @@ GitHub Actions [run 48008802396](https://github.com/luffysky/snowrealm-skill-fac
 
 - Repo: `luffysky/snowrealm-skill-factory`, branch `main`.
 - 以 GitHub 最新 HEAD、TODO.md 和實際程式為準。本文件不是授權或驗收證據，也可能落後於後續提交。不要假設新對話可以讀到舊工作區或記住完整歷史。
-- 本次工程基準為 b0e3b39df0b88bc6e3a6b40f7ad8b3c85f24fcf7；P03 第二批已驗收程式 1f026f7463c618a2090b3f39c7870898e7c7108a，實際 HEAD 以 GitHub 為準。
-- 正式工程：59/115（51.30%）。P00 10/10、P01 14/14、P02 11/11、P03 12/13、P04 1/11、P05 6/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。
-- 最新已確認遠端驗證：512 Python、15 Chromium、178-file public gate、Ruff 選定檢查、六組安裝及交接/介面測試、HTTPS/MCP/public GitHub GET。證據 docs/evidence/P03-interface-sessions.md。
+- 本次工程基準為 b72a8d18afde3d84f94784d9551e1aa8f3ab9ee5；P04 第一批已驗收程式 d706715d0c4e8c30e7e41a274fbfdd9f2c8522e9，實際 HEAD 以 GitHub 為準。
+- 正式工程：63/115（54.78%）。P00 10/10、P01 14/14、P02 11/11、P03 12/13、P04 5/11、P05 6/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。
+- 最新已確認遠端驗證：520 Python、16 Chromium、182-file public gate、Ruff 選定檢查、HTTPS/MCP/public GitHub GET；先前宿主工程六組安裝 smoke PASS。證據 docs/evidence/P04-host-delivery-batch.md。
 
 ## 使用者已確定的方向
 
@@ -125,9 +139,9 @@ GitHub Actions [run 48008802396](https://github.com/luffysky/snowrealm-skill-fac
 
 ## 下一批工作（以 TODO 為準）
 
-1. P00/P01/P02 工程已結案；P03 12/13，先完成 T013 全介面一致性、15 語系、RTL/手機易用性工程驗收，再按依賴合批 P04。
-2. P04–P08 依原 ID，落實獨立模組實際服務、零專長探索、能力矩陣及真實商業決策；P09 實際 Owner 帳號/實機/正式金鑰/人工批准。
-3. 每輪目標 4–5 項實際驗收，更新 TODO、HANDOVER、測試與 GitHub，不重做、不新增網站、金流或 Phase。
+1. P00/P01/P02 結案。P03 12/13，T013 離線瀏覽器語系/RTL 已通過，仍補桌面/native/CLI 完整語系、格式及一致性工程驗收。
+2. P04 5/11，T002/T003/T008/T010 已結案工程部分；下一批 T004/T005/T006/T007/T009，T011 實際可用宿主驗收及矩陣。
+3. 依 P05–P08 原 ID 實作獨立模組、零專長探索、能力矩陣與真實商品。P09 Owner 帳號/實機、正式金鑰及人工批准。每輪更新 TODO/HANDOVER、證據與 GitHub；固定 115 項、不假報、不新增網站金流。
 
 ## 新對話可貼的指令
 
