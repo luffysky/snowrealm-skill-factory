@@ -16,7 +16,7 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 
 ## 最新工程進度總覽（每輪依固定 ID 重新計算）
 
-**75/115（65.22%）**。本輪回頭完成 P03-T013、P04-T004、P04-T005、P04-T011，P03 13/13、P04 11/11 工程結案；P00–P05 工程全部完成。原 P08 多語商用手冊及 P09 真實帳號/設備/模型、語言審閱和商用驗收保留，不宣稱全部宿主已啟用或完整發行。
+**80/115（69.57%）**。本輪新增驗收 P06-T001、P06-T004、P06-T005、P06-T006、P06-T007，P06 8/11。P00–P05 工程結案；P06-T009/T010/T011 仍未完成。所有實際 Owner、商用發行、專業/獨立評審及產品完整三語驗收保持原有要求。
 
 | Phase | 工程 | 已完成／總數 | 完成率 |
 |---|---|---:|---:|
@@ -26,7 +26,7 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 | P03 | 多介面 | 13/13 | 100.00% |
 | P04 | 宿主適配 | 11/11 | 100.00% |
 | P05 | 商機探索 | 11/11 | 100.00% |
-| P06 | 商品生產 | 3/11 | 27.27% |
+| P06 | 商品生產 | 8/11 | 72.73% |
 | P07 | 品質實驗室 | 2/12 | 16.67% |
 | P08 | 商業交付 | 0/10 | 0.00% |
 | P09 | 正式商用驗收 | 0/12 | 0.00% |
@@ -187,13 +187,15 @@ Approved examples and pre-artifact evidence flow: [384-test engineering evidence
 
 ## P06 | Product Engineering
 
-- [ ] P06-T001 商品 PRD、定位、功能及驗收規格（含既有 MD 匯入、需求追溯、衝突及變更管理）
+P06 first extended product engineering acceptance: [engineering contract](docs/ENGINEERING-CONTRACT.md), [evidence](docs/evidence/P06-engineering-contract.md). T001/T004/T005/T006/T007 accepted for scope-bound PRD/amendment, architecture and nine-dimensional capability gates, source/hash/rights and readiness observations, deterministic SKILL/workflow generation, authored script/template/resource/schema inventory and independent synthetic script execution. Local actual public-document reference notes and six-case draft/SAHP QA passed; eight new engineering test methods passed in five clean installed environments. Latest Python regression and static gate completed successfully; remote Chromium install still running and macOS queued at record time. Actual local Chromium 16 groups passed on same product code 850b259; subsequent changes were test-only. Declared rights, actual tool and independent professional/semantic checks are NOT_RUN, not certified by generator. P06-T009/T010/T011 remain open for product modes, three-language/standalone operation and full end-to-end originality/transfer acceptance; no automatic commercial product/release. Legacy plans explicitly LEGACY_UNASSESSED. Next these three P06 tasks, then independently applicable P07 tasks.
+
+- [x] P06-T001 商品 PRD、定位、功能及驗收規格（含既有 MD 匯入、需求追溯、衝突及變更管理）
 - [x] P06-T002 按需求生成商品專屬 Phase 與完整待辦
 - [x] P06-T003 先定義測試案例與預期輸出
-- [ ] P06-T004 Skill 架構、能力邊界及依賴設計；人類、AI、工具及法定能力邊界與缺口責任
-- [ ] P06-T005 專業知識查核及來源管理；可靠合法知識庫、權利、必要學習與缺口驗證
-- [ ] P06-T006 核心 SKILL.md 與工作流程
-- [ ] P06-T007 必要腳本、模板、資源及資料 Schema
+- [x] P06-T004 Skill 架構、能力邊界及依賴設計；人類、AI、工具及法定能力邊界與缺口責任
+- [x] P06-T005 專業知識查核及來源管理；可靠合法知識庫、權利、必要學習與缺口驗證
+- [x] P06-T006 核心 SKILL.md 與工作流程
+- [x] P06-T007 必要腳本、模板、資源及資料 Schema
 - [x] P06-T008 示範資料及正常異常案例
 - [ ] P06-T009 Create、Batch、Convert、Upgrade、Repair 模式
 - [ ] P06-T010 商品獨立運行及三語資源；商品語言獨立

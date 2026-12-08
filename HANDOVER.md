@@ -1,6 +1,22 @@
 # SnowRealm Skill Factory | 專案接手手冊
 
-## 2026-12-08 P03/P04 工程收尾（最新）
+## 2026-12-08 P06 商品生產第一批（最新）
+
+基準 main ea1db8bf65ee8f6dc7a93f12768b17a8642080ab；程式及測試 9e4ae9fbd37b3a8e706be1d4bfcf92c7573f88de。本輪驗收 P06-T001、P06-T004、P06-T005、P06-T006、P06-T007，P06 8/11，總進度 80/115（69.57%）：P00 10/10、P01 14/14、P02 11/11、P03 13/13、P04 11/11、P05 11/11、P06 8/11、P07 2/12、P08 0/10、P09 0/12。P00–P05 不重做，P06-T009/T010/T011 仍 open；固定 115 IDs、不新增網站、金流或行銷素材。
+
+T001：既有 blueprint PRD、來源需求及測試期待維持，新增 blueprint-amend-preview / blueprint-amend，只有 QUEUED/PAUSED/BLOCKED/REVIEW 可重新規劃，bind previous scope、revision、lifecycle revision、proposal hash。保留歷史 planning 且無 approval，所有新任務 TODO；重新批准與 start/resume/revise；既有 product version 不覆寫。現有工程契約不可在一般 review/amend 靜默移除；舊 artifact scope 靜態檢查失敗。export_report 加 engineering.json，仍是衍生報告。MD import、conflict/question gates、scope digest v2 同源。
+
+T004/T005：extended blueprint engineering v1（positioning、architecture、permissions、safety、九維能力、knowledge、dependencies、workflow、artifact inventory、budget）。來源 citations 含 original document hash/行號、觀察日期、URL、權利及使用範圍；mandatory unknown/restricted rights、未補足必要能力、未確認成本/依賴、超預算、必要付費與 free-only 衝突、未審查專業風險擋 scope approval。DECLARED_READY 須引用 observation {REPORTED_REVIEWED,output,reviewer,citations}，PLAN/UNKNOWN/UNFILLABLE 不可偽裝完成；責任、人類安全、學習/交付/驗收條件、時間成本和剩餘風險。這些是外部聲明及結構校驗，不是證明合法權利、資格、實際 tool access 或獨立專業審查。初始 extended 路徑保守阻擋所有非 GENERAL 或資格/審查不明的 scope，需縮小用途或另行專業審查。舊 blueprint/manual planning 為 LEGACY_UNASSESSED，不能冒稱已滿足工程契約；不取消舊 scope gate。
+
+T006/T007：product-preview/product-write 重用原 artifact gate。核准工程契約 deterministic 產生 SKILL.md、README.md、references/WORKFLOW.md、KNOWLEDGE.md、DEPENDENCIES.md；明確 authored files 角色/path/requirement_ids/knowledge/dependency；Python AST、宣告 import root、拒 Factory runtime import、JSON Schema 2020-12 本地引用與 syntax、既有靜態安全掃描、ECO 6144 bytes。保留 100 text files / 1 MiB，不自動執行任意腳本、無 binary 素材；raw artifact-write 同一 extended scope 也要 match generated files/inventory，不能靠 alias 繞過。Internal-only knowledge 不由 generator 複製，非完整 semantic privacy/rights audit。SAHP extended scope validated，恢復不繼承 approval。新入口 CLI/GUI 共用表單/Native read-only route，44 paid entry gate matrix。
+
+實際本地 QA：從 CI artifact 16180019163（850b259f544161da88215c3dcf5e2bb7f0adc987，200 tracked files，remote tree 與本地 path/blob aggregate 888e748024a93e14 相符）讀取產品程式；之後兩次修正只改 test_engineering.py。使用原創非空白行計數 QA 商品、臨時真實 Ed25519 測試授權，實際查閱 Python 3.12 built-in types/授權頁及 JSON Schema 2020-12 規格，寫入有來源/日期的自寫參考筆記。未複製第三方原文/程式，不宣稱第三方權利獨立驗證。knowledge 5 records，9 dimensions，10 product files；本地產出 -DRAFT.zip，獨立 Python -I 執行 6 個原創輸入，預期/實際 [2,0,0,2,1,1]，JSON schema validation、static PASS，internal QA marker 不在 ZIP，SAHP import hash match 且 approval false，商品任務仍 0/10，不冒充全任務 PASS。archive SHA256 9b483f0b3816cc9f2e2422a2f0a078db059881876e54eaae35e5844c7619244e，manifest SHA256 54a464b965b38807a4df776c6d744106ff42827714dab85c27f643679208490f。另本地 Chromium 16/16 groups PASS（同一產品程式）。本地 reviewer role/consent/license 是 QA fixture，非獨立真實人員或 Owner。
+
+最新 CI [48088818731](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48088818731) job 147556536271：public gate/syntax/Python regression/HTTPS/MCP/public GitHub GET 步驟均 completed SUCCESS；記錄時 Install Chromium 仍 in_progress、browser regression pending，不宣稱該 run 整體 PASS。新版安裝矩陣 [48088818686](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48088818686) Linux 3.10/3.11/3.12/3.13、Windows 3.12 五組 SUCCESS（每組 8 項新 engineering tests）；macOS job 147556536840 queued。前一 P03/P04 main 全四 workflow completed SUCCESS。初期測試失敗：fixture 換行雙跳脫、SAHP confirm callback 參數不符，已修正測試端；未弱化產品 gate。詳 [P06-engineering-contract.md](docs/evidence/P06-engineering-contract.md)。
+
+下一批先完成 P06-T009/T010/T011：Create/Batch/Convert/Upgrade/Repair 的實際工程流程、商品三語資源/獨立執行，以及完整原創性、實際開發、交接工程驗收；本輪的 standalone synthetic QA 是部分 T010/T011 證據，不提前勾選。若三項皆完成再合批 P07 依賴可行項。P07–P09 保留實際品質、獨立評審、商用手冊、真人專業/帳號/設備、真實首款商品及正式批准。每輪 4–5 項目標，按實證計數。
+
+## 2026-12-08 P03/P04 工程收尾
 
 Owner 指示先完成 P03/P04 剩餘四項、暫緩 P06。基準 main 56599dc908c8498422397225f5b85a04da490f71；已驗收程式 067f0bd80583ff7ee233536b5d852e25bb82fad0。本輪完成 P03-T013、P04-T004、P04-T005、P04-T011，P03 13/13、P04 11/11，總進度 75/115（65.22%）：P00 10/10、P01 14/14、P02 11/11、P03 13/13、P04 11/11、P05 11/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。P00–P05 工程結案；不改 115 分母、不新增 Phase、網站或金流。以下是工程範圍驗收，不代表原生帳號或最終 v1.0 已發行。
 
@@ -156,9 +172,9 @@ GitHub Actions [run 48008802396](https://github.com/luffysky/snowrealm-skill-fac
 
 - Repo: `luffysky/snowrealm-skill-factory`, branch `main`.
 - 以 GitHub 最新 HEAD、TODO.md 和實際程式為準。本文件不是授權或驗收證據，也可能落後於後續提交。不要假設新對話可以讀到舊工作區或記住完整歷史。
-- 本次工程基準為 56599dc908c8498422397225f5b85a04da490f71；P03/P04 收尾已驗收程式 067f0bd80583ff7ee233536b5d852e25bb82fad0，實際 HEAD 以 GitHub 為準。
-- 正式工程：75/115（65.22%）。P00 10/10、P01 14/14、P02 11/11、P03 13/13、P04 11/11、P05 11/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。
-- 最新已確認遠端驗證：544 Python、16 Chromium、197-file public gate、Ruff、六組安裝、真實 Codex/Gemini discovery、Codex explicit injection/actual script/read-only rejection、ChatGPT file-mode QA；provider real model/Owner NOT_RUN。證據 docs/evidence/P03-P04-closeout.md。
+- 本次工程基準為 ea1db8bf65ee8f6dc7a93f12768b17a8642080ab；P06 第一批程式及測試 9e4ae9fbd37b3a8e706be1d4bfcf92c7573f88de，實際 HEAD 以 GitHub 為準。
+- 正式工程：80/115（69.57%）。P00 10/10、P01 14/14、P02 11/11、P03 13/13、P04 11/11、P05 11/11、P06 8/11、P07 2/12、P08 0/10、P09 0/12。
+- 最新已確認遠端驗證：P06 Python regression/static/HTTPS/MCP/GitHub read 步驟成功，五組新版安裝成功，macOS queued；最新遠端 Chromium 安裝中。本地同產品程式 16 Chromium、六例獨立商品 script/ZIP/SAHP。證據 docs/evidence/P06-engineering-contract.md。
 
 ## 使用者已確定的方向
 
@@ -183,9 +199,9 @@ GitHub Actions [run 48008802396](https://github.com/luffysky/snowrealm-skill-fac
 
 ## 下一批工作（以 TODO 為準）
 
-1. P00–P05 工程結案。P06 3/11，下一批依依賴合批未完成 4–5 項；重用現有能力需求矩陣、合法知識與權利、客觀測試及 scope approval，不能自動由研究變商品。
-2. P07/P08/P09 按原定 ID。P08-T001 完整多語商用手冊，P09 原有實際帳號/實機/真實模型/真人語言審閱、首款商品、獨立評審、正式金鑰與批准；任何不可用仍標 NOT_RUN，工程結案不代表全部 native provider 已啟用。
-3. 每輪目標 4–5 項，更新完整 TODO、HANDOVER、實測證據及 GitHub；固定 115 ID，不新增網站、金流或 Phase。
+1. P00–P05 已結案；P06 8/11。優先 T009 模式、T010 獨立及三語、T011 完整工程及原創性驗收，必要時合批可獨立 P07 項，勿把 synthetic draft 寫成正式商品。
+2. P07/P08/P09 按原 ID；真人與專業獨立評審、權利、帳號/實機、商用手冊、實際首款商品、正式金鑰及 Owner 發行批准不可取消。
+3. 每輪目標 4–5 項，更新固定 115 TODO/HANDOVER/測試與 GitHub。不新增 Phase、網站、金流或行銷素材。
 
 ## 新對話可貼的指令
 
