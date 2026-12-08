@@ -28,6 +28,10 @@ class PublicTreeAuditTests(unittest.TestCase):
         self.assertEqual(self.audit([('tools/owner_acceptance_inventory.py', 'reviewed')])['status'], 'PASS')
         self.assertEqual(self.audit([('tools/unreviewed.py', 'new code')])['status'], 'BLOCK')
 
+    def test_only_beginner_discovery_fixture_is_explicitly_reviewed(self):
+        self.assertEqual(self.audit([('tests/fixtures/beginner-discovery-cases.json', '{}')])['status'], 'PASS')
+        self.assertEqual(self.audit([('tests/fixtures/unreviewed.json', '{}')])['status'], 'BLOCK')
+
     def test_reject_unreviewed_material(self):
         for name in ('.env','src/snowrealm_factory/issuer-public.pem','licenses/license.json','docs/customer.csv','workspace/db.sqlite','packaging/private.zip'):
             with self.subTest(name=name):

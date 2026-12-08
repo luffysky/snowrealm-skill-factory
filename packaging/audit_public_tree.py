@@ -21,6 +21,8 @@ PUBLIC_PATHS = tuple(re.compile(p) for p in (
     r'packaging/requirements-[A-Za-z0-9_-]+\.(?:txt|lock)',
     r'src/snowrealm_factory/[A-Za-z0-9_]+\.py',
     r'tests/[A-Za-z0-9_]+\.py',
+    # Fixed, synthetic P09-T010 prompt/expectation cases. No user transcripts.
+    r'tests/fixtures/beginner-discovery-cases\.json',
     # Small, explicitly reviewed owner acceptance utility. Keep this allowlist
     # narrow; a broad tools/** exception would hide new code.
     r'tools/owner_acceptance_inventory\.py',
