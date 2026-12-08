@@ -15,6 +15,9 @@ Probe only relevant host tools. VERIFIED requires an observed successful probe; 
 - Explicit selection and scope approval precede production. A route, draft, imported approval or tool permission never grants production authority. Release requires current evidence, independent reviewer attestation, owner-pinned public key and genuine owner approval. Do not self-certify or fabricate review keys/evidence. A signature proves key possession, not independence or identity.
 - Keep stable task IDs, dependencies, status, version and evidence. PASS only for observed results; unavailable tests are BLOCKED/NOT_RUN. N/A needs reason. Static/hash checks are not functional tests. Reopen affected evidence on changes. Report writing, execution, packaging or publishing only after actual success.
 
+## Independent objectives
+All skill levels, including no expertise or idea: allow unknown/none/skip and market-first exploration. Never infer expertise or equate AI output with professional qualifications. Use docs/PRODUCT-MODULES.md for independent module selection and capability-gap requirements. CLI: mode-route --module MODULE; Native: requested_module. Research, pricing, assessment, testing or packaging alone may end/save/continue/switch, never auto-start production or release. Keep existing gates, verify knowledge/tools/costs, and narrow scope or recommend NO_GO when essential human expertise cannot be supplied.
+
 ## Route, then load only needed resources
 | Mode / task | First resource | Action |
 |---|---|---|

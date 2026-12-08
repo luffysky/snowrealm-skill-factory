@@ -67,6 +67,9 @@ def _private_part(part):
 
 
 def _check_private_text(raw):
+    # Refuse known opaque containers even if the filename has been disguised.
+    if isinstance(raw,bytes) and raw.startswith((b'PK\x03\x04',b'PK\x05\x06',b'SQLite format 3\x00',b'\x1f\x8b',b'7z\xbc\xaf\x27\x1c',b'Rar!\x1a\x07')):
+        raise ValueError('opaque archive or database cannot be shared')
     text = raw.decode('utf-8', errors='ignore') if isinstance(raw,bytes) else raw
     if SECRET.search(text) or PRIVATE_MARKER.search(text) or ASSIGNED_SECRET.search(text):
         raise ValueError('possible secret or private content in handover')
@@ -150,6 +153,9 @@ def _check_plan(plan):
                 or type(d['line_count']) is not int or d['line_count']!=len(d['content'].splitlines())
                 or not isinstance(d['sha256'],str) or not re.fullmatch(r'[a-f0-9]{64}',d['sha256'])):
             raise ValueError('invalid document')
+        raw=d['content'].encode('utf-8')
+        if d['sha256'] not in {hashlib.sha256(raw).hexdigest(),hashlib.sha256(b'\xef\xbb\xbf'+raw).hexdigest()}:
+            raise ValueError('document content digest mismatch')
         ids.add(d['source_id']);paths.add(name)
     if plan['review'] is not None:
         required={'schema_version','items','status','production_authorized'}
@@ -173,6 +179,7 @@ def _artifact_name(name):
     if len(parts) < 2 or parts[0] not in ARTIFACT_ROOTS: return False
     reserved = {'CON','PRN','AUX','NUL',*(f'COM{i}' for i in range(1,10)),*(f'LPT{i}' for i in range(1,10))}
     for part in parts:
+        if SECRET.search(part): return False
         if not part or part.startswith('.') or part != part.strip() or part.endswith('.') or len(part.encode('utf-8')) > 200:
             return False
         if any(c in '<>:"\\|?*' or unicodedata.category(c).startswith('C') for c in part): return False

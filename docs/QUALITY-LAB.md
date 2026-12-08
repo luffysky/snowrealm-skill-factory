@@ -44,3 +44,7 @@ The result is BLOCKED or READY_FOR_INDEPENDENT_REVIEW with failed/missing case r
 ## Release integration
 
 The approved-case readiness evaluator is now mandatory at the formal release API (see DELIVERY.md, review request v2). The release path accepts raw observations, recomputes readiness, binds the report to the reviewer request and rechecks it after owner confirmation. A baseline execution error or reuse of an evidence path between functional and paired observations is rejected. The standalone diagnostic tool still requires its own entitlements. This gate validates recorded evidence, not the truth of the declared execution. Actual trials and independent acceptance remain open.
+
+
+## Independent assessment and capability-bound quality
+A creator may request only quality evaluation of an existing Skill; do not start a new production flow. Use current artifacts, source rights, version-bound tests and entitlement. [PRODUCT-MODULES.md](PRODUCT-MODULES.md) requires objective gap-closure evidence, real tool/plan capability, human validation and applicable professional/safety review for high-risk outputs. Unobserved AI work, unknown expertise or missing mandatory review must not be marked PASS. Add zero-specialty and unfillable-gap cases to the existing P07-T003/T006/T008/T010/T012 and P09-T009/T011 acceptance. Core deterministic checks are not professional certification.

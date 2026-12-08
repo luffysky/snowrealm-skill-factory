@@ -2,6 +2,11 @@
 
 Target: complete commercial v1.0, delivered through independently tested engineering increments, not an MVP.
  
+## Product audience and independent operation
+A complete Skill-product production and commercial decision system for beginners, experienced developers, creators, studios and enterprises. The engineering sequence does not dictate the user's workflow. A user may research, compare, assess, price, test, repair, upgrade, convert, package, research marketplaces or maintain independently and end, save, continue or choose another module. No automatic production, release or spending. Necessary service-level entitlement, safety, quality and consent gates remain mandatory.
+
+Zero-specialty users may skip all optional ability/interest/asset questions and take market-first exploration. Never invent capabilities or equate AI generation with professional qualifications. Every candidate needs a capability requirement/gap matrix, lawful sources, user/AI/human responsibility, learning/development/maintenance costs, tool and budget feasibility, objective tests and risk/qualification limits. Prefer verified low-risk, free-host and zero-additional-cost paths. Where a gap cannot reasonably be filled, narrow scope, offer alternatives or NO_GO. Research-only deliverables must not start product development. The full owner-approved specification and acceptance mapping are in [PRODUCT-MODULES.md](PRODUCT-MODULES.md).
+
 ## Non-negotiable user experience
 - No GitHub, Git, terminal, programming knowledge, paid API, or cloud account is required for the default guided path.
 - Bootstrap checks only available, authorized tools. Distinguish VERIFIED, REPORTED, UNKNOWN, UNAVAILABLE. Never infer permissions from a platform name or collect credentials.

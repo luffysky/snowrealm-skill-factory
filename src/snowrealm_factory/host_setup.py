@@ -35,7 +35,7 @@ def negotiate(reports=None, *, verified_probes=None):
     return result
 
 def first_run(capabilities, *, idea=None, preference="auto", github_opt_in=False,
-              language="zh-TW", has_references=False, requested_mode=None):
+              language="zh-TW", has_references=False, requested_mode=None, requested_module=None):
     """Return a beginner-friendly plan; no installation or external action."""
     message_language = resource_language(language)
     if type(github_opt_in) is not bool:
@@ -53,7 +53,7 @@ def first_run(capabilities, *, idea=None, preference="auto", github_opt_in=False
       "en": ("Explore product ideas", "Plan the requested product", "Provide market sources; live research is unverified",
              "Text handover only; no file creation claimed", "Script tests not run")
     }[message_language]
-    mode = task_route(idea, has_references=has_references, requested_mode=requested_mode)
+    mode = task_route(idea, has_references=has_references, requested_mode=requested_mode, requested_module=requested_module)
     mode_labels = {
         'zh-TW': ('審查參考文件', '審查批次任務', '檢查既有商品', '診斷失敗', '規劃基準測試', '檢查發行閘門', '審查回饋'),
         'zh-CN': ('审查参考文件', '审查批次任务', '检查现有商品', '诊断失败', '规划基准测试', '检查发布关卡', '审查反馈'),
@@ -69,12 +69,13 @@ def first_run(capabilities, *, idea=None, preference="auto", github_opt_in=False
     if not plan["can_run_scripts"]: limitations.append(labels[4])
     return {**plan,"schema_version":1,"mode":mode["mode"], "mode_route":mode,
             "idea":mode["idea"],
-            "next_action":actions[mode["mode"]],
+            "next_action":({"zh-TW":"確認所選模組的任務範圍","zh-CN":"确认所选模块的任务范围","en":"Review selected module scope"}[message_language] if requested_module is not None else actions[mode["mode"]]),
             "limitations":limitations,"requires_installation":False,
             "approval_required_before_production":True,
             "language":language,"message_language":message_language,
             "interaction":"native_forms" if capabilities.get("native_forms")=="VERIFIED" else "text",
-            "step":"CHOOSE_PRODUCT_PATH", "choices":[{"id":"DISCOVER","label":labels[0]},
+            "step":"REVIEW_MODULE_SCOPE" if requested_module is not None else "CHOOSE_PRODUCT_PATH",
+            "choices":[] if requested_module is not None else [{"id":"DISCOVER","label":labels[0]},
                     {"id":"CREATE","label":labels[1]}],
             "live_research":"AVAILABLE" if plan["can_research_live"] else "NOT_RUN",
             "script_tests":"NOT_RUN", "production_authorized":False}

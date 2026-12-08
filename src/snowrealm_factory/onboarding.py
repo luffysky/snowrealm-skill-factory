@@ -47,7 +47,26 @@ MODE_ROUTES = {
 }
 
 
-def task_route(idea=None, *, has_references=False, requested_mode=None):
+# Independent objectives are not engineering phases or new paid features.
+# Explicit selection routes to the existing domain, never to automatic production.
+MODULE_ROUTES = {
+    'market-research': ('DISCOVER','RESEARCH_MARKET','docs/OPPORTUNITY-LAB.md',(), 'market'),
+    'opportunity': ('DISCOVER','OPPORTUNITY_LAB','docs/OPPORTUNITY-LAB.md',(), None),
+    'competitor': ('DISCOVER','RESEARCH_COMPETITORS','docs/OPPORTUNITY-LAB.md',(), 'competitor'),
+    'demand-gap': ('DISCOVER','RESEARCH_DEMAND_GAP','docs/OPPORTUNITY-LAB.md',(), 'pain'),
+    'commercial-assessment': ('DISCOVER','ASSESS_EXISTING_PRODUCT','docs/OPPORTUNITY-LAB.md',('existing_product',), None),
+    'pricing': ('DISCOVER','COMPARE_ECONOMICS','docs/OPPORTUNITY-LAB.md',('cost_assumptions',), 'cost'),
+    'quality': ('AUDIT','INSPECT_EXISTING_PRODUCT','docs/QUALITY-LAB.md',('existing_product',), None),
+    'repair': ('REPAIR','DIAGNOSE_FAILURE','docs/QUALITY-LAB.md',('existing_product','failure_evidence'), None),
+    'upgrade': ('UPGRADE','INSPECT_EXISTING_PRODUCT','docs/PRODUCT-ENGINEERING.md',('existing_product','base_version'), None),
+    'convert': ('CONVERT','INSPECT_EXISTING_PRODUCT','docs/PRODUCT-ENGINEERING.md',('existing_product','source_rights'), None),
+    'package': ('RELEASE','REVIEW_DRAFT_DELIVERY','docs/DELIVERY.md',('product_version',), None),
+    'marketplace-research': ('DISCOVER','RESEARCH_MARKETPLACE','docs/DELIVERY.md',(), None),
+    'maintenance': ('MAINTAIN','REVIEW_FEEDBACK','docs/PRODUCT-LIFECYCLE.md',('product_version',), None),
+}
+
+
+def task_route(idea=None, *, has_references=False, requested_mode=None, requested_module=None):
     """Resolve one explicit or inferred task mode without I/O or authority.
 
     Reference presence is only a hint. The importer verifies actual documents.
@@ -60,6 +79,11 @@ def task_route(idea=None, *, has_references=False, requested_mode=None):
         raise ValueError('invalid product brief')
     if requested_mode is not None and (not isinstance(requested_mode, str) or requested_mode not in MODE_ROUTES):
         raise ValueError('unknown task mode')
+    if requested_module is not None:
+        if not isinstance(requested_module,str) or requested_module not in MODULE_ROUTES:
+            raise ValueError('unknown independent module')
+        if requested_mode is not None:
+            raise ValueError('select a mode or independent module, not both')
     idea = idea.strip() if idea else ''
     recommended = 'REFERENCE_INTAKE' if has_references else 'CREATE' if idea else 'DISCOVER'
     selected = requested_mode or recommended
@@ -67,8 +91,14 @@ def task_route(idea=None, *, has_references=False, requested_mode=None):
     if selected == 'CREATE' and has_references:
         step, resource = MODE_ROUTES['REFERENCE_INTAKE'][:2]
         prerequisites += ('reference_documents',)
+    module_fields={}
+    if requested_module is not None:
+        selected,step,resource,prerequisites,research_mode=MODULE_ROUTES[requested_module]
+        module_fields={'module':requested_module,'independent':True,'research_mode':research_mode,
+                       'completion_actions':['END','SAVE','CONTINUE','CHOOSE_MODULE'],
+                       'auto_advance':False,'operation_status':'NOT_RUN'}
     return {'protocol':'SRF-MODE-ROUTE/1', 'mode':selected, 'recommended_mode':recommended,
-            'selection':'EXPLICIT' if requested_mode is not None else 'INFERRED',
+            'selection':'EXPLICIT' if requested_mode is not None or requested_module is not None else 'INFERRED',
             'next':step, 'resource':resource, 'prerequisites':list(prerequisites),
             'idea':idea or None, 'references_reported':has_references, 'advisory':True,
-            'production_authorized':False, 'release_authorized':False, 'write_authorized':False}
+            'production_authorized':False, 'release_authorized':False, 'write_authorized':False, **module_fields}

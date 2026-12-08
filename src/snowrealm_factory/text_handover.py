@@ -42,7 +42,7 @@ def render(service, job, *, license_path=None, confirm=None):
     return payload
 
 
-def _parse(path):
+def _read_text(path):
     raw=_read_small(Path(path),LIMIT)
     parts=raw.decode('utf-8').split('\n\n',2)
     if len(parts)!=3 or parts[0]!=HEADER or parts[1]!=NOTICE:
@@ -68,6 +68,13 @@ def _parse(path):
     records.update({k:v.encode('utf-8') for k,v in notes.items()})
     if data['context'] is not None: records['handover-context.json']=_encode(_context(data['context']))
     return records,hashlib.sha256(raw).hexdigest()
+
+
+def _parse(path):
+    try:
+        return _read_text(path)
+    except (KeyError,TypeError,AttributeError,RecursionError,UnicodeError) as exc:
+        raise ValueError('invalid text handover') from exc
 
 
 def preview(path,*,license_path=None):

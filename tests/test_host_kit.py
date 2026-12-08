@@ -27,6 +27,7 @@ class HostKitTests(unittest.TestCase):
             m = json.loads(archive.read('manifest.json'))
             self.assertEqual(set(archive.namelist()), set(m['files']) | {'manifest.json'})
             self.assertIn('SKILL.md', m['files'])
+            self.assertIn('docs/PRODUCT-MODULES.md', m['files'])
             self.assertIn('src/snowrealm_factory/core_cli.py', m['files'])
             self.assertIn('packaging/requirements-runtime-linux-py313.lock', m['files'])
             self.assertIn('packaging/requirements-runtime.lock', m['files'])
@@ -45,6 +46,7 @@ class HostKitTests(unittest.TestCase):
             self.assertIn('Reference: SKILL.md', archive.read('START-TEXT.md').decode())
             self.assertNotIn('## Reference: docs/', archive.read('START-TEXT.md').decode())
             self.assertIn('docs/TOKEN-EFFICIENCY.md', archive.namelist())
+            self.assertIn('docs/PRODUCT-MODULES.md', archive.namelist())
             self.assertLess(len(archive.read('START-TEXT.md')), 7168)
 
     def test_reproducible(self):

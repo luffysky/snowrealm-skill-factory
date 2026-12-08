@@ -30,4 +30,6 @@ with tempfile.TemporaryDirectory(prefix='srf-lock-qa-') as tmp:
     assert cli('srf','entitlements')['edition']=='community'
     assert cli('snowrealm-skill-fac','init','lock-smoke')['status']=='QUEUED'
     assert cli('srf','status','lock-smoke')['result']['status']=='QUEUED'
+    handover=run([p,'-m','unittest','discover','-s',ROOT/'tests','-p','test_p02_transfer_acceptance.py','-v'],root)
+    print(handover.stderr)
     print('LOCKED_INSTALL_PASS '+sys.platform+' '+sys.version.split()[0])

@@ -41,5 +41,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - name: Fresh venv and hash-checked installed entry points
+      - name: Fresh venv, hash-checked installed entry points and handover smoke
         run: python tests/locked_install_smoke.py
