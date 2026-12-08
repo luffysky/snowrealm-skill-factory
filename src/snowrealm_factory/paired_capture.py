@@ -45,13 +45,27 @@ def _baseline(directory, config, version, source, bundle):
     url = urlsplit(source['url'])
     if url.scheme!='https' or not url.hostname or url.username or url.password or url.query or url.fragment:
         raise ValueError('public competitor HTTPS source required')
-    if source['access']!='FREE' or not isinstance(bundle,bytes) or not 0<len(bundle)<=LIMIT:
+    if source['access']!='FREE':
+        raise ValueError('free competitor source required')
+    if isinstance(bundle,bytes):
+        files={'SKILL.md':bundle};identity=digest_bytes(bundle)
+    elif isinstance(bundle,dict):
+        from .portable import _validate_names, _check_private_text
+        if not 1<=len(bundle)<=100 or 'SKILL.md' not in bundle:
+            raise ValueError('competitor file inventory')
+        if any(not isinstance(k,str) or not isinstance(v,bytes) for k,v in bundle.items()):
+            raise ValueError('competitor file types')
+        _validate_names(['source/'+k for k in bundle])
+        files=dict(bundle);identity=digest({k:digest_bytes(v) for k,v in sorted(files.items())})
+        for raw in files.values():_check_private_text(raw)
+    else:
         raise ValueError('free competitor source bytes required')
-    if digest_bytes(bundle)!=source['sha256']:
-        raise ValueError('competitor source hash mismatch')
-    if '\x00' in bundle.decode('utf-8') or CREDENTIAL.search(bundle.decode('utf-8')):
-        raise ValueError('unsafe competitor source text')
-    return {'SKILL.md':bundle}, {'kind':kind, **source, 'rights':'DECLARED_NOT_VERIFIED'}
+    if not 0<sum(map(len,files.values()))<=LIMIT or identity!=source['sha256']:
+        raise ValueError('competitor source hash or size mismatch')
+    for raw in files.values():
+        text=raw.decode('utf-8')
+        if not raw or '\x00' in text or CREDENTIAL.search(text):raise ValueError('unsafe competitor source text')
+    return files, {'kind':kind, **source, 'rights':'DECLARED_NOT_VERIFIED'}
 
 
 def _snapshot(service, job, version, config, source, bundle):

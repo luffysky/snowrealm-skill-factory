@@ -20,7 +20,7 @@ READ_ONLY = frozenset({
     'mode-route','language-options','config','entitlements','list','status','next',
     'progress','planning','ledger','localized-summary','localized-guide','discover','research-brief','discovery-start','commercial-report','library-load','library-list','research-preview',
     'research-history','research-compare','research-portfolio','economics','economics-scenarios',
-    'validate','artifact-verify','audit','quality-check','acceptance-plan','benchmark-plan',
+    'validate','artifact-verify','audit','quality-check','acceptance-plan','benchmark-plan','host-trial-plan','host-trial-report',
     'quality-diagnose','test-capture-plan','rights-review','retest-plan','retest-compare','report','quality-summary','catalog-list','feedback-list','repair-brief',
     'delivery-preview','blueprint-preview','blueprint-amend-preview','engineering-report','product-mode-preview','product-originality','product-preview','artifact-preview','browser-preview',
     'checkpoints','compare','handover-diff','handover-text-preview'

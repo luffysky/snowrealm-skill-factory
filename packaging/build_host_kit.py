@@ -19,7 +19,7 @@ DOCS = ('DELIVERY', 'COMMERCIAL-DOSSIER', 'FIRST-RUN', 'MOBILE-I18N', 'OPPORTUNI
 MODULES = ('__init__ acceptance audit_store benchmark bootstrap browser_intake catalog change_impact checkpoints commercial_delivery '
            'contracts core_cli delivery discovery economics engineering github_handover gui host_adapter host_profiles host_probes host_setup intake_service interaction '
            'job_state job_store licensing locales navigation onboarding operations opportunity paired_capture planning_gate '
-           'portable presentation product_artifacts product_blueprint product_locales production_modes production_gate protocol quality quality_score reference_intake '
+           'portable presentation product_artifacts product_blueprint product_locales production_modes production_gate protocol quality quality_score quality_workflow reference_intake '
            'release research_store research_tools rights_review security_scan static_contract tasks test_capture text_handover workbench').split()
 
 

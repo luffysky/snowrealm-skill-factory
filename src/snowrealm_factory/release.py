@@ -104,6 +104,11 @@ def _request(service, job, version, inventory, static, quality):
     request={'protocol':'SRF-REVIEW-REQUEST/2','job_id':job,'version':version,
              'delivery_sha256':digest(report),'manifest_sha256':report['manifest_sha256'],
              'rights':rights,'quality':gate,'blockers':sorted(report['blockers']+rights['blockers']+gate['blockers'])}
+    from .quality_workflow import capability_checks
+    extra=capability_checks(plan)
+    if extra:
+        request['capability_checks']=extra
+        request['required_review_checks']=sorted(CHECKS|set(extra))
     return request,buyer
 
 
@@ -134,8 +139,10 @@ def _attestation(directory, request, envelope, key):
     _text(p['reviewer'])
     try: key.verify(base64.b64decode(envelope['signature'],validate=True),licensing.canonical(p))
     except (InvalidSignature,ValueError,TypeError) as exc: raise PermissionError('review signature invalid') from exc
-    if not isinstance(p['checks'],dict) or set(p['checks'])!=CHECKS: raise ValueError('review checks incomplete')
+    required=CHECKS|set(request.get('capability_checks',{}))
+    if not isinstance(p['checks'],dict) or set(p['checks'])!=required: raise ValueError('review checks incomplete')
     version_key=request['version']+'@'+request['manifest_sha256']; blockers=[]
+    capability_paths=set();base_paths=set()
     for name,check in p['checks'].items():
         _fields(check,'status evidence')
         if check['status'] not in ('PASS','FAIL','NOT_RUN'): raise ValueError('invalid reviewer outcome')
@@ -144,6 +151,12 @@ def _attestation(directory, request, envelope, key):
         _fields(check['evidence'],'path sha256 version')
         if check['evidence']!=_evidence(directory,check['evidence']['path'],version_key):
             raise ValueError('review evidence stale')
+        if name in request.get('capability_checks',{}):
+            path=check['evidence']['path']
+            if path in capability_paths:raise ValueError('capability evidence reused')
+            capability_paths.add(path)
+        else:base_paths.add(check['evidence']['path'])
+    if capability_paths & base_paths:raise ValueError('capability evidence reused in base review')
     return {'attestation_sha256':digest(envelope),'reviewer':p['reviewer'],'independence':'ATTESTED_NOT_IDENTITY_VERIFIED',
             'blockers':sorted(blockers)}
 

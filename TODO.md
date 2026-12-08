@@ -16,7 +16,7 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 
 ## 最新工程進度總覽（每輪依固定 ID 重新計算）
 
-**93/115（80.87%）**。本輪完成 P08-T005/T006/T007/T010 工程驗收；P07 8/12、P08 4/10。P07-T003/T004/T005/T010 仍未完成，P08-T009 部分實作。完整遠端回歸待確認；正式商品及 Owner 驗收保留 P09。
+**97/115（84.35%）**。本輪完成 P07-T003/T004/T005/T010 工程驗收，P07 12/12 結案；P08 4/10。P08-T009 部分實作。真實外部模型、獨立評審、Owner 實機及正式商業發行保留 P09。當前完整遠端回歸待確認。
 
 | Phase | 工程 | 已完成／總數 | 完成率 |
 |---|---|---:|---:|
@@ -27,7 +27,7 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 | P04 | 宿主適配 | 11/11 | 100.00% |
 | P05 | 商機探索 | 11/11 | 100.00% |
 | P06 | 商品生產 | 11/11 | 100.00% |
-| P07 | 品質實驗室 | 8/12 | 66.67% |
+| P07 | 品質實驗室 | 12/12 | 100.00% |
 | P08 | 商業交付 | 4/10 | 40.00% |
 | P09 | 正式商用驗收 | 0/12 | 0.00% |
 
@@ -215,6 +215,8 @@ Mandatory approved-case readiness at local release: [415-test evidence](docs/evi
 
 ## P07 | Quality Laboratory
 
+P07-T003/T004/T005/T010 scoped engineering acceptance: [workflow and observed evidence](docs/evidence/P07-quality-workflow-closeout.md). Three shared host-trial CLI/form operations bind approved cases, exact payloads, host route, repeated schedule, separately hashed traces and outputs; actual local fixed-script trial 20 executions and fail-closed tests. Public MIT Agent Counter pinned helper actual shared metric 8/8 for both arms, two additional candidate-only error cases; no superiority or same-model inference claim. Mandatory capability/professional-scope checks enter the signed review request and final release gate. Real ephemeral Ed25519 review and missing/reused/stale evidence rejection tested; no actual independent reviewer identity. Available environment has no provider CLI/account binding or independent reviewer; native provider activation, real repeated model experiments and reviewer acceptance remain NOT_RUN in P09-T005/T009/T012 per Owner separation. Previous main 588 Python, 16 browser groups and six locked installs SUCCESS. Current 43 targeted Python methods passed (including seven paired methods across split runs), 16 browser groups, compileall passed; local full discovery timed out, local Ruff unavailable, current remote full regression and six-install matrix pending. P07 12/12 engineering; P08 4/10; total 97/115 (84.35%). No formal product release.
+
 P07-T006 engineering acceptance: [main installation matrix](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48098449722), tested commit 55ba10ae211d9965d053d01c83c7ddd6a338c194. Six clean installations SUCCESS (Ubuntu Python 3.10–3.13, Windows and macOS 3.12). macOS job 147590884843: 69 passed, 2 desktop display tests skipped; quality capture 10/10, LOCKED_INSTALL_PASS darwin 3.12.10. Core regression run 48098449712 SUCCESS. Scope is installed runtime and targeted regression, not native GUI or Owner device/host acceptance; those remain P09-T002/T005/T011. T003/T004/T005/T010 remain open. No new code or model trial in this documentation closeout.
 
 P07-T001 engineering acceptance: [structural verification](docs/evidence/P06-P07-structural-closeout.md). Supported safe subset of Agent Skills frontmatter, stable identity, bounded manifest and duplicate-key rejection, actual local reference checks, Python AST + bytecode compilation without execution, direct import declarations, strict JSON and local Draft 2020-12 schema. No complete YAML/runtime/import-graph/semantic/rights certification; subsequent P07 testing and independent review remain open. Core and targeted tests passed. P07 3/12.
@@ -223,14 +225,14 @@ P07 second engineering batch: [capture, rights, repair and release boundary evid
 
 - [x] P07-T001 結構、metadata、引用、依賴及程式碼驗證
 - [x] P07-T002 單元、整合、異常及邊界測試
-- [ ] P07-T003 觸發與真實任務測試（可用宿主先執行；Owner 宿主操作集中 P09-T005/T009）
-- [ ] P07-T004 同模型同工具 A/B 與重複試驗（可用模型先實測；需 Owner 帳號的實測集中 P09-T009）
-- [ ] P07-T005 免費競品基準對照（可用工具先實測；需 Owner 帳號的對照集中 P09-T009）
+- [x] P07-T003 觸發與真實任務測試（可用宿主先執行；Owner 宿主操作集中 P09-T005/T009）
+- [x] P07-T004 同模型同工具 A/B 與重複試驗（可用模型先實測；需 Owner 帳號的實測集中 P09-T009）
+- [x] P07-T005 免費競品基準對照（可用工具先實測；需 Owner 帳號的對照集中 P09-T009）
 - [x] P07-T006 平台相容性與回歸測試（工程可測環境先執行；Owner 實機驗收集中 P09-T002/T005/T011）
 - [x] P07-T007 敏感資訊、提示注入、危險腳本及權限掃描
 - [x] P07-T008 第三方授權、來源及原創性審查
 - [x] P07-T009 失敗診斷、修復與重測
-- [ ] P07-T010 獨立評審機制、證據綁定版本及防虛報工程驗收；高風險專業人士審查及客觀能力缺口驗證；實際獨立評審與 Owner 提供評審／批准集中 P09-T009/T012
+- [x] P07-T010 獨立評審機制、證據綁定版本及防虛報工程驗收；高風險專業人士審查及客觀能力缺口驗證；實際獨立評審與 Owner 提供評審／批准集中 P09-T009/T012
 - [x] P07-T011 硬性品質閘門與評分
 - [x] P07-T012 版本權限及直接入口防繞過驗收
 

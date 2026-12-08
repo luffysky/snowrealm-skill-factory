@@ -109,6 +109,10 @@ def _parser():
     for name in ('benchmark-plan','quality-score'):
         q=command(name); q.add_argument('job'); q.add_argument('version'); q.add_argument('config',type=Path)
         if name=='quality-score': q.add_argument('observations',type=Path); q.add_argument('benchmark_observations',type=Path)
+    for name in ('host-trial-plan','host-trial-register','host-trial-report'):
+        q=command(name); q.add_argument('job'); q.add_argument('version'); q.add_argument('spec',type=Path)
+        if name=='host-trial-register': q.add_argument('--sha256',required=True)
+        if name=='host-trial-report': q.add_argument('observations',type=Path)
     q=command('benchmark-report'); q.add_argument('job'); q.add_argument('version'); q.add_argument('file',type=Path)
     for name in ('acceptance-plan','acceptance-report'):
         q=command(name); q.add_argument('job'); q.add_argument('version')
@@ -308,6 +312,18 @@ def main(argv=None, *, confirm=None):
                         print(json.dumps(report,ensure_ascii=False,indent=2),file=sys.stderr)
                         return input('Type PACKAGE to confirm draft export: ')=='PACKAGE'
                     result=package(service,a.job,a.version,a.output,kind=a.kind,expected_sha256=a.sha256,confirm=confirm or consent,license_path=a.license)
+            elif a.cmd in ('host-trial-plan','host-trial-register','host-trial-report'):
+                from . import quality_workflow
+                from .release import read_document
+                spec=read_document(a.spec)
+                if a.cmd=='host-trial-plan': result=quality_workflow.preview(service,a.job,a.version,spec)
+                elif a.cmd=='host-trial-report': result=quality_workflow.report(service,a.job,a.version,spec,read_document(a.observations),license_path=a.license)
+                else:
+                    def consent(packet):
+                        if not sys.stdin.isatty(): return False
+                        print(json.dumps(packet,ensure_ascii=False,indent=2),file=sys.stderr)
+                        return input('Type REGISTER to freeze external trial plan: ')=='REGISTER'
+                    result=quality_workflow.register(service,a.job,a.version,spec,expected_sha256=a.sha256,confirm=confirm or consent,license_path=a.license)
             elif a.cmd in ('benchmark-plan','quality-score'):
                 from .quality_score import benchmark_plan, score
                 from .benchmark import read_suite
