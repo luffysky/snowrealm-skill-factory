@@ -53,6 +53,21 @@ def _evidence(directory, relative, version_key):
     return {'path':rel.as_posix(),'version':version_key,'sha256':hashlib.sha256(raw).hexdigest()}
 
 
+EARLY_PHASES = {'S00', 'S01', 'S02', 'S03'}
+
+
+def evidence_current(directory, task, scope, version_key=None):
+    """Scope-bound planning evidence is valid only for early phases."""
+    e = task.get('evidence', {})
+    key = e.get('version')
+    allowed = {version_key} if version_key is not None else set()
+    if task['id'][:3] in EARLY_PHASES:
+        allowed.add('scope@' + scope)
+    if key not in allowed: return False
+    try: return e == _evidence(directory, e['path'], key)
+    except (ValueError, OSError, KeyError, TypeError): return False
+
+
 def record(service, job, task_id, version, *, expected_revision, expected_scope,
            expected_manifest, status, reason, evidence_path=None, confirm=None, license_path=None):
     """Human-reviewed outcome; file hashes are not independent proof of test success."""
@@ -64,16 +79,22 @@ def record(service, job, task_id, version, *, expected_revision, expected_scope,
         state=service.store.read(job); plan=service._read(directory)
         if state['status']!='RUNNING' or plan['revision']!=expected_revision or not scope_approved(plan) or scope_digest(plan)!=expected_scope:
             raise PermissionError('current running approved planning revision required')
-        manifest,_=_read_version(directory,version)
-        if digest(manifest)!=expected_manifest or manifest['scope_sha256']!=expected_scope:
-            raise ValueError('artifact version or scope changed')
-        key=version+'@'+expected_manifest
+        if version == 'scope':
+            if task_id[:3] not in EARLY_PHASES or expected_manifest != expected_scope:
+                raise ValueError('scope evidence restricted to early phases and exact scope')
+            key = 'scope@' + expected_scope
+            version_key = None
+        else:
+            manifest,_=_read_version(directory,version)
+            if digest(manifest)!=expected_manifest or manifest['scope_sha256']!=expected_scope:
+                raise ValueError('artifact version or scope changed')
+            key=version+'@'+expected_manifest
+            version_key=key
         tasks=json.loads(json.dumps(validate(plan['tasks'])))
         # Recheck hashes with the stricter bounded evidence path policy too.
         for t in tasks:
             if t['status']=='PASS':
-                try: valid=t['evidence']==_evidence(directory,t['evidence']['path'],key)
-                except (ValueError,OSError): valid=False
+                valid=evidence_current(directory,t,expected_scope,version_key)
                 if not valid: t['status']='REVIEW';t.pop('evidence',None)
         by={t['id']:t for t in tasks}
         def reopen_dependents():

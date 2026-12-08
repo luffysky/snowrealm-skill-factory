@@ -48,3 +48,15 @@ class BlueprintTests(unittest.TestCase):
         self.assertRaises(FileExistsError,export_report,self.s,'a',output,expected_revision=1)
         self.assertRaises(ValueError,export_report,self.s,'a',self.s.store.directory('a')/'report',expected_revision=1)
         self.assertRaises(ValueError,export_report,self.s,'a',self.root/'stale',expected_revision=0)
+    @patch('snowrealm_factory.product_blueprint.licensing.require')
+    def test_demo_examples_export(self,_):
+        from snowrealm_factory.product_blueprint import export_report
+        self.p['features'][0]['examples']=[dict(id='bad',kind='error',input='invalid invoice',expected_output='reject'),dict(id='empty',kind='boundary',input='zero invoices',expected_output='empty CSV')]
+        r=self.preview();self.assertIn('Additional cases',next(t['acceptance'] for t in r['tasks'] if t['id']=='S05-T001'))
+        prepare(self.s,'a',self.p,expected_revision=0,apply=True,expected_sha256=r['proposal_sha256'])
+        out=self.root/'report';export_report(self.s,'a',out,expected_revision=1)
+        data=json.loads((out/'examples.json').read_text());self.assertEqual(data['status'],'SYNTHETIC_EXPECTATIONS');self.assertEqual({c['kind'] for c in data['cases']},{'normal','error','boundary'});self.assertEqual(len(data['cases']),4)
+    def test_invalid_examples(self):
+        good=dict(id='bad',kind='error',input='bad input',expected_output='reject')
+        for rows in ([good,good],[good|{'kind':'observed'}],[good|{'id':'../bad'}],[good|{'expected_output':''}]):
+            self.p['features'][0]['examples']=rows;self.assertRaises(ValueError,self.preview)

@@ -44,6 +44,9 @@ def main(argv=None, *, confirm=None):
     q=sub.add_parser('delivery-preview'); q.add_argument('job'); q.add_argument('version')
     q=sub.add_parser('delivery-package'); q.add_argument('job'); q.add_argument('version'); q.add_argument('output',type=Path); q.add_argument('--kind',choices=['buyer','development'],required=True); q.add_argument('--sha256',required=True)
     q=sub.add_parser('benchmark-report'); q.add_argument('job'); q.add_argument('version'); q.add_argument('file',type=Path)
+    for name in ('acceptance-plan','acceptance-report'):
+        q=sub.add_parser(name); q.add_argument('job'); q.add_argument('version')
+        if name=='acceptance-report': q.add_argument('file',type=Path)
     q=sub.add_parser('quality-summary'); q.add_argument('job'); q.add_argument('version')
     q=sub.add_parser('quality-check'); q.add_argument('job'); q.add_argument('version')
     q=sub.add_parser('task-record'); q.add_argument('job'); q.add_argument('task'); q.add_argument('version'); q.add_argument('--revision',type=int,required=True); q.add_argument('--scope',required=True); q.add_argument('--manifest',required=True); q.add_argument('--status',required=True); q.add_argument('--reason',required=True); q.add_argument('--evidence')
@@ -158,6 +161,10 @@ def main(argv=None, *, confirm=None):
             elif a.cmd=='benchmark-report':
                 from .benchmark import evaluate, read_suite
                 result=evaluate(service,a.job,a.version,read_suite(a.file),license_path=a.license)
+            elif a.cmd in ('acceptance-plan','acceptance-report'):
+                from .acceptance import plan_cases, evaluate
+                from .benchmark import read_suite
+                result=plan_cases(service,a.job,a.version) if a.cmd=='acceptance-plan' else evaluate(service,a.job,a.version,read_suite(a.file),license_path=a.license)
             elif a.cmd=='quality-summary':
                 from .benchmark import summary
                 result=summary(service,a.job,a.version)

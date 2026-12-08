@@ -7,7 +7,7 @@ from . import licensing
 from .intake_service import digest
 from .planning_gate import scope_approved, scope_digest
 from .product_artifacts import _read_version
-from .quality import _evidence, inspect
+from .quality import inspect, evidence_current
 from .tasks import validate, markdown
 from .portable import SECRET
 
@@ -40,7 +40,7 @@ def _snapshot(service, job, version, static):
         if t['status'] != 'PASS': blockers.append('TASK_NOT_PASS:'+t['id']); continue
         try:
             e = t['evidence']
-            if e != _evidence(directory, e['path'], version+'@'+sha): raise ValueError('stale')
+            if not evidence_current(directory,t,manifest['scope_sha256'],version+'@'+sha): raise ValueError('stale')
             evidence[t['id']] = e
         except (ValueError, OSError, KeyError, TypeError): blockers.append('STALE_EVIDENCE:'+t['id'])
     if any(t['id'][:3] not in PHASES and not t['id'].startswith('S09-') for t in tasks): blockers.append('UNKNOWN_PHASE')

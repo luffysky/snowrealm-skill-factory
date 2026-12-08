@@ -120,6 +120,8 @@ Cross-job normalized candidate grouping, twelve mode briefs and multi-volume eco
 
 P06 blueprint, PRD/TODO export, versioned product artifacts and draft ZIP: [workflow](docs/PRODUCT-ENGINEERING.md), [local regression evidence](docs/evidence/P06-product-artifacts-local.md). T001/T002/T003/T006/T007 and P08-T006 progressed; no production release or independent product acceptance yet.
 
+Approved examples and pre-artifact evidence flow: [384-test engineering evidence](docs/evidence/P06-P07-acceptance.md). P06-T008 accepted for synthetic normal/error/boundary fixtures; P07 functional output evaluation progressed, actual host execution and independent acceptance remain open.
+
 ## P06 | Product Engineering
 
 - [ ] P06-T001 商品 PRD、定位、功能及驗收規格（含既有 MD 匯入、需求追溯、衝突及變更管理）
@@ -129,7 +131,7 @@ P06 blueprint, PRD/TODO export, versioned product artifacts and draft ZIP: [work
 - [ ] P06-T005 專業知識查核及來源管理
 - [ ] P06-T006 核心 SKILL.md 與工作流程
 - [ ] P06-T007 必要腳本、模板、資源及資料 Schema
-- [ ] P06-T008 示範資料及正常異常案例
+- [x] P06-T008 示範資料及正常異常案例
 - [ ] P06-T009 Create、Batch、Convert、Upgrade、Repair 模式
 - [ ] P06-T010 商品獨立運行及三語資源；商品語言獨立
 - [ ] P06-T011 任務交接、原創性及實際商品開發驗收

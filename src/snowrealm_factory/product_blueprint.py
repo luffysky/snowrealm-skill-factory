@@ -33,6 +33,27 @@ def text(value):
     return value
 
 
+def feature_cases(feature):
+    """Approved synthetic examples; no generated claim of observed behavior."""
+    rid = feature['requirement_id']
+    rows = [{'id':rid,'kind':'normal','input':feature['test_input'],
+             'expected_output':feature['expected_output']}]
+    extra = feature.get('examples', [])
+    if not isinstance(extra,list) or len(extra)>8:
+        raise ValueError('invalid example count')
+    seen=set()
+    for case in extra:
+        if not isinstance(case,dict) or set(case)!={'id','kind','input','expected_output'}:
+            raise ValueError('invalid example fields')
+        cid=case['id']
+        if not isinstance(cid,str) or not re.fullmatch(r'[a-z0-9][a-z0-9-]{0,31}',cid) or cid in seen or case['kind'] not in ('normal','error','boundary'):
+            raise ValueError('invalid or duplicate example id or kind')
+        seen.add(cid)
+        text(case['input']);text(case['expected_output'])
+        rows.append({**case,'id':rid+'-'+cid})
+    return rows[:1]+sorted(rows[1:],key=lambda c:c['id'])
+
+
 def compile_plan(intake, proposal):
     if not isinstance(proposal, dict) or set(proposal) != {'title','audience','goal','product_language','out_of_scope','items','features'}:
         raise ValueError('invalid proposal fields')
@@ -50,13 +71,14 @@ def compile_plan(intake, proposal):
         raise ValueError('invalid features')
     by = {}
     for f in features:
-        if not isinstance(f, dict) or set(f) != {'requirement_id','deliverable','test_input','expected_output'}:
+        if not isinstance(f, dict) or set(f)-{'examples'} != {'requirement_id','deliverable','test_input','expected_output'}:
             raise ValueError('invalid feature')
         r = f['requirement_id']
         if r not in required or r in by:
             raise ValueError('feature must map to one unique requirement')
         for k in ('deliverable','test_input','expected_output'):
             text(f[k])
+        feature_cases(f)
         by[r] = f
     if set(by) != required:
         raise ValueError('requirements missing acceptance coverage')
@@ -72,6 +94,8 @@ def compile_plan(intake, proposal):
         f = by[r]; build = f'S04-T{i:03}'; test = f'S05-T{i:03}'
         task(build,f'{r}: {f["deliverable"]}',f'Deliver the specified artifact for {r}; no invented execution evidence.',['S03-T001'])
         task(test,f'{r}: acceptance test',f'Input: {f["test_input"]}\nExpected: {f["expected_output"]}\nRecord actual output and versioned evidence.',[build])
+        if f.get('examples'):
+            tasks[-1]['acceptance'] += '\nAdditional cases: '+json.dumps(feature_cases(f)[1:],ensure_ascii=False,sort_keys=True)
         tests.append(test)
     task('S06-T001','Repair, security, rights and compatibility','Resolve failed tests, inspect dependencies and permissions, retest affected features.',tests)
     task('S07-T001','Documentation and packaging','Provide independent usage instructions, examples and verified package contents.',['S06-T001'])
@@ -128,7 +152,8 @@ def export_report(service, job, output, *, expected_revision, license_path=None)
                    'production_authorized':False,'derived_report':True}
         files = {'PRD.md':prd,'TODO.md':markdown(tasks),
                  'tasks.json':json.dumps({'schema_version':1,'tasks':tasks},ensure_ascii=False,indent=2),
-                 'report.json':json.dumps(payload,ensure_ascii=False,indent=2)}
+                 'report.json':json.dumps(payload,ensure_ascii=False,indent=2),
+                 'examples.json':json.dumps({'status':'SYNTHETIC_EXPECTATIONS','scope_sha256':scope_digest(data),'cases':[c for f in sorted(proposal['features'],key=lambda f:f['requirement_id']) for c in feature_cases(f)]},ensure_ascii=False,indent=2)}
     output.mkdir(exist_ok=False)
     created = []
     try:

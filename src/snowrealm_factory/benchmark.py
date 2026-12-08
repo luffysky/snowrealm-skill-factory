@@ -6,7 +6,7 @@ from . import licensing
 from .intake_service import digest
 from .planning_gate import scope_digest, scope_approved
 from .product_artifacts import _read_version
-from .quality import _evidence, inspect
+from .quality import _evidence, inspect, evidence_current
 from .tasks import validate, progress
 
 SHA = re.compile(r'[a-f0-9]{64}')
@@ -111,8 +111,7 @@ def summary(service, job, version):
         stale=[]
         for t in tasks:
             if t['status']!='PASS': continue
-            try: ok=t['evidence']==_evidence(directory,t['evidence']['path'],version+'@'+sha)
-            except (ValueError,OSError): ok=False
+            ok=evidence_current(directory,t,manifest['scope_sha256'],version+'@'+sha)
             if not ok: t['status']='REVIEW';t.pop('evidence',None);stale.append(t['id'])
         change=True
         while change:
