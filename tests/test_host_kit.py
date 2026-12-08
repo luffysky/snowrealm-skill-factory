@@ -67,3 +67,28 @@ class HostKitTests(unittest.TestCase):
             self.assertIn(phrase, entry)
         for doc in kit.DOCS:
             self.assertTrue((ROOT / 'docs' / (doc + '.md')).is_file())
+
+    def test_all_targets_share_capability_contract(self):
+        from snowrealm_factory.host_adapter import HOSTS, launch
+        self.assertEqual(set(HOSTS), kit.HOSTS)
+        for host in sorted(kit.HOSTS):
+            with self.subTest(host=host):
+                calls = []
+                first = launch(host, locale_hint='ja', probes={'network': lambda: calls.append(1) or True})
+                self.assertEqual(first['step'], 'SELECT_LANGUAGE')
+                self.assertEqual(calls, [])
+                state = launch(host, confirmed_language='ja', reports={'network':'VERIFIED','github_write':'VERIFIED'})
+                self.assertEqual(state['storage'], 'text')
+                self.assertFalse(state['can_research_live'])
+                self.assertFalse(state['production_authorized'])
+                self.assertEqual(state['host_acceptance'], 'NOT_RUN')
+                for mode in ('files','text'):
+                    output = self.root / f'{host}-{mode}-DEVELOPMENT.zip'
+                    r = kit.build(host, output, mode=mode)
+                    self.assertEqual(r['host'], host)
+                    self.assertEqual(r['mode'], mode)
+                    self.assertFalse(r['release_authorized'])
+                    with zipfile.ZipFile(output) as archive:
+                        self.assertIsNone(archive.testzip())
+                        self.assertEqual(archive.read('SKILL.md'), (ROOT/'SKILL.md').read_bytes())
+                        self.assertEqual('src/snowrealm_factory/core_cli.py' in archive.namelist(), mode=='files')
