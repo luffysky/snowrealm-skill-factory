@@ -43,6 +43,9 @@ def main(argv=None, *, confirm=None):
         if name=='release-package': q.add_argument('output',type=Path); q.add_argument('--sha256',required=True)
     q=sub.add_parser('delivery-preview'); q.add_argument('job'); q.add_argument('version')
     q=sub.add_parser('delivery-package'); q.add_argument('job'); q.add_argument('version'); q.add_argument('output',type=Path); q.add_argument('--kind',choices=['buyer','development'],required=True); q.add_argument('--sha256',required=True)
+    for name in ('benchmark-plan','quality-score'):
+        q=sub.add_parser(name); q.add_argument('job'); q.add_argument('version'); q.add_argument('config',type=Path)
+        if name=='quality-score': q.add_argument('observations',type=Path); q.add_argument('benchmark_observations',type=Path)
     q=sub.add_parser('benchmark-report'); q.add_argument('job'); q.add_argument('version'); q.add_argument('file',type=Path)
     for name in ('acceptance-plan','acceptance-report'):
         q=sub.add_parser(name); q.add_argument('job'); q.add_argument('version')
@@ -159,6 +162,11 @@ def main(argv=None, *, confirm=None):
                         print(json.dumps(report,ensure_ascii=False,indent=2),file=sys.stderr)
                         return input('Type PACKAGE to confirm draft export: ')=='PACKAGE'
                     result=package(service,a.job,a.version,a.output,kind=a.kind,expected_sha256=a.sha256,confirm=confirm or consent,license_path=a.license)
+            elif a.cmd in ('benchmark-plan','quality-score'):
+                from .quality_score import benchmark_plan, score
+                from .benchmark import read_suite
+                config=read_suite(a.config)
+                result=benchmark_plan(service,a.job,a.version,config) if a.cmd=='benchmark-plan' else score(service,a.job,a.version,config,read_suite(a.observations),read_suite(a.benchmark_observations),license_path=a.license)
             elif a.cmd=='benchmark-report':
                 from .benchmark import evaluate, read_suite
                 result=evaluate(service,a.job,a.version,read_suite(a.file),license_path=a.license)

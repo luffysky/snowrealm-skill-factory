@@ -142,6 +142,8 @@ Paired benchmark report and read-only evidence reconciliation: [quality lab](doc
 
 Heuristic security scanner and read-only repair diagnosis: [395-test evidence](docs/evidence/P07-security-acceptance.md). T007 accepted at scoped engineering level; complete manual/runtime security review, dependency verification, functional repair and independent acceptance remain open.
 
+Approved-case paired benchmark and conservative readiness scoring: [406-test evidence](docs/evidence/P07-quality-score.md). T004/T005/T009/T011 progressed; real trials, independent verification and enforcement at the formal release API remain open. No additional items accepted in this batch.
+
 ## P07 | Quality Laboratory
 
 - [ ] P07-T001 結構、metadata、引用、依賴及程式碼驗證
