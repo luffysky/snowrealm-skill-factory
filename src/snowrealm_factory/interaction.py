@@ -12,7 +12,7 @@ from pathlib import Path
 from . import licensing
 from .bootstrap import _atomic_json
 from .intake_service import IntakeService, digest
-from .locales import choose, selector, resource_language
+from .locales import choose, selector
 from .onboarding import MODULE_ROUTES, task_route
 from .workbench import schema, arguments, GROUPS, MODULE_GROUPS
 
@@ -97,7 +97,7 @@ def native_turn(*, language=None, hint=None, message=None, module=None, interact
     language=choose(language)
     if interaction not in MODES or type(native_forms) is not bool: raise ValueError('invalid interaction')
     if message is not None and (not isinstance(message,str) or len(message)>20000): raise ValueError('invalid message')
-    selected=module or INTENTS.get((message or '').strip().casefold())
+    selected=module if module is not None else INTENTS.get((message or '').strip().casefold())
     info=menu(language)
     if selected is None:
         return {**info,'step':'SELECT_MODULE','interaction':interaction,'presentation':'native_forms' if native_forms else 'text',
@@ -138,10 +138,10 @@ def _call(workspace, license_path, argv, confirm):
 
 
 def execute_form(workspace, proposal, *, authorize, confirm=None, license_path=None):
-    argv=_proposal(proposal)
-    if not callable(authorize) or authorize(digest(proposal)) is not True: raise PermissionError('operation confirmation required')
+    argv=_proposal(proposal);sha=digest(proposal)
+    if not callable(authorize) or authorize(sha) is not True: raise PermissionError('operation confirmation required')
     # Revalidate after user confirmation; caller-owned dict must not change.
-    if argv!=_proposal(proposal): raise ValueError('operation changed during confirmation')
+    if argv!=_proposal(proposal) or digest(proposal)!=sha: raise ValueError('operation changed during confirmation')
     return _call(workspace,license_path,argv,confirm)
 
 
