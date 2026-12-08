@@ -1,6 +1,14 @@
 # SnowRealm Skill Factory | 專案接手手冊
 
-## 2026-12-08 P00-T006：本地 CLI 的真實 HTTPS 綁定（最新）
+## 2026-12-08 P00 宿主綁定及公開範圍盤點（最新）
+
+基準 main e1925e0b56948cf6eed46faf4cec237456491c72；[run 48010191360](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48010191360) SUCCESS，448 Python OK（13.998s），13 Chromium PASS，實際 HTTPS fixture=VERIFIED、scope=PINNED_PUBLIC_HTTPS_FIXTURE_ONLY。從該 run artifact 取得完整 source，150 個檔案與 GitHub tree 的 path/blob 摘要 db6db04bbdca3363 一致。
+
+新增 HostBindings：可信宿主提供 fetch/transfer/exchange/read_repository，統一套用固定 fixture、下載回讀、MCP ping 及私有 repo 權限檢查；輸入與衝突先驗證，語言確認前不執行，GitHub 無選用不查詢，回傳各項 probe_scope，metadata 不當成寫入證據。新增 5 Python 測試及 1 實際 Chromium 合成 ZIP 下載並回讀 bytes 測試。Linux 本地完整回歸 453 Python OK（24.566s）及 14 Chromium groups PASS。四個新/修改程式與測試 blob 與已測試 bytes 完全一致。詳 [P00-host-bindings.md](docs/evidence/P00-host-bindings.md)。外部 AI 實際 MCP session、私人 repo 操作及 AI 宿主下載尚未驗收；不能把本地瀏覽器當成 ChatGPT/Claude/WorkBuddy 的宿主下載。前置工程與可自行實測依序繼續，Owner 帳號/設備在 P09-T004/T005。P00-T006 保持未勾選。
+
+P01-T001 初步公開範圍審查：基準 150 個追蹤檔為 UTF-8，現有 credential pattern 未命中，未見 .env/PEM/key/DB/ZIP 等限制檔名；owner-tools 只有工具程式，無正式金鑰。此僅為當前 tree 的有限啟發式盤點，非 Git history、完整秘密掃描、授權審查或原型同步證明，T001 仍 open。下一步先完成 P00 可用宿主與證據分流，再依 P01-T001/T002/T004/T007/T011/T013/T014、P02 原順序；不可等待 Owner 而停止可自行工程。固定 36/115（31.30%），不新增網站、金流、Phase 或假勾選。
+
+## 2026-12-08 P00-T006：本地 CLI 的真實 HTTPS 綁定
 
 基準 main 08af6577dbdeaa2d113c376c6549b142b173499c，main [run 48009189539](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48009189539) 已成功。透過 CI source archive 取得完整基準檔案；本次新增 doctor / env --network 明確選用的公共 HTTPS fixture 實際讀取，預設不連網、不使用 GitHub 帳號或 API。固定完整網址及 SHA-256、TLS 憑證/hostname 驗證、無轉址、連線/讀取 timeout 5 秒及讀取上限 65536 bytes；阻擋或雜湊不符保持 UNKNOWN，無自動重試或敏感錯誤輸出。runtime.probe_scope 明示只證明固定 fixture 讀取，不代表搜尋能力、付費 API 或其他宿主權限。
 
@@ -22,7 +30,7 @@ GitHub Actions [run 48008802396](https://github.com/luffysky/snowrealm-skill-fac
 - 以 GitHub 最新 HEAD、TODO.md 和實際程式為準。本文件不是授權或驗收證據，也可能落後於後續提交。不要假設新對話可以讀到舊工作區或記住完整歷史。
 - 本次工程基準為 `e5df54d4e160e5048d22f1d94c8ca94ca1eef71a`；本輪已恢復中斷批次並在隔離 GitHub runner 完成重新回歸。用 GitHub 取得實際 HEAD，避免試圖在 commit 內容內記載自身 SHA。
 - 正式工程：36/115（31.30%）。P00 9/10、P01 7/14、P02 6/11、P03 2/13、P04 1/11、P05 6/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。僅代表 TODO 中的已驗收工程項目，不等於產品可售。以 TODO 實際計數更新。
-- 最新遠端驗證：440 Python tests OK、13 browser groups PASS。證據：docs/evidence/P01-recovery-ci.md；上一已提交本地驗證見 docs/evidence/P00-P01-operation-locks.md。真實模型、平台、獨立審查與正式發行尚未完成。
+- 最新已確認遠端驗證：448 Python tests OK、13 browser groups PASS、HTTPS fixture VERIFIED（run 48010191360）；本輪本地 453 Python + 14 browser groups PASS，證據 docs/evidence/P00-host-bindings.md。真實模型、平台、獨立審查與正式發行尚未完成。
 
 ## 使用者已確定的方向
 

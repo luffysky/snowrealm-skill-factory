@@ -1,9 +1,15 @@
 """Real Chromium DOM smoke test for offline planner. Requires Playwright only for QA."""
 import json
+import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-html = Path(__file__).resolve().parents[1] / 'interfaces/browser/SnowRealm-Factory.html'
+root = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(root / 'src'))
+from snowrealm_factory.host_adapter import launch
+from snowrealm_factory.host_probes import HostBindings
+
+html = root / 'interfaces/browser/SnowRealm-Factory.html'
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox'])
     page = browser.new_page(accept_downloads=True)
@@ -37,4 +43,17 @@ with sync_playwright() as p:
     mobile=browser.new_page(viewport={'width':375,'height':812},is_mobile=True,has_touch=True)
     mobile.set_content(html.read_text(encoding='utf-8'));mobile.click('#confirm-language');mobile.click('#probe');mobile.wait_for_function("document.getElementById('capabilities').textContent.includes('VERIFIED')")
     cap=json.loads(mobile.locator('#capabilities').inner_text());assert cap['touch_points']>0;assert mobile.evaluate('document.documentElement.scrollWidth <= window.innerWidth');assert mobile.locator('#probe').bounding_box()['height']>=44;print('PASS narrow touch viewport and target size (emulated)')
+    def transfer(name, raw):
+        with page.expect_download() as download:
+            page.evaluate("""([name, bytes]) => {
+                const url = URL.createObjectURL(new Blob([new Uint8Array(bytes)], {type:'application/zip'}));
+                const a = document.createElement('a'); a.href=url; a.download=name;
+                document.body.append(a); a.click(); a.remove();
+            }""", [name, list(raw)])
+        assert download.value.suggested_filename == name
+        return Path(download.value.path()).read_bytes()
+    bound = launch('other', confirmed_language='en', bindings=HostBindings(transfer=transfer))
+    assert bound['capabilities']['archive_download']=='VERIFIED'
+    assert bound['storage']=='archive' and bound['host_acceptance']=='NOT_RUN'
+    print('PASS trusted adapter synthetic ZIP actual Chromium download and byte readback')
     browser.close()

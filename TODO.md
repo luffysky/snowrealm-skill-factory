@@ -22,6 +22,8 @@ P00 language-first and low-capability engineering acceptance: [420 Python + 13 b
 
 P00-T006 public HTTPS CLI binding: [local 448 tests + 13 Chromium groups](docs/evidence/P00-network-binding.md). Explicit network opt-in; fixed fixture and digest; local live result UNKNOWN, remaining host bindings open. No extra checkbox completed.
 
+P00 trusted host bindings: [453 Python + 14 real Chromium groups](docs/evidence/P00-host-bindings.md). Previous main CI verified pinned HTTPS (run 48010191360); current local browser verified synthetic ZIP transfer and readback; private GitHub metadata never promotes write access. MCP external and actual AI host integrations remain open. No checkbox added.
+
 ## P00 | Universal Bootstrap
 
 - [x] P00-T001 建立 Repository 並確認讀寫權限
@@ -42,6 +44,8 @@ Edition and offline issuer engineering acceptance: [edition delivery, update pol
 Shared job store atomic publication, cross-process locks, isolated staging and portable restore: [433-test evidence](docs/evidence/P00-P01-operation-locks.md). P01-T006 accepted for cooperating local processes; full direct-entry security remains open. P00-T006 has operation-specific adapters and fixtures but actual external bindings remain open. Generated free-account compatibility is required where feasible under PRODUCT-CONTRACT; actual plan-specific validation remains pending.
 
 P01 interrupted-batch recovery: [440 Python + 13 Chromium groups in GitHub CI](docs/evidence/P01-recovery-ci.md). All ten overlay blobs match the recovery manifest; clean Linux Python 3.13 dependency installation and pip check succeeded. T002/T007/T011/T013/T014 remain open for their full criteria; no new IDs checked. P00-T006 remains next. Owner acceptance stays in P09.
+
+P01-T001 initial public scope review: [base tree inventory and limited credential-pattern review](docs/evidence/P00-host-bindings.md). 150 tracked files, no credential-pattern hits or restricted file names in this checked snapshot. Original prototype reconciliation, history and full publication review remain open.
 
 ## P01 | Shared Runtime Core
 

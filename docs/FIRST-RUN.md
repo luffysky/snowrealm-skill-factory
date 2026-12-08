@@ -24,3 +24,8 @@ Operation probes: trusted host adapters may pass an operations mapping to launch
 ### 選用網路探測（P00-T006）
 
 本地 `doctor`、`env` 預設不連網。需要驗證實際網路能力時，明確執行 `srf --workspace <本機工作區> doctor --network` 或 `srf --workspace <本機工作區> env --network`。它只讀取固定公開 HTTPS README fixture 並核對 SHA-256，不傳送工作區資料、帳密或使用付費 API；無需 GitHub 帳號。成功僅證明該 fixture 可讀，不能證明所有網站、搜尋或 AI 工具可用。失敗為 UNKNOWN，可繼續離線流程，不自動重試，不要求更換網路。下載、MCP、GitHub 寫入的能力仍獨立驗證。
+
+
+### 統一宿主操作綁定（開發者介面）
+
+可信宿主整合可將實際 transport callable 傳入 `HostBindings(fetch=..., transfer=..., exchange=..., read_repository=..., repository=...)`，再透過 `host_adapter.launch(host, confirmed_language=..., bindings=...)` 啟動。不要從商品或交接 JSON 反序列化 callable 或權限。所有操作都可省略；提供 read_repository 時必須同時指定 repo；Github metadata 查詢另需 github_opt_in=True。不得同時提供 operations，亦不得與 probes 的同名操作重疊。實際外部 transport 的 timeout、權限與 endpoint 白名單由可信整合負責。下載回讀使用無私人資料的隨機合成 ZIP；MCP 只 ping 既有授權 session；GitHub 只查 metadata，不建立分支或寫入。結果 probe_scope 限定證據範圍，host_acceptance 保持 NOT_RUN 直到真實宿主驗收。無綁定時維持文字降級；本輪沒有宣稱任何第三方宿主已安裝或通過。

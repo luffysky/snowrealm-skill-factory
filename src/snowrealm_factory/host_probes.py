@@ -10,6 +10,7 @@ import secrets
 import ssl
 import zipfile
 from urllib.parse import urlsplit
+from dataclasses import dataclass
 
 
 OPERATIONS = frozenset({'network', 'archive_download', 'mcp', 'github_write'})
@@ -125,3 +126,37 @@ def probe_operations(operations, *, github_opt_in=False):
         else:
             statuses[name] = 'VERIFIED' if result is True else 'UNAVAILABLE' if result is False else 'UNKNOWN'
     return statuses, skipped
+
+
+@dataclass(frozen=True)
+class HostBindings:
+    """Installed, trusted host callables; never construct from imported job data.
+
+    Each callable is supplied by the host integration, not discovered by name.
+    External I/O timeouts and permission checks belong to that integration.
+    No API credentials, arbitrary URLs or repository writes are accepted here.
+    """
+    fetch: object = None
+    transfer: object = None
+    exchange: object = None
+    read_repository: object = None
+    repository: str | None = None
+
+    def operations(self):
+        for value in (self.fetch, self.transfer, self.exchange, self.read_repository):
+            if value is not None and not callable(value):
+                raise ValueError('invalid trusted host binding')
+        if (self.read_repository is None) != (self.repository is None):
+            raise ValueError('repository and read binding must be supplied together')
+        if self.repository is not None and (not isinstance(self.repository, str) or not REPO.fullmatch(self.repository)):
+            raise ValueError('explicit repository required')
+        operations = {}
+        if self.fetch is not None:
+            operations['network'] = lambda: network_read(self.fetch, PUBLIC_FIXTURE_URL, PUBLIC_FIXTURE_SHA256)
+        if self.transfer is not None:
+            operations['archive_download'] = lambda: archive_roundtrip(self.transfer)
+        if self.exchange is not None:
+            operations['mcp'] = lambda: mcp_ping(self.exchange)
+        if self.read_repository is not None:
+            operations['github_write'] = lambda: github_permission(self.read_repository, self.repository)
+        return operations
