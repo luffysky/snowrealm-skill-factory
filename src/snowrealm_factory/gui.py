@@ -7,6 +7,7 @@ from . import licensing
 from .core_cli import main
 from .intake_service import IntakeService
 from .planning_gate import scope_digest
+from .workbench import allowed_commands, arguments, schema, GROUPS, MODULE_GROUPS
 
 class Controller:
     def __init__(self, workspace, license_path=None):
@@ -17,6 +18,10 @@ class Controller:
 
     def run(self, *args, confirm=None):
         licensing.require('gui', self.license_path)
+        if not args or args[0] not in allowed_commands():
+            raise ValueError('unsupported local operation')
+        if len(args)>150 or any(str(a).split('=',1)[0] in ('--workspace','--license','--help','-h') for a in args[1:]):
+            raise ValueError('global option or help not permitted in desktop operation')
         argv = ['--workspace', str(self.workspace)]
         if self.license_path is not None:
             argv += ['--license', str(self.license_path)]
@@ -24,6 +29,10 @@ class Controller:
         with contextlib.redirect_stdout(out):
             code = main(argv + [str(a) for a in args], confirm=confirm)
         return code, json.loads(out.getvalue())
+
+    def run_form(self, command, values, *, confirm=None):
+        licensing.require('gui', self.license_path)
+        return self.run(*arguments(command,values),confirm=confirm)
 
     def jobs(self):
         licensing.require('gui', self.license_path)
@@ -42,10 +51,9 @@ class Controller:
                 'tasks':data['tasks'], 'status':self.service.status(job)}}
 
 
-def build_window(root, controller):
+def _build_job_panel(root, controller):
     import tkinter as tk
     from tkinter import ttk, filedialog, messagebox, simpledialog
-    root.title('SnowRealm Skill Factory'); root.geometry('960x720')
     frame=ttk.Frame(root,padding=16); frame.pack(fill='both',expand=True)
     ttk.Label(frame,text='SnowRealm Skill Factory',font=('TkDefaultFont',18,'bold')).pack(anchor='w')
     ttk.Label(frame,text=str(controller.workspace)).pack(anchor='w')
@@ -188,3 +196,117 @@ def launch(workspace,license_path=None):
     else:
         build_language_selector(root,controller,lambda:build_window(root,controller))
     root.mainloop()
+
+
+def build_operation_panel(parent, controller):
+    """Actual desktop controls for independent modules and canonical service commands."""
+    import tkinter as tk
+    from tkinter import ttk, filedialog, messagebox
+    from .locales import resource_language
+    from .bootstrap import load_preferences
+    lang=resource_language(load_preferences(controller.workspace/'profiles/preferences.json')['language'])
+    labels={
+        'zh-TW':('獨立模組','選擇模組','功能分類','操作','執行操作','清除結果','確認操作','操作失敗','必填','選擇','工作範圍先確認，未執行不代表通過。'),
+        'zh-CN':('独立模块','选择模块','功能分类','操作','执行操作','清除结果','确认操作','操作失败','必填','选择','先确认任务范围，未执行不代表通过。'),
+        'en':('Independent module','Select module','Group','Operation','Run operation','Clear result','Confirm operation','Operation failed','required','Browse','Review scope first. NOT_RUN is not a pass.')
+    }[lang]
+    frame=ttk.Frame(parent,padding=8);frame.pack(fill='both',expand=True)
+    ttk.Label(frame,text=labels[10]).pack(anchor='w')
+    row=ttk.Frame(frame);row.pack(fill='x',pady=4)
+    module=tk.StringVar(value='opportunity')
+    ttk.Label(row,text=labels[0]).pack(side='left')
+    ttk.Combobox(row,textvariable=module,values=list(MODULE_GROUPS),state='readonly',width=24).pack(side='left',padx=4)
+    group=tk.StringVar(value='research');command=tk.StringVar(value='discover')
+    row2=ttk.Frame(frame);row2.pack(fill='x',pady=4)
+    ttk.Label(row2,text=labels[2]).pack(side='left')
+    groups=ttk.Combobox(row2,textvariable=group,values=list(GROUPS),state='readonly',width=16);groups.pack(side='left',padx=4)
+    ttk.Label(row2,text=labels[3]).pack(side='left')
+    commands=ttk.Combobox(row2,textvariable=command,state='readonly',width=24);commands.pack(side='left',padx=4)
+    panel=ttk.Panedwindow(frame,orient='vertical');panel.pack(fill='both',expand=True)
+    area=ttk.Frame(panel);result_area=ttk.Frame(panel);panel.add(area,weight=1);panel.add(result_area,weight=1)
+    canvas=tk.Canvas(area,height=200,highlightthickness=0);scroll=ttk.Scrollbar(area,orient='vertical',command=canvas.yview)
+    canvas.configure(yscrollcommand=scroll.set);scroll.pack(side='right',fill='y');canvas.pack(side='left',fill='both',expand=True)
+    form=ttk.Frame(canvas);window=canvas.create_window((0,0),window=form,anchor='nw')
+    form.bind('<Configure>',lambda _:canvas.configure(scrollregion=canvas.bbox('all')))
+    canvas.bind('<Configure>',lambda e:canvas.itemconfigure(window,width=e.width))
+    form.columnconfigure(1,weight=1)
+    output=tk.Text(result_area,wrap='word',height=10,state='disabled');output.pack(fill='both',expand=True)
+    variables={}; descriptors=[]
+    def show(value):
+        output.configure(state='normal');output.delete('1.0','end');output.insert('end',json.dumps(value,ensure_ascii=False,indent=2));output.configure(state='disabled')
+    def browse(field,var):
+        if field['name']=='output': value=filedialog.asksaveasfilename(parent=parent)
+        elif field['name']=='source_root': value=filedialog.askdirectory(parent=parent)
+        else: value=filedialog.askopenfilename(parent=parent)
+        if value:var.set(value)
+    def rebuild():
+        for w in form.winfo_children():w.destroy()
+        variables.clear();descriptors[:]=schema(command.get())['fields']
+        for i,f in enumerate(descriptors):
+            name=f['name'];kind=f['kind'];title=name+(' ('+labels[8]+')' if f['required'] else '')
+            ttk.Label(form,text=title).grid(row=i,column=0,sticky='w',padx=4,pady=3)
+            var=tk.BooleanVar(value=False) if kind=='boolean' else tk.StringVar()
+            variables[name]=var
+            if kind=='boolean': widget=ttk.Checkbutton(form,variable=var)
+            elif f['choices']:widget=ttk.Combobox(form,textvariable=var,values=f['choices'],state='readonly')
+            else:widget=ttk.Entry(form,textvariable=var)
+            widget.grid(row=i,column=1,sticky='ew',padx=4,pady=3)
+            if kind=='path':ttk.Button(form,text=labels[9],command=lambda f=f,v=var:browse(f,v)).grid(row=i,column=2,padx=4)
+            elif kind=='list':ttk.Label(form,text='JSON array').grid(row=i,column=2)
+        canvas.yview_moveto(0)
+    def select_group():
+        choices=GROUPS[group.get()];commands['values']=choices
+        command.set(choices[0]);rebuild()
+    def open_module():
+        # No job ID or production action is required merely to choose a module.
+        _,route=controller.run_form('mode-route',{'module':module.get()});show(route)
+        group.set(MODULE_GROUPS[module.get()]);select_group()
+        preferred={'pricing':'economics','quality':'audit','repair':'quality-diagnose',
+                   'upgrade':'artifact-preview','convert':'blueprint-preview',
+                   'package':'delivery-preview','maintenance':'catalog-list'}
+        if module.get() in preferred:
+            command.set(preferred[module.get()]);rebuild()
+        if command.get()=='discover':
+            pref=load_preferences(controller.workspace/'profiles/preferences.json')
+            variables['mode'].set(route['research_mode'] or 'market')
+            variables['market'].set(pref['target_market']);variables['language'].set(pref['research_language'])
+    def execute():
+        try:
+            values={}
+            for f in descriptors:
+                value=variables[f['name']].get()
+                if value=='':continue
+                if f['kind']=='integer':value=int(value)
+                elif f['kind']=='list':value=json.loads(value)
+                values[f['name']]=value
+            def consent(proposal):
+                show({'command':command.get(),'fields':values,'proposal':proposal})
+                parent.update_idletasks()
+                return messagebox.askyesno(labels[6],json.dumps(proposal,ensure_ascii=False,indent=2)[:4000],parent=parent)
+            code,data=controller.run_form(command.get(),values,confirm=consent);show(data)
+            if code:messagebox.showwarning(labels[7],str(data.get('error',{}).get('code','CHECK_FAILED')),parent=parent)
+        except (ValueError,OSError,KeyError,TypeError):
+            show({'ok':False,'error':{'code':'INVALID_OR_CONFLICT'}})
+            messagebox.showwarning(labels[7],labels[8],parent=parent)
+    ttk.Button(row,text=labels[1],command=open_module).pack(side='left',padx=4)
+    footer=ttk.Frame(frame);footer.pack(fill='x',pady=4)
+    ttk.Button(footer,text=labels[4],command=execute).pack(side='left')
+    ttk.Button(footer,text=labels[5],command=lambda:show({})).pack(side='left',padx=4)
+    groups.bind('<<ComboboxSelected>>',lambda _:select_group());commands.bind('<<ComboboxSelected>>',lambda _:rebuild())
+    select_group()
+    return frame
+
+
+def build_window(root,controller):
+    import tkinter as tk
+    from tkinter import ttk
+    root.title('SnowRealm Skill Factory');root.geometry('960x720')
+    frame=ttk.Frame(root,padding=8);frame.pack(fill='both',expand=True)
+    ttk.Label(frame,text='SnowRealm Skill Factory',font=('TkDefaultFont',18,'bold')).pack(anchor='w')
+    ttk.Label(frame,text=str(controller.workspace)).pack(anchor='w')
+    tabs=ttk.Notebook(frame);tabs.pack(fill='both',expand=True)
+    workspace=ttk.Frame(tabs);operations=ttk.Frame(tabs)
+    tabs.add(workspace,text='任務 / Jobs');tabs.add(operations,text='工作台 / Operations')
+    _build_job_panel(workspace,controller);build_operation_panel(operations,controller)
+    ttk.Label(frame,text='Local desktop • No local HTTP listener • Shared core').pack(anchor='w')
+    return frame

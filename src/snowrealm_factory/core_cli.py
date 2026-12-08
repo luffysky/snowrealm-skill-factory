@@ -32,23 +32,35 @@ class _ArgumentError(ValueError):
 
 
 class _JSONParser(argparse.ArgumentParser):
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("allow_abbrev", False)
+        super().__init__(*args, **kwargs)
+
     def error(self, message):
         # Do not echo user paths, credentials or malformed arguments.
         raise _ArgumentError('invalid arguments')
 
 
-def main(argv=None, *, confirm=None):
+# Friendly public names share the same canonical handlers and gates.
+ALIASES = {'discover':'research-brief','create':'init','handover':'handover-text',
+           'validate':'artifact-verify','test':'acceptance-report','audit':'quality-check',
+           'build':'delivery-package','release':'release-package','report':'quality-summary'}
+
+
+def _parser():
     p=_JSONParser(prog='srf')
     p.add_argument('--workspace',type=Path,required=True)
     p.add_argument('--license',type=Path)
     sub=p.add_subparsers(dest='cmd',required=True)
+    def command(name, **kwargs):
+        return sub.add_parser(name, aliases=[k for k,v in ALIASES.items() if v==name], **kwargs)
     for name in ('doctor', 'env'):
-        q=sub.add_parser(name)
+        q=command(name)
         q.add_argument('--network', action='store_true', help='Opt-in public HTTPS fixture check (no account required)')
-    q=sub.add_parser('language-options'); q.add_argument('--hint')
-    sub.add_parser('config')
-    q=sub.add_parser('mode-route'); q.add_argument('--idea'); q.add_argument('--references',action='store_true'); q.add_argument('--mode',choices=tuple(MODE_ROUTES)); q.add_argument('--module',choices=tuple(MODULE_ROUTES))
-    q=sub.add_parser('setup')
+    q=command('language-options'); q.add_argument('--hint')
+    command('config')
+    q=command('mode-route'); q.add_argument('--idea'); q.add_argument('--references',action='store_true'); q.add_argument('--mode',choices=tuple(MODE_ROUTES)); q.add_argument('--module',choices=tuple(MODULE_ROUTES))
+    q=command('setup')
     q.add_argument('--language',required=True)
     for key in ('conversation-language','research-language','product-language','documentation-language','target-market'):
         q.add_argument('--'+key)
@@ -56,83 +68,89 @@ def main(argv=None, *, confirm=None):
     q.add_argument('--interaction',choices=['guided','expert','auto'])
     q.add_argument('--allow-paid-api',choices=['yes','no'])
     q.add_argument('--github-opt-in',choices=['yes','no'])
-    sub.add_parser('entitlements')
-    sub.add_parser('gui')
-    sub.add_parser('list')
-    q=sub.add_parser('audit-log'); q.add_argument('--limit',type=int,default=100)
-    q=sub.add_parser('catalog-list'); q.add_argument('--job')
-    q=sub.add_parser('feedback-list'); q.add_argument('job')
-    q=sub.add_parser('feedback-add'); q.add_argument('job'); q.add_argument('version'); q.add_argument('category',choices=['bug','feature','documentation','compatibility','other']); q.add_argument('detail')
-    q=sub.add_parser('feedback-transition'); q.add_argument('id'); q.add_argument('status',choices=['OPEN','TRIAGED','CLOSED']); q.add_argument('--revision',type=int,required=True); q.add_argument('--note',required=True)
-    q=sub.add_parser('repair-brief'); q.add_argument('job'); q.add_argument('version')
-    q=sub.add_parser('review-request'); q.add_argument('job'); q.add_argument('version'); q.add_argument('rights',type=Path); q.add_argument('--quality',type=Path)
+    q=command('adapt'); q.add_argument('host'); q.add_argument('--language',required=True); q.add_argument('--module',choices=tuple(MODULE_ROUTES))
+    command('entitlements')
+    command('gui')
+    command('list')
+    q=command('audit-log'); q.add_argument('--limit',type=int,default=100)
+    q=command('catalog-list'); q.add_argument('--job')
+    q=command('feedback-list'); q.add_argument('job')
+    q=command('feedback-add'); q.add_argument('job'); q.add_argument('version'); q.add_argument('category',choices=['bug','feature','documentation','compatibility','other']); q.add_argument('detail')
+    q=command('feedback-transition'); q.add_argument('id'); q.add_argument('status',choices=['OPEN','TRIAGED','CLOSED']); q.add_argument('--revision',type=int,required=True); q.add_argument('--note',required=True)
+    q=command('repair-brief'); q.add_argument('job'); q.add_argument('version')
+    q=command('review-request'); q.add_argument('job'); q.add_argument('version'); q.add_argument('rights',type=Path); q.add_argument('--quality',type=Path)
     for name in ('release-preview','release-package'):
-        q=sub.add_parser(name); q.add_argument('job'); q.add_argument('version'); q.add_argument('rights',type=Path); q.add_argument('attestation',type=Path); q.add_argument('--reviewer-key',type=Path,required=True); q.add_argument('--fingerprint',required=True); q.add_argument('--quality',type=Path)
+        q=command(name); q.add_argument('job'); q.add_argument('version'); q.add_argument('rights',type=Path); q.add_argument('attestation',type=Path); q.add_argument('--reviewer-key',type=Path,required=True); q.add_argument('--fingerprint',required=True); q.add_argument('--quality',type=Path)
         if name=='release-package': q.add_argument('output',type=Path); q.add_argument('--sha256',required=True)
-    q=sub.add_parser('delivery-preview'); q.add_argument('job'); q.add_argument('version')
-    q=sub.add_parser('delivery-package'); q.add_argument('job'); q.add_argument('version'); q.add_argument('output',type=Path); q.add_argument('--kind',choices=['buyer','development'],required=True); q.add_argument('--sha256',required=True)
+    q=command('delivery-preview'); q.add_argument('job'); q.add_argument('version')
+    q=command('delivery-package'); q.add_argument('job'); q.add_argument('version'); q.add_argument('output',type=Path); q.add_argument('--kind',choices=['buyer','development'],required=True); q.add_argument('--sha256',required=True)
     for name in ('benchmark-plan','quality-score'):
-        q=sub.add_parser(name); q.add_argument('job'); q.add_argument('version'); q.add_argument('config',type=Path)
+        q=command(name); q.add_argument('job'); q.add_argument('version'); q.add_argument('config',type=Path)
         if name=='quality-score': q.add_argument('observations',type=Path); q.add_argument('benchmark_observations',type=Path)
-    q=sub.add_parser('benchmark-report'); q.add_argument('job'); q.add_argument('version'); q.add_argument('file',type=Path)
+    q=command('benchmark-report'); q.add_argument('job'); q.add_argument('version'); q.add_argument('file',type=Path)
     for name in ('acceptance-plan','acceptance-report'):
-        q=sub.add_parser(name); q.add_argument('job'); q.add_argument('version')
+        q=command(name); q.add_argument('job'); q.add_argument('version')
         if name=='acceptance-report': q.add_argument('file',type=Path)
     for name in ('quality-summary','quality-diagnose'):
-        q=sub.add_parser(name); q.add_argument('job'); q.add_argument('version')
-    q=sub.add_parser('quality-check'); q.add_argument('job'); q.add_argument('version')
-    q=sub.add_parser('task-record'); q.add_argument('job'); q.add_argument('task'); q.add_argument('version'); q.add_argument('--revision',type=int,required=True); q.add_argument('--scope',required=True); q.add_argument('--manifest',required=True); q.add_argument('--status',required=True); q.add_argument('--reason',required=True); q.add_argument('--evidence')
+        q=command(name); q.add_argument('job'); q.add_argument('version')
+    q=command('quality-check'); q.add_argument('job'); q.add_argument('version')
+    q=command('task-record'); q.add_argument('job'); q.add_argument('task'); q.add_argument('version'); q.add_argument('--revision',type=int,required=True); q.add_argument('--scope',required=True); q.add_argument('--manifest',required=True); q.add_argument('--status',required=True); q.add_argument('--reason',required=True); q.add_argument('--evidence')
     for name in ('artifact-preview','artifact-write'):
-        q=sub.add_parser(name); q.add_argument('job'); q.add_argument('file',type=Path); q.add_argument('--revision',type=int,required=True); q.add_argument('--scope',required=True)
+        q=command(name); q.add_argument('job'); q.add_argument('file',type=Path); q.add_argument('--revision',type=int,required=True); q.add_argument('--scope',required=True)
         if name=='artifact-write': q.add_argument('--sha256',required=True)
-    q=sub.add_parser('artifact-zip'); q.add_argument('job'); q.add_argument('version'); q.add_argument('output',type=Path); q.add_argument('--sha256',required=True)
-    q=sub.add_parser('artifact-verify'); q.add_argument('job'); q.add_argument('version')
-    q=sub.add_parser('blueprint-report'); q.add_argument('job'); q.add_argument('output',type=Path); q.add_argument('--revision',type=int,required=True)
+    q=command('artifact-zip'); q.add_argument('job'); q.add_argument('version'); q.add_argument('output',type=Path); q.add_argument('--sha256',required=True)
+    q=command('artifact-verify'); q.add_argument('job'); q.add_argument('version')
+    q=command('blueprint-report'); q.add_argument('job'); q.add_argument('output',type=Path); q.add_argument('--revision',type=int,required=True)
     for name in ('blueprint-preview','blueprint-apply'):
-        q=sub.add_parser(name); q.add_argument('job'); q.add_argument('file',type=Path); q.add_argument('--revision',type=int,required=True)
+        q=command(name); q.add_argument('job'); q.add_argument('file',type=Path); q.add_argument('--revision',type=int,required=True)
         if name=='blueprint-apply': q.add_argument('--sha256',required=True)
     for name in ('research-save','research-history','research-compare','research-promote'):
-        q=sub.add_parser(name); q.add_argument('job')
+        q=command(name); q.add_argument('job')
         if name=='research-save': q.add_argument('file',type=Path)
         if name=='research-compare': q.add_argument('left'); q.add_argument('right')
         if name=='research-promote': q.add_argument('candidate'); q.add_argument('--sha256',required=True)
-    sub.add_parser('research-portfolio')
-    q=sub.add_parser('research-brief'); q.add_argument('mode'); q.add_argument('market'); q.add_argument('language')
-    q=sub.add_parser('research-experiment'); q.add_argument('file',type=Path); q.add_argument('candidate'); q.add_argument('plan',type=Path); q.add_argument('--observations',type=Path)
-    q=sub.add_parser('economics-scenarios'); q.add_argument('file',type=Path)
-    q=sub.add_parser('economics'); q.add_argument('file',type=Path)
-    q=sub.add_parser('research-preview'); q.add_argument('file',type=Path)
-    q=sub.add_parser('research-select'); q.add_argument('file',type=Path); q.add_argument('candidate'); q.add_argument('--sha256',required=True)
-    q=sub.add_parser('next'); q.add_argument('job')
-    q=sub.add_parser('browser-promote'); q.add_argument('job'); q.add_argument('--sha256',required=True)
-    q=sub.add_parser('browser-preview'); q.add_argument('file',type=Path)
-    q=sub.add_parser('browser-import'); q.add_argument('job'); q.add_argument('file',type=Path); q.add_argument('--sha256',required=True)
-    q=sub.add_parser('preview-change'); q.add_argument('job'); q.add_argument('source_root',type=Path); q.add_argument('files',nargs='+'); q.add_argument('--revision',type=int,required=True)
-    q=sub.add_parser('handover-text'); q.add_argument('job')
-    q=sub.add_parser('handover-text-preview'); q.add_argument('file',type=Path)
-    q=sub.add_parser('handover-text-import'); q.add_argument('job'); q.add_argument('file',type=Path); q.add_argument('--sha256',required=True)
-    q=sub.add_parser('handover-diff'); q.add_argument('left',type=Path); q.add_argument('right',type=Path); q.add_argument('--base',type=Path)
-    q=sub.add_parser('handover-github'); q.add_argument('repository'); q.add_argument('commit')
-    q=sub.add_parser('handover-github-verify'); q.add_argument('file',type=Path)
+    command('research-portfolio')
+    q=command('research-brief'); q.add_argument('mode'); q.add_argument('market'); q.add_argument('language')
+    q=command('research-experiment'); q.add_argument('file',type=Path); q.add_argument('candidate'); q.add_argument('plan',type=Path); q.add_argument('--observations',type=Path)
+    q=command('economics-scenarios'); q.add_argument('file',type=Path)
+    q=command('economics'); q.add_argument('file',type=Path)
+    q=command('research-preview'); q.add_argument('file',type=Path)
+    q=command('research-select'); q.add_argument('file',type=Path); q.add_argument('candidate'); q.add_argument('--sha256',required=True)
+    q=command('next'); q.add_argument('job')
+    q=command('browser-promote'); q.add_argument('job'); q.add_argument('--sha256',required=True)
+    q=command('browser-preview'); q.add_argument('file',type=Path)
+    q=command('browser-import'); q.add_argument('job'); q.add_argument('file',type=Path); q.add_argument('--sha256',required=True)
+    q=command('preview-change'); q.add_argument('job'); q.add_argument('source_root',type=Path); q.add_argument('files',nargs='+'); q.add_argument('--revision',type=int,required=True)
+    q=command('handover-text'); q.add_argument('job')
+    q=command('handover-text-preview'); q.add_argument('file',type=Path)
+    q=command('handover-text-import'); q.add_argument('job'); q.add_argument('file',type=Path); q.add_argument('--sha256',required=True)
+    q=command('handover-diff'); q.add_argument('left',type=Path); q.add_argument('right',type=Path); q.add_argument('--base',type=Path)
+    q=command('handover-github'); q.add_argument('repository'); q.add_argument('commit')
+    q=command('handover-github-verify'); q.add_argument('file',type=Path)
     for name in ('checkpoint','checkpoints','compare','restore'):
-        q=sub.add_parser(name); q.add_argument('job')
+        q=command(name); q.add_argument('job')
         if name=='compare': q.add_argument('left'); q.add_argument('right'); q.add_argument('--base')
         if name=='restore': q.add_argument('checkpoint'); q.add_argument('new_job')
     for name in ('export','import'):
-        q=sub.add_parser(name); q.add_argument('job'); q.add_argument('archive',type=Path)
+        q=command(name); q.add_argument('job'); q.add_argument('archive',type=Path)
     for name in ('init','status','planning','progress','intake','review','approve','pause','cancel','block','submit-review','start','resume','revise'):
-        q=sub.add_parser(name); q.add_argument('job')
+        q=command(name); q.add_argument('job')
         if name=='intake':
             q.add_argument('source_root',type=Path);q.add_argument('files',nargs='+');q.add_argument('--revision',type=int);q.add_argument('--preview-sha256')
         if name=='review': q.add_argument('review_file',type=Path)
         if name in ('review','approve','pause','cancel','block','submit-review','start','resume','revise'): q.add_argument('--revision',type=int,required=True)
         if name in ('approve','start','resume','revise'): q.add_argument('--scope',required=True)
         if name in ('pause','cancel','block','submit-review'): q.add_argument('--reason',required=True)
+    return p
+
+
+def main(argv=None, *, confirm=None):
     try:
-        a=p.parse_args(argv)
+        a=_parser().parse_args(argv)
     except _ArgumentError:
         print(json.dumps({'ok':False,'error':{'code':'INVALID_OR_CONFLICT'}}))
         return 2
+    a.cmd=ALIASES.get(a.cmd,a.cmd)
     root=None; logged=False
     try:
         root=a.workspace.resolve();root.mkdir(parents=True,exist_ok=True)
@@ -146,6 +164,11 @@ def main(argv=None, *, confirm=None):
             result=selector(a.hint)
         elif a.cmd=='mode-route':
             result=task_route(a.idea,has_references=a.references,requested_mode=a.mode,requested_module=a.module)
+        elif a.cmd=='adapt':
+            licensing.require('adapt',a.license)
+            from .host_adapter import launch
+            result=launch(a.host,confirmed_language=a.language,requested_module=a.module)
+            result['adaptation_status']='PLAN_ONLY'
         elif a.cmd=='config':
             result=load_preferences(root/'profiles/preferences.json')
         elif a.cmd=='setup':
