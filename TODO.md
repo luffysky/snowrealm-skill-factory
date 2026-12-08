@@ -14,6 +14,10 @@ Scoped core acceptance: [333 Python + 12 browser checks](docs/evidence/core-acce
 
 Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host kits](docs/evidence/core-acceptance-batch-3.md). T006/T008 in P02, T001 in P03, T001 in P04, T002/T003 in P06 accepted at their scoped engineering level. [Token efficiency](docs/TOKEN-EFFICIENCY.md) is required across interfaces; actual host and commercial acceptance remain open.
 
+## 工程驗收與 Owner 最終驗收分流
+
+Owner 於 2026-12-08 明確決定：凡需要本人親自測試、使用私人帳號、設備、購買訂閱、提供真實權限或作出最終人工批准的驗收，統一集中至 P09。P00–P08 由開發方先完成程式、文件、安裝包、測試案例、自動化回歸及可用環境的實測，不得因等待 Owner 而停下可自行完成的工程。不提前要求 Owner 測試；必須由 Owner 決策才能繼續的重大安全、費用或授權問題照常列 BLOCKED，不可代替批准。可用宿主的實測與能自行完成的真實研究不可延後；缺少外部宿主、獨立評審或環境時記錄限制、實際未執行項目、可重現步驟與 P09 對應 ID。模擬測試不得宣稱真實環境 PASS。若前置工程驗收完成且原本僅剩已轉列的 Owner 操作，可勾選前置項目並附實測證據及 P09 引用；本次重排不自動勾選任何項目。維持原 115 個 ID、十個 Phase 及完整 v1.0 發行標準，不重複計數或取消任何必要驗收。P09 不得在尚有必要工程或真實驗收未完成時標記完成。
+
 ## P00 | Universal Bootstrap
 
 - [x] P00-T001 建立 Repository 並確認讀寫權限
@@ -21,11 +25,11 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 - [x] P00-T003 實作四種能力狀態及環境路由函式
 - [x] P00-T004 編寫八項環境路由測試案例（執行驗收另列）
 - [x] P00-T005 OS、Python、Shell、檔案讀寫探測
-- [ ] P00-T006 宿主工具、網路、下載、MCP、GitHub 權限探測
-- [ ] P00-T007 首次啟動及新手引導；首啟先載入母語語言選項
+- [ ] P00-T006 宿主工具、網路、下載、MCP、GitHub 權限探測：工程實作與可用環境實測；須使用 Owner 帳號或設備的驗收集中 P09-T004/T005
+- [ ] P00-T007 首次啟動及新手引導；首啟先載入母語語言選項；完成工程流程與各介面可執行測試，Owner 體驗驗收集中 P09-T010/T012
 - [x] P00-T008 使用者偏好與 Runtime Profile 分離保存；保存已確認語言偏好
 - [x] P00-T009 語言、成本、權限設定及重新探測；操作、商品、研究語言及市場分離
-- [ ] P00-T010 無 GitHub、無 CLI、無 Python、純對話情境驗收；手機純對話
+- [ ] P00-T010 無 GitHub、無 CLI、無 Python、純對話情境工程驗收及手機純對話測試方案；Owner 實機操作集中 P09-T004/T010
 
 P01-T008 core ledger implementation and local unit tests: [evidence](docs/evidence/P01-task-ledger-local.md). Interface integration and independent acceptance remain open in their respective tasks.
 
@@ -64,7 +68,7 @@ Checkpoint core: [local evidence](docs/evidence/P02-checkpoints-local.md). T002 
 - [x] P02-T008 匯入不自動執行及權限重新協商
 - [ ] P02-T009 衝突、版本差異及回滾
 - [ ] P02-T010 GitHub 分支隔離及權限驗證
-- [ ] P02-T011 實際跨 AI 中途交接與離線恢復驗收；手機及語言偏好交接
+- [ ] P02-T011 跨 AI 中途交接、離線恢復及語言偏好的工程驗收與可重現測試；可用宿主須實測，Owner 帳號及手機實際交接集中 P09-T005/T008
 
 P03 shared list/next and AI Native entry: [targeted evidence](docs/evidence/P03-native-navigation-local.md). Phone/tablet use AI Native; HTML optional, native mobile app/PWA out of required scope. T002/T008/T012 remain partial.
 
@@ -74,7 +78,7 @@ P03 shared list/next and AI Native entry: [targeted evidence](docs/evidence/P03-
 - [x] P03-T002 setup、doctor、env、config、init、list、status、next
 - [ ] P03-T003 discover、create、pause、resume、checkpoint、handover、export、import
 - [ ] P03-T004 validate、test、audit、adapt、build、release、report
-- [ ] P03-T005 本地 GUI 工作台、環境設定、任務總覽；手機 responsive
+- [ ] P03-T005 本地 GUI 工作台、環境設定、任務總覽；選用 HTML 的手機 responsive 工程測試；Owner 設備操作集中 P09-T003/T010
 - [ ] P03-T006 GUI 商機、企劃、開發、測試、交接、發行
 - [ ] P03-T007 本地 GUI 安全：loopback、請求驗證及路徑權限
 - [ ] P03-T008 AI Native 主 Skill 及自然語言操作；母語 AI Native
@@ -82,7 +86,7 @@ P03 shared list/next and AI Native entry: [targeted evidence](docs/evidence/P03-
 - [ ] P03-T010 新手、專業、自主及設定檔模式
 - [ ] P03-T011 JSON/YAML 批次設定及驗證
 - [ ] P03-T012 所有介面呈現同一待辦、證據及進度
-- [ ] P03-T013 介面一致性與新手易用性驗收；各語言、RTL、手機易用性
+- [ ] P03-T013 介面一致性、各語言、RTL、手機易用性工程測試及新手驗收案例；真人新手與 Owner 使用體驗集中 P09-T003/T010/T012
 
 ## P04 | Platform Adaptation
 
@@ -96,7 +100,7 @@ P03 shared list/next and AI Native entry: [targeted evidence](docs/evidence/P03-
 - [ ] P04-T008 DeepSeek 等純對話及本地模型 Agent 降級
 - [ ] P04-T009 平台限制、依賴及安裝文件
 - [ ] P04-T010 同源生成平台包及能力降級
-- [ ] P04-T011 實際安裝、觸發、腳本、輸出測試及相容性矩陣；實際 iOS/Android 宿主
+- [ ] P04-T011 可用宿主的實際安裝、觸發、腳本、輸出測試及相容性矩陣；缺少宿主的可重現測試方案與限制；Owner 帳號、iOS/Android 實機驗收集中 P09-T002/T004/T005/T010
 
 P04/P05 research validation and host adapter: [workflow](docs/OPPORTUNITY-LAB.md), [targeted evidence](docs/evidence/P05-opportunity-local.md). T001–T007 and T010 partially implemented; real host wiring, history, economics and live research acceptance remain open.
 
@@ -116,7 +120,7 @@ Cross-job normalized candidate grouping, twelve mode briefs and multi-volume eco
 - [x] P05-T008 開發成本、維護、定價與可行性
 - [ ] P05-T009 Top 候選深度研究及低成本需求驗證
 - [ ] P05-T010 自主選品批准及 GO/NO-GO
-- [ ] P05-T011 無網路降級及真實研究驗收
+- [ ] P05-T011 無網路降級及可用工具的真實研究驗收；需 Owner 提供帳號、權限或親自操作的案例集中 P09-T004/T007
 
 P06 blueprint, PRD/TODO export, versioned product artifacts and draft ZIP: [workflow](docs/PRODUCT-ENGINEERING.md), [local regression evidence](docs/evidence/P06-product-artifacts-local.md). T001/T002/T003/T006/T007 and P08-T006 progressed; no production release or independent product acceptance yet.
 
@@ -134,7 +138,7 @@ Approved examples and pre-artifact evidence flow: [384-test engineering evidence
 - [x] P06-T008 示範資料及正常異常案例
 - [ ] P06-T009 Create、Batch、Convert、Upgrade、Repair 模式
 - [ ] P06-T010 商品獨立運行及三語資源；商品語言獨立
-- [ ] P06-T011 任務交接、原創性及實際商品開發驗收
+- [ ] P06-T011 任務交接、原創性及可用環境的實際商品開發工程驗收；Owner 端完整商品操作驗收集中 P09-T007/T008
 
 Static inspection, scope v2 and manual version-bound evidence: [workflow](docs/QUALITY-LAB.md), [local regression](docs/evidence/P07-quality-local.md). T001/T002/T009/T010 partially implemented; dynamic tests and independent acceptance open.
 
@@ -150,14 +154,14 @@ Mandatory approved-case readiness at local release: [415-test evidence](docs/evi
 
 - [ ] P07-T001 結構、metadata、引用、依賴及程式碼驗證
 - [ ] P07-T002 單元、整合、異常及邊界測試
-- [ ] P07-T003 觸發與真實任務測試
-- [ ] P07-T004 同模型同工具 A/B 與重複試驗
-- [ ] P07-T005 免費競品基準對照
-- [ ] P07-T006 平台相容性與回歸測試
+- [ ] P07-T003 觸發與真實任務測試（可用宿主先執行；Owner 宿主操作集中 P09-T005/T009）
+- [ ] P07-T004 同模型同工具 A/B 與重複試驗（可用模型先實測；需 Owner 帳號的實測集中 P09-T009）
+- [ ] P07-T005 免費競品基準對照（可用工具先實測；需 Owner 帳號的對照集中 P09-T009）
+- [ ] P07-T006 平台相容性與回歸測試（工程可測環境先執行；Owner 實機驗收集中 P09-T002/T005/T011）
 - [x] P07-T007 敏感資訊、提示注入、危險腳本及權限掃描
 - [ ] P07-T008 第三方授權、來源及原創性審查
 - [ ] P07-T009 失敗診斷、修復與重測
-- [ ] P07-T010 獨立評審、證據綁定版本及防虛報
+- [ ] P07-T010 獨立評審機制、證據綁定版本及防虛報工程驗收；實際獨立評審與 Owner 提供評審／批准集中 P09-T009/T012
 - [x] P07-T011 硬性品質閘門與評分
 - [ ] P07-T012 版本權限及直接入口防繞過驗收
 
@@ -175,10 +179,10 @@ Local release receipt, version catalog and feedback/repair brief: [lifecycle and
 - [ ] P08-T004 商城要求、上架資料及新手操作教學
 - [ ] P08-T005 客戶交付包與商城資料分離
 - [ ] P08-T006 ZIP、雜湊、版本及可重現打包
-- [ ] P08-T007 各付費版本資源與授權發行隔離
+- [ ] P08-T007 各付費版本資源與授權發行隔離工程驗收；正式 Owner 金鑰及實際商業授權操作集中 P09-T006
 - [ ] P08-T008 本地及選用 GitHub 發行
 - [ ] P08-T009 商品目錄、更新、回饋及生命週期管理
-- [ ] P08-T010 正式發行閘門及人工批准（宣傳與定價後置）
+- [ ] P08-T010 正式發行閘門及人工批准機制工程驗收；真實 Owner 發行批准集中 P09-T012（宣傳與定價後置）
 
 ## P09 | Production Acceptance
 
@@ -194,6 +198,25 @@ Local release receipt, version catalog and feedback/repair brief: [lifecycle and
 - [ ] P09-T010 非工程師從無構想到交付的易用性測試；各語言非工程師及手機驗收
 - [ ] P09-T011 安全、授權、安裝及發行完整回歸
 - [ ] P09-T012 完整 v1.0.0 發行包及人工批准；完成手機及 i18n 發行驗收
+
+### P09 集中 Owner／外部環境驗收清單（附屬於原有 12 個 ID，不另計項目數）
+
+| P09 ID | 集中驗收內容 | 前置來源 |
+|---|---|---|
+| P09-T001 | 取得乾淨交付包、首次安裝與恢復；需要 Owner 設備時一併驗收 | P01-T002、P03-T001、P08-T006 |
+| P09-T002 | Owner 可用 Windows/macOS/Linux 實機、原生執行檔及必要外部環境 | P03-T005、P04-T011、P07-T006 |
+| P09-T003 | GUI/CLI/AI Native/設定檔一致性及使用體驗 | P03-T005/T012/T013 |
+| P09-T004 | 無 GitHub、CLI、Python、網路及純文字環境；Owner 帳號的工具、下載、MCP 權限及降級 | P00-T006/T010、P04-T008/T011、P05-T011 |
+| P09-T005 | Owner 實際 AI 帳號／手機交接、宿主安裝、觸發、腳本、輸出、語言偏好與 GitHub 權限（選用） | P00-T006、P02-T004/T010/T011、P04-T002–T011、P07-T003/T006 |
+| P09-T006 | Owner 在可信本機保管正式金鑰、合法授權發行、五版本權限、買家包隔離及更新授權 | P01-T009–T013、P08-T007/T009 |
+| P09-T007 | 使用 Factory 真實生產首款 Market Intelligence Pro；需 Owner 的研究工具與選品批准 | P05-T001/T009–T011、P06-T011 |
+| P09-T008 | 真實商品的工作區、跨 AI 交接、待辦、證據、版本更新與恢復 | P02-T011、P06-T011、P08-T009 |
+| P09-T009 | 缺少外部模型的真實任務、重複 A/B、競品對照、獨立評審及證據核對；Owner 不代替獨立評審 | P07-T003–T006/T010 |
+| P09-T010 | 首次語言選擇、新手從零到交付、15 語系及 RTL、iOS/Android 手機與平板 AI Native 實機體驗 | P00-T007/T010、P03-T005/T008/T009/T013、P04-T011 |
+| P09-T011 | 安全、安裝、回歸、權限拒絕及資料更新／回滾的最終整合驗收 | P01-T011/T013/T014、P02-T005/T009、P07-T006/T012、P08-T009 |
+| P09-T012 | 確認五版正式 v1.0.0 ZIP、完整 i18n、授權、獨立驗收與 Owner 最終發行批准；不得自動發布 | P08-T001/T005–T010、P00-T007、P03-T013 |
+
+每個 P09 項目應預先準備測試包、操作步驟、預期輸出、結果回填表及阻塞說明。Owner 不必在前面階段逐輪測試；工程方先完成可做的全部實作與驗證。P09 的真實外部測試不等於全部由 Owner 獨自執行，工程方仍需協助、收集和驗證證據。禁止以文件、合成資料或預設同意替代未執行的最終驗收。
 
 ## Factory 生成商品的強制流程
 
