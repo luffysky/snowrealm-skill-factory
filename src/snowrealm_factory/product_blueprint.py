@@ -127,6 +127,7 @@ def prepare(service, job, proposal, *, expected_revision, apply=False, expected_
         old = service._read(directory)
         if type(expected_revision) is not int or old['revision'] != expected_revision:
             raise ValueError('stale planning revision')
+        if type(amend) is not bool:raise ValueError('invalid amendment option')
         if amend:
             if state['status'] not in ('QUEUED','PAUSED','BLOCKED','REVIEW'):
                 raise ValueError('pause or review before amending scope')

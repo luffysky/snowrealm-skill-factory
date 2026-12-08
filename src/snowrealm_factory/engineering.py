@@ -114,7 +114,7 @@ def validate_contract(intake,items,contract):
         if dep['mandatory'] and budget['free_ai_only'] and dep['cost']=='PAID':blockers.append('PAID_DEPENDENCY:'+did)
     caps=rows(contract['capabilities'],100,9);cap_ids=set();dimensions=set();total=0;unknown_cost=False
     for cap in caps:
-        fields(cap,'id dimension requirement_ids requirement responsible user_status resolution mandatory knowledge_ids dependency_ids prerequisite deliverable acceptance minutes cost_minor residual_risk')
+        fields(cap,'id dimension requirement_ids requirement responsible user_status resolution mandatory knowledge_ids dependency_ids prerequisite deliverable acceptance minutes cost_minor residual_risk observation')
         cid=ident(cap['id'],cap_ids)
         if cap['dimension'] not in DIMENSIONS or cap['responsible'] not in ACTORS or cap['user_status'] not in ('UNKNOWN','NONE','SKIPPED','SELF_REPORTED') or cap['resolution'] not in ('PLAN','DECLARED_READY','UNKNOWN','UNFILLABLE') or type(cap['mandatory']) is not bool:raise ValueError('invalid capability gap')
         dimensions.add(cap['dimension']);refs(cap['requirement_ids'],req)
@@ -128,7 +128,17 @@ def validate_contract(intake,items,contract):
             if cap['mandatory']:total+=cap['cost_minor']
         if cap['dimension'] in ('human','safety') and cap['responsible']!='HUMAN':raise ValueError('human responsibility cannot be assigned to AI or tools')
         if cap['mandatory'] and cap['resolution']!='DECLARED_READY':blockers.append('CAPABILITY_NOT_READY:'+cid)
-        if cap['resolution']=='DECLARED_READY' and not cap['knowledge_ids']:raise ValueError('ready declaration needs source reference')
+        observation=cap['observation']
+        if cap['resolution']=='DECLARED_READY':
+            if not cap['knowledge_ids']:raise ValueError('ready declaration needs source reference')
+            fields(observation,'status output reviewer citations')
+            if observation['status']!='REPORTED_REVIEWED':raise ValueError('readiness observation required')
+            text(observation['output']);text(observation['reviewer']);citations(observation['citations'],docs)
+        elif observation is not None:raise ValueError('unready capability cannot claim completed observation')
+        for kid in cap['knowledge_ids']:
+            knowledge_row=next(k for k in knowledge if k['id']==kid)
+            if not set(cap['requirement_ids']) & set(knowledge_row['requirement_ids']):raise ValueError('capability knowledge not linked to requirement')
+            if cap['mandatory'] and knowledge_row['rights'] in ('UNKNOWN','RESTRICTED'):blockers.append('CAPABILITY_KNOWLEDGE_RIGHTS:'+cid)
     if dimensions!=set(DIMENSIONS) or not {'human','safety','cost'}<={r['dimension'] for r in caps if r['mandatory']}:raise ValueError('nine dimensions and mandatory safety/cost/human assessment required')
     if unknown_cost or budget['budget_minor'] is None:blockers.append('COST_UNKNOWN')
     elif total>budget['budget_minor']:blockers.append('BUDGET_EXCEEDED')
@@ -172,20 +182,23 @@ def build_files(plan,authored):
     c=plan['review']['product_blueprint']['engineering']
     status=contract_report(plan)
     if status['blockers']:raise PermissionError('unresolved engineering contract')
-    if not isinstance(authored,list):raise ValueError('authored files required')
+    if not isinstance(authored,list) or len(authored)>90:raise ValueError('authored files required')
     blueprint=plan['review']['product_blueprint']
     required=sorted(r['id'] for r in plan['review']['items'] if r['kind']=='requirement')
     declared={a['path']:a for a in c['artifacts']}
-    actual={}
+    actual={};total=0
     for f in authored:
         fields(f,'path content requirement_ids')
-        if f['path'] in actual or f['path'] not in declared or sorted(f['requirement_ids'])!=sorted(declared[f['path']]['requirement_ids']):
+        if not isinstance(f['path'],str) or not isinstance(f['requirement_ids'],list) or any(not isinstance(r,str) for r in f['requirement_ids']) or f['path'] in actual or f['path'] not in declared or sorted(f['requirement_ids'])!=sorted(declared[f['path']]['requirement_ids']):
             raise ValueError('authored artifact must match approved inventory')
         text_content=f['content']
         if not isinstance(text_content,str) or not text_content.strip() or '\x00' in text_content:raise ValueError('invalid authored content')
+        total+=len(text_content.encode('utf-8'))
+        if total>MAX_BYTES or CREDENTIAL.search(text_content):raise ValueError('authored content limit or possible credential')
         a=declared[f['path']]
         if a['role']=='script':
-            tree=ast.parse(text_content,filename=f['path'])
+            try:tree=ast.parse(text_content,filename=f['path'])
+            except (SyntaxError,RecursionError) as exc:raise ValueError('invalid authored Python') from exc
             # No Factory runtime import; external dependencies must be declared.
             local={p.split('/')[-1][:-3] for p in declared if p.endswith('.py')}
             deps={d['name'].split('.')[0] for d in c['dependencies'] if d['id'] in a['dependency_ids']}
@@ -199,7 +212,9 @@ def build_files(plan,authored):
             from .portable import _strict_json
             value=_strict_json(text_content.encode())
             if a['role']=='schema':
-                Draft202012Validator.check_schema(value)
+                from jsonschema.exceptions import SchemaError
+                try:Draft202012Validator.check_schema(value)
+                except SchemaError as exc:raise ValueError('invalid authored schema') from exc
                 # Do not permit external schema resolution or remote fetch.
                 def check_refs(node):
                     if isinstance(node,dict):
@@ -261,8 +276,8 @@ def prepare_product(service,job,proposal,*,expected_scope,expected_revision,appl
     from . import licensing
     from .product_artifacts import prepare_artifacts
     from .planning_gate import scope_digest,scope_approved
-    fields(proposal,'version files')
     if apply:licensing.require('scaffold',license_path)
+    fields(proposal,'version files')
     directory=service.store.directory(job)
     with service.store.locked(directory):
         plan=service._read(directory)

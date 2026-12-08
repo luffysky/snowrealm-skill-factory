@@ -89,6 +89,8 @@ class IntakeService:
             data = self._read(directory)
             if data['revision'] != expected_revision:
                 raise ValueError('stale planning revision')
+            if 'engineering' in ((data.get('review') or {}).get('product_blueprint') or {}):
+                raise ValueError('use engineering blueprint amendment to preserve scope contract')
             review = validate_review(data['intake'], items)
             validate(tasks)
             if not tasks or any(not t['id'].startswith('S') or t['status'] != 'TODO' for t in tasks):
