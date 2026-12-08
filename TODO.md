@@ -10,6 +10,8 @@ P00 host setup: [local evidence](docs/evidence/P00-host-setup-local.md). T007 im
 
 手機及全球化正式規格：[MOBILE-I18N](docs/MOBILE-I18N.md)。先完成核心，後完成全面 i18n；首啟語言選擇、手機及各語言驗收為 v1.0 必要條件。不新增 Phase 或變更既有 ID。
 
+Scoped core acceptance: [333 Python + 12 browser checks](docs/evidence/core-acceptance-batch.md). T008/T009 in P00, T003/T005 in P01, T002 in P03, T003/T004/T007 in P05 passed their core implementation criteria. P04/P09 actual host and commercial release gates remain open.
+
 ## P00 | Universal Bootstrap
 
 - [x] P00-T001 建立 Repository 並確認讀寫權限
@@ -19,8 +21,8 @@ P00 host setup: [local evidence](docs/evidence/P00-host-setup-local.md). T007 im
 - [x] P00-T005 OS、Python、Shell、檔案讀寫探測
 - [ ] P00-T006 宿主工具、網路、下載、MCP、GitHub 權限探測
 - [ ] P00-T007 首次啟動及新手引導；首啟先載入母語語言選項
-- [ ] P00-T008 使用者偏好與 Runtime Profile 分離保存；保存已確認語言偏好
-- [ ] P00-T009 語言、成本、權限設定及重新探測；操作、商品、研究語言及市場分離
+- [x] P00-T008 使用者偏好與 Runtime Profile 分離保存；保存已確認語言偏好
+- [x] P00-T009 語言、成本、權限設定及重新探測；操作、商品、研究語言及市場分離
 - [ ] P00-T010 無 GitHub、無 CLI、無 Python、純對話情境驗收；手機純對話
 
 P01-T008 core ledger implementation and local unit tests: [evidence](docs/evidence/P01-task-ledger-local.md). Interface integration and independent acceptance remain open in their respective tasks.
@@ -29,9 +31,9 @@ P01-T008 core ledger implementation and local unit tests: [evidence](docs/eviden
 
 - [ ] P01-T001 同步既有本地原型並審查公開範圍
 - [ ] P01-T002 Python 套件、安裝入口及依賴鎖定
-- [ ] P01-T003 任務、商品、狀態、能力、證據 Schema
+- [x] P01-T003 任務、商品、狀態、能力、證據 Schema
 - [ ] P01-T004 共用服務及任務模式路由（含 REFERENCE_INTAKE）
-- [ ] P01-T005 狀態機、暫停、恢復、取消、阻塞
+- [x] P01-T005 狀態機、暫停、恢復、取消、阻塞
 - [ ] P01-T006 工作區隔離、原子寫入及並行鎖定
 - [ ] P01-T007 統一日誌、錯誤、進度及 JSON 輸出
 - [x] P01-T008 共用待辦引擎：穩定 ID、依賴、證據、驗收及勾選
@@ -65,7 +67,7 @@ P03 shared list/next and AI Native entry: [targeted evidence](docs/evidence/P03-
 ## P03 | Multi-Interface
 
 - [ ] P03-T001 CLI 套件及 srf／snowrealm-skill-fac 入口
-- [ ] P03-T002 setup、doctor、env、config、init、list、status、next
+- [x] P03-T002 setup、doctor、env、config、init、list、status、next
 - [ ] P03-T003 discover、create、pause、resume、checkpoint、handover、export、import
 - [ ] P03-T004 validate、test、audit、adapt、build、release、report
 - [ ] P03-T005 本地 GUI 工作台、環境設定、任務總覽；手機 responsive
@@ -100,11 +102,11 @@ Local research history, confirmed candidate intake and hypothetical unit economi
 
 - [ ] P05-T001 無構想新手探索
 - [ ] P05-T002 十二種探索模式：市場、痛點、競品、趨勢、能力、資產、行業、職業、組合、成本、創新、客群
-- [ ] P05-T003 市場來源、日期及證據管理；目標市場及研究語言
-- [ ] P05-T004 區分銷量、排名、評論、使用量及推估
+- [x] P05-T003 市場來源、日期及證據管理；目標市場及研究語言
+- [x] P05-T004 區分銷量、排名、評論、使用量及推估
 - [ ] P05-T005 免費及付費競品與需求缺口
 - [ ] P05-T006 候選去重、商機池及歷史
-- [ ] P05-T007 商機評分及未知資料處理
+- [x] P05-T007 商機評分及未知資料處理
 - [ ] P05-T008 開發成本、維護、定價與可行性
 - [ ] P05-T009 Top 候選深度研究及低成本需求驗證
 - [ ] P05-T010 自主選品批准及 GO/NO-GO
