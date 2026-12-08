@@ -103,6 +103,20 @@ with patch.object(licensing,'verify',side_effect=lambda p:original(p,Path(sys.ar
         self.assertTrue(r['missing_artifacts']);self.assert_recovered('b');b=self.receiver.store.directory('b')
         self.assertFalse((b/'source').exists());self.assertEqual((b/'decisions.md').read_bytes(),b'Use offline')
         self.assertEqual(json.loads((b/'handover-context.json').read_text())['languages']['language'],'ja')
+    def test_text_crlf_normalization_preserves_raw_preview_digest(self):
+        content=text_handover.render(self.s,'a',license_path=self.license,confirm=lambda:True)
+        path=self.root/'native-editor.md'
+        lf=content.encode('utf-8');crlf=lf.replace(b'\n',b'\r\n')
+        path.write_bytes(crlf)
+        preview=text_handover.preview(path,license_path=self.license)
+        self.assertEqual(preview['sha256'],hashlib.sha256(crlf).hexdigest())
+        path.write_bytes(lf)
+        with self.assertRaises(ValueError):
+            text_handover.restore(self.receiver,path,'b',expected_sha256=preview['sha256'],confirm=lambda _:True,license_path=self.license)
+        self.assertFalse(self.receiver.store.directory('b').exists())
+        path.write_bytes(crlf)
+        text_handover.restore(self.receiver,path,'b',expected_sha256=preview['sha256'],confirm=lambda _:True,license_path=self.license)
+        self.assert_recovered('b')
     def test_private_paths_and_content(self):
         for name in ('source/private/customer.md','assets/backup.zip','evidence/customer-data/list.csv','source/settings.db'):
             with self.subTest(name=name):

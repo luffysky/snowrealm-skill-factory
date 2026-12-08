@@ -44,7 +44,8 @@ def render(service, job, *, license_path=None, confirm=None):
 
 def _read_text(path):
     raw=_read_small(Path(path),LIMIT)
-    parts=raw.decode('utf-8').split('\n\n',2)
+    # Accept native editor line endings; bind approval to the original bytes below.
+    parts=raw.decode('utf-8').replace('\r\n','\n').split('\n\n',2)
     if len(parts)!=3 or parts[0]!=HEADER or parts[1]!=NOTICE:
         raise ValueError('unsupported text handover; older v1 text remains manual reference')
     data=_strict_json(parts[2].encode())
