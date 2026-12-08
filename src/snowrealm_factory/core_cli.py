@@ -18,6 +18,7 @@ def main(argv=None, *, confirm=None):
     p.add_argument('--license',type=Path)
     sub=p.add_subparsers(dest='cmd',required=True)
     sub.add_parser('doctor')
+    sub.add_parser('env')
     q=sub.add_parser('language-options'); q.add_argument('--hint')
     sub.add_parser('config')
     q=sub.add_parser('setup')
@@ -26,6 +27,8 @@ def main(argv=None, *, confirm=None):
         q.add_argument('--'+key)
     q.add_argument('--interface',choices=['auto','native','gui','cli','config'])
     q.add_argument('--interaction',choices=['guided','expert','auto'])
+    q.add_argument('--allow-paid-api',choices=['yes','no'])
+    q.add_argument('--github-opt-in',choices=['yes','no'])
     sub.add_parser('entitlements')
     sub.add_parser('gui')
     sub.add_parser('list')
@@ -87,7 +90,7 @@ def main(argv=None, *, confirm=None):
         if a.cmd=='gui':
             from .gui import launch
             launch(root,a.license); return 0
-        if a.cmd=='doctor': result=setup(root,load_preferences(root/'profiles/preferences.json'))
+        if a.cmd in ('doctor','env'): result=setup(root,load_preferences(root/'profiles/preferences.json'))
         elif a.cmd=='language-options':
             from .locales import selector
             result=selector(a.hint)
@@ -96,6 +99,8 @@ def main(argv=None, *, confirm=None):
         elif a.cmd=='setup':
             saved=load_preferences(root/'profiles/preferences.json')
             overrides={k:getattr(a,k) for k in ('language','conversation_language','research_language','product_language','documentation_language','target_market','interface','interaction') if getattr(a,k) is not None}
+            for k in ('allow_paid_api','github_opt_in'):
+                if getattr(a,k) is not None: overrides[k]=getattr(a,k)=='yes'
             if not saved['language_confirmed']:
                 for k in ('conversation_language','research_language','product_language','documentation_language'):
                     overrides.setdefault(k,a.language)
