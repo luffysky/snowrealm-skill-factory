@@ -1,12 +1,20 @@
 # SnowRealm Skill Factory | 專案接手手冊
 
-## 2026-12-08 Owner 產品定位／零專長規格與 P02 候選批次
+## 2026-12-08 P02 跨 AI 交接工程結案（最新）
 
-已查核 P00/P01 路由、P03 介面、P05 evidence-first research/portfolio/economics、P06 blueprint、P07 品質、P08 發行與 P09 原驗收。兩份 Owner 補充合併為 docs/PRODUCT-MODULES.md，綁定原有 ID。P01 新增 13 個共用獨立 advisory 入口，保留原 11 種任務模式及 P05 12 種探索模式。研究、競品、定價、既有商品、品質等可直接選，不強制全流程；真正獨立操作與報告、零專長探索、能力矩陣及補足、專業審查仍依 P03/P05–P09 驗收，不假報已實作。行銷只備忘。無專長/興趣/素材/程式/預算者可市場反向探索，允許 UNKNOWN/NONE/SKIPPED；高風險不能以 AI 代資格或人工驗證，缺口不能補則縮範圍、替代或 NO_GO。
+基準 main 0668bcdc691b3aae9d51cd1457eb99fa61e85dac；已驗收程式 e3e0b99736bbb5554ceb5c7c97eac02a92dca1d6。本輪完成 P02-T004、P02-T005、P02-T009、P02-T010、P02-T011，P02 11/11；正式 49/115（42.61%）：P00 10/10、P01 14/14、P02 11/11、P03 2/13、P04 1/11、P05 6/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。P00/P01 既有驗收保留，P01-T004 補充獨立模組路由回歸，不增加計數。
 
-目前候選仍繼續原定 P02 五項；原 main 0668bcdc691b3aae9d51cd1457eb99fa61e85dac，正式 44/115，未通過候選不改勾選。P02 程式與新路由合批實測後再更新正式進度。Owner 私人帳號與設備留 P09，不新增 Phase、網站或金流。
+T004/T005：SAHP/3 保留 SAHP/2 ZIP 讀取；原子新 job 交接，文本 SRF-TEXT/2 可預覽並經同一原始 SHA-256 確認後匯入，不假裝包含原始檔。排除私人資料目錄、profile、授權檔、已知秘密與不透明封存資料，驗證文件摘要及資料結構；只能宣稱已測啟發式規則，不能保證所有 PII 或二進位私密資訊。來源歷史、批准與證據分流，五種語言提示不覆寫接收端偏好、不轉移付費 API 或 GitHub 同意。
 
-## 2026-12-08 P01 共用核心正式結案（最新）
+T009/T010/T011：兩方／三方檔案、文件、需求、任務差異及衝突比較，無自動 merge；回滾重新檢查已確認快照，fork 新 job，原 job 不覆寫。選用 GitHub REST 私人交接須實際 entitlement、精確 commit、目的地、讀寫權限、明確確認及重新檢查；只建立新隔離分支，接收端重新驗證，不傳送本地資料、不改 main。實測為獨立程序離線匯入、真實本地 Git refs、模擬私人 metadata 權限拒絕、真實公開 GitHub REST GET；未使用私人帳號做 remote write，未聲稱其他 AI 帳號實測 PASS。真實私人 GitHub 與跨外部 AI 帳號、設備留 P09-T005/T008，第三方宿主留 P04，最終隱私/安全留 P09-T011。
+
+CI：[run 48024163786](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48024163786) SUCCESS：490 Python OK（11.025s）、14 Chromium PASS、171-file public gate 零 findings、compileall/Ruff 選定重大檢查成功、HTTPS/MCP/public GitHub GET VERIFIED，public write policy UNAVAILABLE（正確拒絕）。[run 48024163684](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48024163684) 六組全新環境安裝及每組九項交接測試皆成功（Linux 3.10/3.11/3.12/3.13、Windows/macOS 3.12）。初始候選有錯誤匯入及 Windows 失敗；更正 helper、writable fsync handle、CRLF 解析但原始 bytes digest 不變，全部重新實測成功。證據 [P02-closeout.md](docs/evidence/P02-closeout.md)。
+
+Owner 兩份補充規格：[PRODUCT-MODULES.md](docs/PRODUCT-MODULES.md) 綁定原有 ID、PRODUCT-CONTRACT、SKILL、宿主套件、P05/P06/P07 驗收及 TODO 已同步。新增 13 個獨立 advisory 路由（保留 11 任務模式、12 研究模式），任何研究、定價、品質等入口不自動啟動開發或發布。零專長/無興趣/無素材/無程式/零額外預算、免費 AI、陌生領域及 AI 不能補足資格的八類驗收，能力需求矩陣、合法知識來源、針對缺口的學習與專業審查均是既有後續任務的約束，不表示全部服務已實作。沒有新 Phase、新 ID、網站、金流或行銷素材。
+
+下一批 P03，優先合批尚未完成的多介面共用操作／表單／狀態與安全驗收，依 TODO 的 T003/T004/T005/T006 等實際依賴安排；獨立模組介面與自然語言/文字降級、能力提問可跳過保留在 P03-T008/T009/T010/T013。每輪以 4–5 項為目標，只有真實驗收才勾選。P05 開始時實作零專長能力探索、矩陣、補足及決策服務，P06/P07 再知識工程/專業風險；不可把規格、路由或 synthetic QA 當作正式商品實測。
+
+## 2026-12-08 P01 共用核心正式結案
 
 基準 main 7106bd77b4b2333e1d189a3552b0093d93b871d7；P00 10/10。驗證程式 commit fe1f6903c922dfb586f9980066a084e6afb4a160，完成 P01-T002/T007/T011/T013/T014，P01 14/14，正式進度 44/115（38.26%）。P02 6/11、P03 2/13、P04 1/11、P05 6/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。
 
@@ -68,9 +76,9 @@ GitHub Actions [run 48008802396](https://github.com/luffysky/snowrealm-skill-fac
 
 - Repo: `luffysky/snowrealm-skill-factory`, branch `main`.
 - 以 GitHub 最新 HEAD、TODO.md 和實際程式為準。本文件不是授權或驗收證據，也可能落後於後續提交。不要假設新對話可以讀到舊工作區或記住完整歷史。
-- 本次工程基準為 7106bd77b4b2333e1d189a3552b0093d93b871d7；P01 剩餘五項驗收完成。
-- 正式工程：44/115（38.26%）。P00 10/10、P01 14/14、P02 6/11、P03 2/13、P04 1/11、P05 6/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。
-- 最新已確認遠端驗證：478 Python、14 Chromium、Ruff、六組乾淨安裝、HTTPS/MCP/GitHub metadata PASS。
+- 本次工程基準為 0668bcdc691b3aae9d51cd1457eb99fa61e85dac；P02 已驗收程式 e3e0b99736bbb5554ceb5c7c97eac02a92dca1d6，實際 HEAD 以 GitHub 為準。
+- 正式工程：49/115（42.61%）。P00 10/10、P01 14/14、P02 11/11、P03 2/13、P04 1/11、P05 6/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。
+- 最新已確認遠端驗證：490 Python、14 Chromium、171-file public gate、Ruff、六組安裝/交接各九項、HTTPS/MCP/public GitHub REST read。證據 docs/evidence/P02-closeout.md。
 
 ## 使用者已確定的方向
 
@@ -95,8 +103,8 @@ GitHub Actions [run 48008802396](https://github.com/luffysky/snowrealm-skill-fac
 
 ## 下一批工作（以 TODO 為準）
 
-1. P02 剩餘 T004/T005/T009/T010/T011 合批；P00/P01 不重做。
-2. 依序 P03–P08，再 P09 實機、實際宿主、正式金鑰、首款商品與獨立驗收。
+1. P00/P01/P02 工程結案，不重做。下一批 P03-T003/T004/T005/T006 等依實際依賴合批，更新共用介面、獨立模組與文字降級。
+2. 依序 P03–P08，落實 PRODUCT-MODULES.md 的零專長能力探索、矩陣、缺口補足及專業驗證；P09 實機、實際宿主、正式金鑰、首款商品與獨立驗收。
 3. 每輪目標 4–5 項，實際完成才勾選；更新 TODO、HANDOVER、證據及 GitHub。不新增網站、金流。
 
 ## 新對話可貼的指令

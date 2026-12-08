@@ -16,13 +16,13 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 
 ## 最新工程進度總覽（每輪依固定 ID 重新計算）
 
-**44/115（38.26%）**。本輪新增驗收 P01-T002、P01-T007、P01-T011、P01-T013、P01-T014，P01 工程結案。
+**49/115（42.61%）**。本輪新增驗收 P02-T004、P02-T005、P02-T009、P02-T010、P02-T011，P02 工程結案。
 
 | Phase | 工程 | 已完成／總數 | 完成率 |
 |---|---|---:|---:|
 | P00 | 通用啟動 | 10/10 | 100.00% |
 | P01 | 共用核心 | 14/14 | 100.00% |
-| P02 | 跨 AI 交接 | 6/11 | 54.55% |
+| P02 | 跨 AI 交接 | 11/11 | 100.00% |
 | P03 | 多介面 | 2/13 | 15.38% |
 | P04 | 宿主適配 | 1/11 | 9.09% |
 | P05 | 商機探索 | 6/11 | 54.55% |
@@ -99,19 +99,21 @@ P02 SAHP/3 artifact implementation: [local evidence](docs/evidence/P02-artifacts
 
 Checkpoint core: [local evidence](docs/evidence/P02-checkpoints-local.md). T002 complete; T009 partial, recovery forks a new job.
 
+P02 closeout: [cross-workspace transfer, privacy, conflict rollback, permission and six-environment verification](docs/evidence/P02-closeout.md). All five remaining P02 tasks accepted for the currently available engineering environments; independent process offline import, signed entitlement checks, ZIP/text roundtrip, actual local Git isolation, actual public GitHub REST read and six installed runtimes verified. Private GitHub writes, real third-party AI accounts/device handover, and full privacy/security acceptance remain P09-T005/T008/T011; P04 retains real host integration. 490 Python and 14 browser groups. Owner supplemental requirements and 13 module routes are separately documented, not extra completed IDs. Next P03.
+
 ## P02 | Cross-Agent Portability
 
 - [x] P02-T001 SAHP 協議及版本遷移
 - [x] P02-T002 Checkpoint 與任務快照
 - [x] P02-T003 交接包含原始碼、需求、決策、待辦、證據及下一步
-- [ ] P02-T004 本地、ZIP、文字及選用 GitHub 交接
-- [ ] P02-T005 敏感資訊及私有資料排除
+- [x] P02-T004 本地、ZIP、文字及選用 GitHub 交接
+- [x] P02-T005 敏感資訊及私有資料排除
 - [x] P02-T006 安全匯入：路徑穿越、符號連結、ZIP bomb、大小、重複檔名
 - [x] P02-T007 manifest 及雜湊檢查
 - [x] P02-T008 匯入不自動執行及權限重新協商
-- [ ] P02-T009 衝突、版本差異及回滾
-- [ ] P02-T010 GitHub 分支隔離及權限驗證
-- [ ] P02-T011 跨 AI 中途交接、離線恢復及語言偏好的工程驗收與可重現測試；可用宿主須實測，Owner 帳號及手機實際交接集中 P09-T005/T008
+- [x] P02-T009 衝突、版本差異及回滾
+- [x] P02-T010 GitHub 分支隔離及權限驗證
+- [x] P02-T011 跨 AI 中途交接、離線恢復及語言偏好的工程驗收與可重現測試；可用宿主須實測，Owner 帳號及手機實際交接集中 P09-T005/T008
 
 P03 shared list/next and AI Native entry: [targeted evidence](docs/evidence/P03-native-navigation-local.md). Phone/tablet use AI Native; HTML optional, native mobile app/PWA out of required scope. T002/T008/T012 remain partial.
 
