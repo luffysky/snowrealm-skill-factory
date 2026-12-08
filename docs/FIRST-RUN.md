@@ -55,3 +55,10 @@ srf --workspace WORKSPACE progress example
 ```
 
 Linux Python 3.10–3.13、Windows/macOS 3.12 已驗收；其他版本或架構未宣稱通過。舊 requirements-runtime-linux-py313.lock 為歷史版本快照，新安裝使用 hash lock。Native builder 額外工具另驗收。job.progress 與 progress 指令輸出 STORED_LEDGER_ONLY，不代表獨立品質驗收。audit-log 為本機歷史，新 protocol request ID 以 SHA-256 保存，舊紀錄不自動改寫。
+
+
+## Local desktop workbench and short CLI names (P03)
+
+Use `srf --workspace WORKSPACE --license LICENSE gui` for the licensed Tk desktop workbench. The Jobs tab preserves the existing task overview. Operations offers 13 independent module routes and eight categories, with fields derived from the shared CLI parser. Select a module to see its scope, then choose a service; selection alone neither creates a job nor grants production authority. For a standalone pricing scenario choose pricing and supply the economics JSON; for competitor research choose competitor and use the research brief/record flow. Research observations, actual market collection and commercial decisions retain the original evidence rules.
+
+Short CLI names (same handler/gates): discover = research-brief; create = init; handover = handover-text; validate = artifact-verify; test = acceptance-report; audit = quality-check; build = delivery-package; release = release-package; report = quality-summary. Use each command's --help for required arguments. adapt HOST --language LANGUAGE [--module MODULE] provides an entitled advisory adaptation plan, not an installed or verified third-party host. No shell interpolation, no local HTTP listener. File paths are explicitly selected and existing core protections apply. Actual third-party host integration, full independent domain functionality, saved module sessions, full i18n and Owner-device acceptance remain their original later tasks.

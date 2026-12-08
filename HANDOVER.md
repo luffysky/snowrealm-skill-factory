@@ -1,6 +1,16 @@
 # SnowRealm Skill Factory | 專案接手手冊
 
-## 2026-12-08 P02 跨 AI 交接工程結案（最新）
+## 2026-12-08 P03 多介面第一批驗收（最新）
+
+基準 main dfa001f3dd77634d0a1384b8a8f5aebf0d5f7acb；已驗收程式 ca49dacb2d7b444dde169cdaf136146b16ed51c6。本輪完成 P03-T003、P03-T004、P03-T005、P03-T006、P03-T007，P03 7/13，正式 54/115（46.96%）：P00 10/10、P01 14/14、P02 11/11、P03 7/13、P04 1/11、P05 6/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。已再次查核 Owner 的產品定位及獨立模組規格，原 [PRODUCT-MODULES.md](docs/PRODUCT-MODULES.md)、PRODUCT-CONTRACT、TODO 與原有 13 模組路由已涵蓋，不重複規格或 Phase。核心路由、授權、狀態、證據仍同源。
+
+新增 CLI discover/create/handover/validate/test/audit/build/release/report 九個友善 alias（共用原 handler），adapt 需既有權限且明示 PLAN_ONLY／宿主 NOT_RUN。桌面 Tk 工作台有 13 個獨立模組入口、8 個功能分類、共用 parser 產生 typed form、必填欄位及檔案/資料夾選擇，保留原任務面板。使用者可先選研究或定價而不建商品 job，不重新走新手教學。所有表單走同一 CLI 及核心閘門；測試結果不偽造、草稿不發布、release 需要原有審查及確認。禁止 GUI 遞迴啟動、全域 workspace/license 參數注入、未知欄位與非法 job 路徑；無 local HTTP listener，不為 loopback 新增網站/服務。文字保存、完整模組結束/續研究、原生表單、JSON/YAML、完整 15 語系與 RTL、使用者驗收仍是原 T008–T013 和 P09；domain 服務不因介面存在而標完成。
+
+本地 499 Python OK（30.486s）、compileall PASS；本地 Chromium 逾時，Ruff 未安裝，均不計本地 PASS。遠端 [run 48032580627](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48032580627) SUCCESS：499 Python（19.939s）、14 Chromium PASS、174-file public gate 零 findings、compileall/Ruff 選定重大錯誤檢查、HTTPS/MCP/public GitHub GET VERIFIED。[run 48032580467](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48032580467) 六組乾淨安裝和交接 smoke SUCCESS。五個程式/測試 blob 與本地已測 bytes 一致，證據 [P03-workbench.md](docs/evidence/P03-workbench.md)。新桌面測試有真實 Tk widget 操作；其商用流程使用 synthetic fixtures，不宣稱實際銷售/市場或 Owner 體驗驗收。
+
+下一批優先 P03-T008/T009/T010/T011/T012 依依賴合批，再 T013；完整商用 v1.0、固定 115 ID，Owner 實機/帳號/專業審查集中 P09，P05 實際研究/P06–P08 domain 依原任務。不新增網站、金流、Phase 或行銷素材，不重做已有工作。
+
+## 2026-12-08 P02 跨 AI 交接工程結案
 
 基準 main 0668bcdc691b3aae9d51cd1457eb99fa61e85dac；已驗收程式 e3e0b99736bbb5554ceb5c7c97eac02a92dca1d6。本輪完成 P02-T004、P02-T005、P02-T009、P02-T010、P02-T011，P02 11/11；正式 49/115（42.61%）：P00 10/10、P01 14/14、P02 11/11、P03 2/13、P04 1/11、P05 6/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。P00/P01 既有驗收保留，P01-T004 補充獨立模組路由回歸，不增加計數。
 
@@ -76,9 +86,9 @@ GitHub Actions [run 48008802396](https://github.com/luffysky/snowrealm-skill-fac
 
 - Repo: `luffysky/snowrealm-skill-factory`, branch `main`.
 - 以 GitHub 最新 HEAD、TODO.md 和實際程式為準。本文件不是授權或驗收證據，也可能落後於後續提交。不要假設新對話可以讀到舊工作區或記住完整歷史。
-- 本次工程基準為 0668bcdc691b3aae9d51cd1457eb99fa61e85dac；P02 已驗收程式 e3e0b99736bbb5554ceb5c7c97eac02a92dca1d6，實際 HEAD 以 GitHub 為準。
-- 正式工程：49/115（42.61%）。P00 10/10、P01 14/14、P02 11/11、P03 2/13、P04 1/11、P05 6/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。
-- 最新已確認遠端驗證：490 Python、14 Chromium、171-file public gate、Ruff、六組安裝/交接各九項、HTTPS/MCP/public GitHub REST read。證據 docs/evidence/P02-closeout.md。
+- 本次工程基準為 dfa001f3dd77634d0a1384b8a8f5aebf0d5f7acb；P03 已驗收程式 ca49dacb2d7b444dde169cdaf136146b16ed51c6，實際 HEAD 以 GitHub 為準。
+- 正式工程：54/115（46.96%）。P00 10/10、P01 14/14、P02 11/11、P03 7/13、P04 1/11、P05 6/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。
+- 最新已確認遠端驗證：499 Python、14 Chromium、174-file public gate、Ruff 選定檢查、六組安裝與交接 smoke、HTTPS/MCP/public GitHub GET。證據 docs/evidence/P03-workbench.md。
 
 ## 使用者已確定的方向
 
@@ -103,9 +113,9 @@ GitHub Actions [run 48008802396](https://github.com/luffysky/snowrealm-skill-fac
 
 ## 下一批工作（以 TODO 為準）
 
-1. P00/P01/P02 工程結案，不重做。下一批 P03-T003/T004/T005/T006 等依實際依賴合批，更新共用介面、獨立模組與文字降級。
-2. 依序 P03–P08，落實 PRODUCT-MODULES.md 的零專長能力探索、矩陣、缺口補足及專業驗證；P09 實機、實際宿主、正式金鑰、首款商品與獨立驗收。
-3. 每輪目標 4–5 項，實際完成才勾選；更新 TODO、HANDOVER、證據及 GitHub。不新增網站、金流。
+1. P00/P01/P02 工程已結案；P03 7/13，下一批優先 T008/T009/T010/T011/T012，完整介面一致性、語系/RTL/手機工程驗收 T013。
+2. P04–P08 依原定 ID，落實獨立模組的實際服務、零專長探索、能力需求矩陣、商業決策及各驗收。P09 實際 Owner 帳號/實機/正式金鑰/完整商用批准。
+3. 每輪目標 4–5 項，實際通過才勾選；更新 TODO、HANDOVER、測試及 GitHub。不得新增 Phase、網站、金流或虛報。
 
 ## 新對話可貼的指令
 
