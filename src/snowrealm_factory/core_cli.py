@@ -92,6 +92,10 @@ def _parser():
     command('gui')
     command('list')
     q=command('audit-log'); q.add_argument('--limit',type=int,default=100)
+    q=command('commercial-guide'); q.add_argument('language')
+    q=command('marketplace-guide'); q.add_argument('platform')
+    q=command('commercial-materials'); q.add_argument('job'); q.add_argument('version'); q.add_argument('file',type=Path)
+    q=command('github-release-plan'); q.add_argument('job'); q.add_argument('version'); q.add_argument('rights',type=Path); q.add_argument('attestation',type=Path); q.add_argument('archive',type=Path); q.add_argument('repository'); q.add_argument('commit'); q.add_argument('--reviewer-key',type=Path,required=True); q.add_argument('--fingerprint',required=True); q.add_argument('--quality',type=Path,required=True)
     q=command('archive-verify'); q.add_argument('file',type=Path); q.add_argument('--sha256')
     q=command('listing-preview'); q.add_argument('job'); q.add_argument('version'); q.add_argument('file',type=Path)
     q=command('update-preview'); q.add_argument('job'); q.add_argument('current'); q.add_argument('target')
@@ -271,6 +275,16 @@ def main(argv=None, *, confirm=None):
             elif a.cmd in ('list','next'):
                 from .navigation import inventory, next_action
                 result=inventory(service) if a.cmd=='list' else next_action(service,a.job)
+            elif a.cmd in ('commercial-guide','marketplace-guide','commercial-materials','github-release-plan'):
+                from . import commercial_workflow as commercial
+                from .release import read_document
+                if a.cmd=='commercial-guide': result=commercial.guide(a.language)
+                elif a.cmd=='marketplace-guide': result=commercial.marketplace(a.platform)
+                elif a.cmd=='commercial-materials':
+                    spec=read_document(a.file)
+                    if not isinstance(spec,dict) or set(spec)-{'inventory','observations','details','language','platform','public_examples'} or not {'inventory','observations','details','language','platform'}<=set(spec): raise ValueError('invalid commercial materials fields')
+                    result=commercial.materials(service,a.job,a.version,**spec,license_path=a.license)
+                else: result=commercial.github_draft(service,a.job,a.version,read_document(a.rights),read_document(a.attestation),a.reviewer_key,a.fingerprint,a.archive,a.repository,a.commit,quality=read_document(a.quality),license_path=a.license)
             elif a.cmd=='archive-verify':
                 from .commercial_delivery import verify_package
                 result=verify_package(a.file,expected_sha256=a.sha256)

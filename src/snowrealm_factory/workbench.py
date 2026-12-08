@@ -11,7 +11,7 @@ GROUPS = {
     'development': ('start','pause','resume','revise','block','submit-review','cancel','product-preview','product-write','product-originality','artifact-preview','artifact-write','artifact-verify','artifact-zip'),
     'quality': ('validate','audit','acceptance-plan','test','test-capture-plan','rights-review','retest-plan','retest-compare','benchmark-plan','host-trial-plan','host-trial-register','host-trial-report','benchmark-report','quality-score','quality-diagnose','task-record','report'),
     'handover': ('checkpoint','checkpoints','compare','restore','handover','export','import','handover-text-preview','handover-text-import','handover-diff','handover-github','handover-github-verify'),
-    'delivery': ('delivery-preview','build','review-request','release-preview','release'),
+    'delivery': ('delivery-preview','commercial-guide','marketplace-guide','commercial-materials','listing-preview','archive-verify','github-release-plan','build','review-request','release-preview','release'),
     'maintenance': ('catalog-list','feedback-list','feedback-add','feedback-transition','repair-brief'),
 }
 MODULE_GROUPS = {

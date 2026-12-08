@@ -50,3 +50,8 @@ class PublicTreeAuditTests(unittest.TestCase):
     def test_non_text_oversize_empty(self):
         for entries in ([('README.md',b'\xff')],[('README.md',b'\x00')],[('README.md',b'a'*(module.MAX_FILE+1))],[]):
             self.assertEqual(self.audit(entries)['status'],'BLOCK')
+
+    def test_specific_public_report_only(self):
+        self.assertEqual(self.audit([("docs/evidence/P07-public-baseline.json", "{}")])["status"], "PASS")
+        self.assertEqual(self.audit([("docs/evidence/customer.json", "{}")])["status"], "BLOCK")
+        self.assertEqual(self.audit([("docs/evidence/P07-public-baseline.json", "ghp_"+"A"*36)])["status"], "BLOCK")

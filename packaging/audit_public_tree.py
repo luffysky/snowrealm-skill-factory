@@ -14,6 +14,7 @@ ROOT_FILES = frozenset({'.gitignore', 'README.md', 'SKILL.md', 'HANDOVER.md', 'T
 PUBLIC_PATHS = tuple(re.compile(p) for p in (
     r'\.github/workflows/[A-Za-z0-9_-]+\.ya?ml',
     r'docs/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.md',
+    r'docs/evidence/P07-public-baseline\.json',
     r'interfaces/browser/[A-Za-z0-9_-]+\.(?:html|js)',
     r'owner-tools/issue_license\.py',
     r'packaging/[A-Za-z0-9_-]+\.py',

@@ -16,7 +16,7 @@ from snowrealm_factory.security_scan import CREDENTIAL
 HOSTS = frozenset('chatgpt codex claude claude-code workbuddy cursor gemini-cli opencode codebuddy deepseek openclaw antigravity copilot cline other'.split())
 DOCS = ('DELIVERY', 'COMMERCIAL-DOSSIER', 'FIRST-RUN', 'MOBILE-I18N', 'OPPORTUNITY-LAB', 'PRODUCT-CONTRACT',
         'PRODUCT-ENGINEERING', 'ENGINEERING-CONTRACT', 'PRODUCT-MODES', 'PRODUCT-MODULES', 'INTERFACES', 'HOST-DELIVERY', 'HOST-ACCEPTANCE', 'PRODUCT-LIFECYCLE', 'QUALITY-LAB', 'REFERENCE-INTAKE', 'SAHP', 'TOKEN-EFFICIENCY')
-MODULES = ('__init__ acceptance audit_store benchmark bootstrap browser_intake catalog change_impact checkpoints commercial_delivery '
+MODULES = ('__init__ acceptance audit_store benchmark bootstrap browser_intake catalog change_impact checkpoints commercial_delivery commercial_workflow '
            'contracts core_cli delivery discovery economics engineering github_handover gui host_adapter host_profiles host_probes host_setup intake_service interaction '
            'job_state job_store licensing locales navigation onboarding operations opportunity paired_capture planning_gate '
            'portable presentation product_artifacts product_blueprint product_locales production_modes production_gate protocol quality quality_score quality_workflow reference_intake '
