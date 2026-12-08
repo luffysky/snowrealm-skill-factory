@@ -1,8 +1,12 @@
-## 2026-12-09 P09-T010 新手訪談缺陷修正（browser retest follow-up）
+## 2026-12-09 P09-T010 新手訪談缺陷修正與實機複測
 
 基準 main `58473e6ee2eefdbaf9c9bded0f6cfe18617f5c03`。Owner 提供實際 ChatGPT 截圖：零構想提示後，AI 使用舊對話中的餐飲/平台資料直接列三個商品方向，沒有互動訪談。此為 P09-T010 真實驗收失敗觀察，保留私人證據；不是 P09 通過。P04/P05 啟動與研究規範回查後新增 Skill 必要 interview gate：一輪一問、目標先行、能力/資源/市場待確認、記憶只作未確認線索、可不知道/沒有/跳過/返回/委託 AI、逐輪顯示進度；清楚指定研究主題/模組可專業直達。未訪談完成或明確委託前禁止建候選清單、live search 和市場宣稱。`host_setup.first_run` 及 AI Native `native_turn` 以 `DISCOVERY_INTERVIEW` / `research_allowed=false` 反映閘門；補無構想語句路由，並確保未回答欄位不被標成 SKIPPED。更新 OPPORTUNITY-LAB、FIRST-RUN、PRODUCT-MODULES、P09 Owner runbook；增加有記憶/無記憶及專業直達 fixtures 和自動契約測試；沒有改任務 ID。
 
-驗收結果：初版相關 60 項 Python tests 通過（2 skipped），全套 regression 631 tests OK（5 skipped），compileall 與 `git diff --check` 通過；本機無 Ruff（NOT_RUN）。首次實機以 ChatGPT 登入帳號的新對話上傳同版 ZIP，memory-on 第一輪先問目標，未套用舊記憶；Unpersonalized temporary chat 也先問目標，回答「販售商品」後再問市場且未啟動研究。但舊版 ZIP 的無記憶回覆在目標題和後續市場題都預選了交給 AI 的選項。已補上每輪選項一律不預選、未知不等於委託的指令與契約測試；必須用包含此修正的新 ZIP 重跑兩種情境及至少一輪自適應追問。當前修訂版 CI 待提交後驗證；P09-T010 不結案，保持 107/115、P09 4/12。
+工程驗收：完整本機 regression 631 tests OK（5 skipped）；修訂後 discovery contract 5 tests PASS，compileall 與 `git diff --check` 通過；Ruff 未安裝（NOT_RUN）。
+
+真實 ChatGPT 瀏覽器實測詳 [P09-T010 browser retest](docs/evidence/P09-T010-browser-retest.md)，使用 ZIP SHA-256 `9e9c0e9ebe44fb8e91cf457ebd97daded725259bc5c303d840e5b511f140c795`：記憶可用新對話先問目標、沒有記憶回填且所有首題選項未選；Unpersonalized temporary chat 的目標首題全未選，明確選「販售商品」後下一輪改問市場，所有市場選項（含 AI 代查）未選且市場研究仍尚未啟動；明確指定小說創作類 Skill 全球市場的第三個新對話，直接略過新手訪談開始 S01 真實市場研究，標示商品開發未授權且能力/預算 UNKNOWN。每輪不預選修正通過上述實機觀察。
+
+P09-T010 尚未整項結案：實機手機/平板、非工程師從首語言選擇到結果/交接的端到端易用性、各語系真人審閱與其餘 Owner 驗收仍開放。正式進度仍 107/115、P09 4/12；固定 ID 不變。本修訂 GitHub CI 尚無結果，舊 CI 在錯誤編碼提交上的失敗不視為此版本失敗或通過。
 
 ## 2026-12-09 最終工程接管（latest update）
 
