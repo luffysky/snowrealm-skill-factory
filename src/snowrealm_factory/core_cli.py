@@ -8,7 +8,7 @@ from pathlib import Path
 from .intake_service import IntakeService
 from .audit_store import AuditStore, dispatch_logged
 from .planning_gate import approve, scope_digest
-from .bootstrap import initialize
+from .bootstrap import initialize, setup, load_preferences, preferences
 from . import licensing
 
 
@@ -18,6 +18,14 @@ def main(argv=None, *, confirm=None):
     p.add_argument('--license',type=Path)
     sub=p.add_subparsers(dest='cmd',required=True)
     sub.add_parser('doctor')
+    q=sub.add_parser('language-options'); q.add_argument('--hint')
+    sub.add_parser('config')
+    q=sub.add_parser('setup')
+    q.add_argument('--language',required=True)
+    for key in ('conversation-language','research-language','product-language','documentation-language','target-market'):
+        q.add_argument('--'+key)
+    q.add_argument('--interface',choices=['auto','native','gui','cli','config'])
+    q.add_argument('--interaction',choices=['guided','expert','auto'])
     sub.add_parser('entitlements')
     sub.add_parser('gui')
     sub.add_parser('list')
@@ -79,7 +87,26 @@ def main(argv=None, *, confirm=None):
         if a.cmd=='gui':
             from .gui import launch
             launch(root,a.license); return 0
-        if a.cmd=='doctor': result=initialize(root,root/'profiles')
+        if a.cmd=='doctor': result=setup(root,load_preferences(root/'profiles/preferences.json'))
+        elif a.cmd=='language-options':
+            from .locales import selector
+            result=selector(a.hint)
+        elif a.cmd=='config':
+            result=load_preferences(root/'profiles/preferences.json')
+        elif a.cmd=='setup':
+            saved=load_preferences(root/'profiles/preferences.json')
+            overrides={k:getattr(a,k) for k in ('language','conversation_language','research_language','product_language','documentation_language','target_market','interface','interaction') if getattr(a,k) is not None}
+            if not saved['language_confirmed']:
+                for k in ('conversation_language','research_language','product_language','documentation_language'):
+                    overrides.setdefault(k,a.language)
+            selected=preferences({**saved,**overrides,'language_confirmed':True})
+            def consent(data):
+                if not sys.stdin.isatty(): return False
+                print(json.dumps(data,ensure_ascii=False,indent=2),file=sys.stderr)
+                return input('Type SETUP to save these preferences: ')=='SETUP'
+            if (confirm or consent)(selected.copy()) is not True:
+                raise PermissionError('preferences require confirmation')
+            result=initialize(root,root/'profiles',selected)
         elif a.cmd=='entitlements':
             d=licensing.verify(a.license);result={'edition':d['edition'],'features':[k for k,v in licensing.FEATURES.items() if v<=licensing.LEVELS[d['edition']]]}
         else:
