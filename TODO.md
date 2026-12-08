@@ -16,12 +16,12 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 
 ## 最新工程進度總覽（每輪依固定 ID 重新計算）
 
-**39/115（33.91%）**。本輪新增驗收 P00-T006；P00 工程完成。
+**44/115（38.26%）**。本輪新增驗收 P01-T002、P01-T007、P01-T011、P01-T013、P01-T014，P01 工程結案。
 
 | Phase | 工程 | 已完成／總數 | 完成率 |
 |---|---|---:|---:|
 | P00 | 通用啟動 | 10/10 | 100.00% |
-| P01 | 共用核心 | 9/14 | 64.29% |
+| P01 | 共用核心 | 14/14 | 100.00% |
 | P02 | 跨 AI 交接 | 6/11 | 54.55% |
 | P03 | 多介面 | 2/13 | 15.38% |
 | P04 | 宿主適配 | 1/11 | 9.09% |
@@ -31,7 +31,7 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 | P08 | 商業交付 | 0/10 | 0.00% |
 | P09 | 正式商用驗收 | 0/12 | 0.00% |
 
-每輪交付須更新此總覽、所有受影響 Phase 的完整 T001/T002…勾選、實際證據及 HANDOVER.md。優先完成可驗收工作；受阻項記錄原因，繼續可獨立完成的後續項，不反覆停在同一完成率，不為提高百分比降低驗收標準。Owner 操作集中 P09。
+每輪以完整驗收 4–5 個待辦為目標，相關工作合批，獨立測試並行；不為湊數降低驗收條件。更新全部 Phase 完成率、受影響 Phase 的逐項 ID、測試證據、HANDOVER。外部阻塞記錄後繼續獨立項；Owner 專屬操作集中 P09。
 
 ## 工程驗收與 Owner 最終驗收分流
 
@@ -72,22 +72,24 @@ P01-T001/T014 current public snapshot and Python syntax gate: [459 Python + 14 C
 
 P01-T001/T004 accepted: [prototype reconciliation](docs/PROTOTYPE-RECONCILIATION.md) and [467 Python + 14 Chromium groups](docs/evidence/P01-prototype-routing.md). Shared advisory routing of all original modes plus REFERENCE_INTAKE; restored legacy explicit scaffold marker gate. Full execution/UI, comprehensive history/security and rights remain their existing tasks. Next P01-T002.
 
+P01 closeout: [full regression and six-environment installation matrix](docs/evidence/P01-core-closeout.md). All five remaining P01 tasks accepted at current shared-core scope. 478 Python, 14 Chromium, selected static diagnostics, actual signed entitlement matrix and runtime hash-lock installations passed. Later native, interface, external host and commercial acceptance remain required. Next P02.
+
 ## P01 | Shared Runtime Core
 
 - [x] P01-T001 同步既有本地原型並審查公開範圍
-- [ ] P01-T002 Python 套件、安裝入口及依賴鎖定
+- [x] P01-T002 Python 套件、安裝入口及依賴鎖定
 - [x] P01-T003 任務、商品、狀態、能力、證據 Schema
 - [x] P01-T004 共用服務及任務模式路由（含 REFERENCE_INTAKE）
 - [x] P01-T005 狀態機、暫停、恢復、取消、阻塞
 - [x] P01-T006 工作區隔離、原子寫入及並行鎖定
-- [ ] P01-T007 統一日誌、錯誤、進度及 JSON 輸出
+- [x] P01-T007 統一日誌、錯誤、進度及 JSON 輸出
 - [x] P01-T008 共用待辦引擎：穩定 ID、依賴、證據、驗收及勾選
 - [x] P01-T009 版本功能矩陣與授權政策
 - [x] P01-T010 離線簽章驗證及版本有效性
-- [ ] P01-T011 Core 權限閘門及防直接入口繞過
+- [x] P01-T011 Core 權限閘門及防直接入口繞過
 - [x] P01-T012 授權發行工具隔離與私鑰管理
-- [ ] P01-T013 偽造、過期、跨版本及繞過測試
-- [ ] P01-T014 CI、靜態分析及核心整合驗收
+- [x] P01-T013 偽造、過期、跨版本及繞過測試
+- [x] P01-T014 CI、靜態分析及核心整合驗收
 
 P02 SAHP/3 artifact implementation: [local evidence](docs/evidence/P02-artifacts-local.md), [protocol](docs/SAHP.md). T001/T003/T007 completed at core level; other acceptance gates remain open.
 

@@ -39,3 +39,19 @@ Operation probes: trusted host adapters may pass an operations mapping to launch
 ### 可用環境實測（P00-T006 工程驗收）
 
 P00 的 HTTPS、實際 Chromium ZIP 回讀、MCP SDK 本地 stdio 初始化／ping、GitHub 公開 metadata 讀取與預期拒絕公開交接皆有 CI 證據。MCP QA 使用獨立環境，不是購買 AI API 或把外部 AI 宿主認證為可用。實際 ChatGPT、Codex、Claude、WorkBuddy 等適配留 P04，私人儲存庫和 Owner 裝置驗收留 P09。參見 docs/evidence/P00-live-closeout.md。
+
+
+### Python 套件乾淨安裝
+
+在新 venv 與套件根目錄執行：
+
+```sh
+python -m pip install --require-hashes --only-binary=:all: -r packaging/requirements-runtime.lock -r packaging/requirements-build-backend.lock
+python -m pip install --no-build-isolation --no-deps .
+python -m pip check
+srf --workspace WORKSPACE entitlements
+snowrealm-skill-fac --workspace WORKSPACE init example
+srf --workspace WORKSPACE progress example
+```
+
+Linux Python 3.10–3.13、Windows/macOS 3.12 已驗收；其他版本或架構未宣稱通過。舊 requirements-runtime-linux-py313.lock 為歷史版本快照，新安裝使用 hash lock。Native builder 額外工具另驗收。job.progress 與 progress 指令輸出 STORED_LEDGER_ONLY，不代表獨立品質驗收。audit-log 為本機歷史，新 protocol request ID 以 SHA-256 保存，舊紀錄不自動改寫。

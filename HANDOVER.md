@@ -1,6 +1,18 @@
 # SnowRealm Skill Factory | 專案接手手冊
 
-## 2026-12-08 P00-T006 完成，P00 工程正式結案（最新）
+## 2026-12-08 P01 共用核心正式結案（最新）
+
+基準 main 7106bd77b4b2333e1d189a3552b0093d93b871d7；P00 10/10。驗證程式 commit fe1f6903c922dfb586f9980066a084e6afb4a160，完成 P01-T002/T007/T011/T013/T014，P01 14/14，正式進度 44/115（38.26%）。P02 6/11、P03 2/13、P04 1/11、P05 6/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。
+
+T002：runtime wheel SHA-256 lock 380 個雜湊、固定建置後端、保留 Python 3.10 相容條件；[run 48017374785](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48017374785) 六個乾淨環境成功：Linux Python 3.10/3.11/3.12/3.13、Windows/macOS 3.12，兩個 CLI 入口及 pip check。Host file kit 包含 locks；native bundler 額外工具與其他環境不在本輪驗收範圍。
+
+T007：job.progress 共用版本化 JSON 與存量 ledger 進度；CLI/GUI Controller/Native protocol 一致。錯誤及日誌遮蔽、失敗警示與原操作結果分離，舊日誌不自動重寫。T011/T013：共用生產授權閘門、研究直接入口、確認後重新檢查授權；32 個現有付費服務入口的真實測試簽章拒絕矩陣（224 子案例）、五版本功能政策與正向生命週期測試均通過。公開本地程式不等於 DRM；未來新增付費入口須增加測試。正式金鑰與實際商業驗收仍 P09。
+
+T014：[run 48018131800](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48018131800) SUCCESS：478 Python OK（10.124s）、14 Chromium PASS、167-file public gate 零 findings、compileall/Ruff 選定重大錯誤檢查通過、HTTPS/MCP/GitHub metadata VERIFIED。先前 GitHub 匿名 API UNKNOWN 未計為 PASS，新唯讀 CI 認證後已成功重跑。完整證據 [P01-core-closeout](docs/evidence/P01-core-closeout.md)。
+
+Owner 指示：每輪以完整驗收 4–5 個待辦為目標，同類工作合批，獨立測試並行；不能敷衍、不能改分母、不能以假 PASS 湊數。更新所有 Phase 完成率、相關完整 T001/T002 等勾選、TODO/HANDOVER/測試/GitHub。下一批 P02-T004/T005/T009/T010/T011；P00/P01 工程已結案，不重做。Owner 私人帳號設備、正式發行、完整安全驗收留原 P09，第三方宿主及完整介面留 P03/P04。不新增網站、金流或額外 Phase。
+
+## 2026-12-08 P00-T006 完成，P00 工程正式結案
 
 基準 main 6e817cc7739a32fa8e4820ed9d37eb3b3d8cc637；上一輪 run 48015098358 SUCCESS（467 Python、14 Chromium、158 檔公開掃描零命中及真實 HTTPS）。新增 QA 真實 MCP SDK stdio 初始化、ping 與 GitHub public metadata read。首輪 48015733384 的 MCP UNKNOWN 不計通過；隔離 QA venv 並使用 SDK 1.26.0 後，[run 48016019239](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48016019239) 全步驟成功：467 Python OK（10.154s）、14 Chromium PASS、159 檔公開掃描 PASS、compileall PASS、HTTPS VERIFIED、MCP 本地真實 stdio VERIFIED、GitHub API 公開 metadata VERIFIED、public write policy UNAVAILABLE（預期拒絕）。詳 [P00-live-closeout.md](docs/evidence/P00-live-closeout.md)。MCP QA 不加入 runtime dependency；第三方 AI 宿主接受度仍 NOT_RUN。實際各宿主安裝及工具適配屬原 P04、私人帳號設備與最終驗收屬 P09-T004/T005，不能讓它們重複卡住 P00。P00-T006 在既有工程條件下勾選，P00 10/10，總進度 39/115（33.91%）。
 
@@ -50,9 +62,9 @@ GitHub Actions [run 48008802396](https://github.com/luffysky/snowrealm-skill-fac
 
 - Repo: `luffysky/snowrealm-skill-factory`, branch `main`.
 - 以 GitHub 最新 HEAD、TODO.md 和實際程式為準。本文件不是授權或驗收證據，也可能落後於後續提交。不要假設新對話可以讀到舊工作區或記住完整歷史。
-- 本次工程基準為 `3c294952dfb91ec4f2769eb3f27e4f36f2bfc7bc`；完成原型對照及共用模式路由。以 GitHub 實際 HEAD 為準。
-- 正式工程：39/115（33.91%）。P00 10/10、P01 9/14、P02 6/11、P03 2/13、P04 1/11、P05 6/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。以 TODO 實際計數更新，非商用發行完成率。
-- 最新已確認遠端驗證：467 Python + 14 Chromium、159-file public gate、HTTPS/MCP stdio/GitHub metadata VERIFIED（run 48016019239）；公開 GitHub 不允許私人交接是預期結果。第三方宿主與正式發行尚未完成。
+- 本次工程基準為 7106bd77b4b2333e1d189a3552b0093d93b871d7；P01 剩餘五項驗收完成。
+- 正式工程：44/115（38.26%）。P00 10/10、P01 14/14、P02 6/11、P03 2/13、P04 1/11、P05 6/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。
+- 最新已確認遠端驗證：478 Python、14 Chromium、Ruff、六組乾淨安裝、HTTPS/MCP/GitHub metadata PASS。
 
 ## 使用者已確定的方向
 
@@ -77,10 +89,9 @@ GitHub Actions [run 48008802396](https://github.com/luffysky/snowrealm-skill-fac
 
 ## 下一批工作（以 TODO 為準）
 
-1. P00 工程已全部驗收；P04 各宿主適配及 P09-T004/T005 的私人帳號／設備驗收保持未完成，不重開 P00，除非實際回歸發現缺陷。
-2. P01/P02：T001/T004/T006 已驗收；下一個獨立可完成項 P01-T002 完整 hash lock 與乾淨安裝，之後 T007/T011/T013/T014，再 P02；正式金鑰及 Owner 帳號驗收集中 P09。
-3. 依序收尾 P03–P08 的介面、宿主、商機、商品生產、品質及交付；先做核心，後做全面 i18n。P07 強制品質閘門已接入，但真實模型與競品測試、獨立評審及安全 REVIEW 清除政策仍待驗證。所有可自行執行的實測不可推給 Owner。
-4. P09 集中真實設備、帳號、非工程師操作、首款 Market Intelligence Pro、真實外部測試、獨立評審、金鑰及最終批准。先準備完整驗收包及逐步指南；未完成的必要項目禁止發行。
+1. P02 剩餘 T004/T005/T009/T010/T011 合批；P00/P01 不重做。
+2. 依序 P03–P08，再 P09 實機、實際宿主、正式金鑰、首款商品與獨立驗收。
+3. 每輪目標 4–5 項，實際完成才勾選；更新 TODO、HANDOVER、證據及 GitHub。不新增網站、金流。
 
 ## 新對話可貼的指令
 
