@@ -25,6 +25,30 @@ def _encode(value):
     return json.dumps(value, ensure_ascii=False, sort_keys=True).encode('utf-8')
 
 
+def _strict_json(raw):
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError('duplicate snapshot JSON key')
+            result[key] = value
+        return result
+    def reject_constant(value):
+        raise ValueError('non-finite snapshot JSON number')
+    return json.loads(raw.decode('utf-8'), object_pairs_hook=unique,
+                      parse_constant=reject_constant)
+
+
+def _bounded_read(archive, name, remaining):
+    if remaining < 0:
+        raise ValueError('snapshot too large')
+    with archive.open(name) as stream:
+        raw = stream.read(remaining + 1)
+    if len(raw) > remaining:
+        raise ValueError('snapshot too large')
+    return raw
+
+
 def _check_plan(plan):
     if not isinstance(plan, dict) or plan.get('schema_version') != 1 or type(plan.get('revision')) is not int or plan['revision'] < 0:
         raise ValueError('invalid planning record')
@@ -157,7 +181,7 @@ def _read_snapshot(archive):
             raise ValueError('expanded archive too large')
         if any(i.orig_filename != i.filename or i.is_dir() or stat.S_IFMT(i.external_attr >> 16) not in (0,stat.S_IFREG) or i.flag_bits & 1 or i.compress_type not in (zipfile.ZIP_STORED,zipfile.ZIP_DEFLATED) for i in infos):
             raise ValueError('unsafe archive entry')
-        manifest = json.loads(z.read('manifest.json'))
+        manifest = _strict_json(_bounded_read(z, 'manifest.json', 1024 * 1024))
         if set(manifest) != {'protocol','files'} or set(manifest['files']) != names - {'manifest.json'}:
             raise ValueError('invalid manifest')
         if manifest['protocol'] == 'SAHP/2' and names != NAMES: raise ValueError('invalid legacy snapshot')
@@ -165,13 +189,13 @@ def _read_snapshot(archive):
             raise ValueError('invalid manifest')
         records = {}; total = 0
         for name, digest in manifest['files'].items():
-            raw = z.read(name); total += len(raw)
+            raw = _bounded_read(z, name, LIMIT - total); total += len(raw)
             if total > LIMIT: raise ValueError('snapshot too large')
             if hashlib.sha256(raw).hexdigest() != digest:
                 raise ValueError('checksum mismatch')
             if SECRET.search(raw.decode('utf-8',errors='ignore')):
                 raise ValueError('possible secret in snapshot')
-            records[name] = json.loads(raw) if name in NAMES else raw
+            records[name] = _strict_json(raw) if name in NAMES else raw
     validate_record('state', records['lifecycle.json'])
     _check_plan(records['planning.json'])
     return records
