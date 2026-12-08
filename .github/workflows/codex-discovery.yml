@@ -1,0 +1,33 @@
+name: Codex local discovery QA
+on:
+  push:
+    branches: [main, 'recovery/**']
+    paths:
+      - 'packaging/build_host_kit.py'
+      - 'src/snowrealm_factory/host_profiles.py'
+      - 'tests/codex_discovery_smoke.py'
+      - '.github/workflows/codex-discovery.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  discovery:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked QA runtime and pinned Codex CLI
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r packaging/requirements-runtime.lock -r packaging/requirements-build-backend.lock
+          npm install --prefix "$RUNNER_TEMP/srf-codex" --ignore-scripts --no-audit --no-fund @openai/codex@0.174.0
+      - name: Actual local skill discovery without network or model calls
+        run: |
+          sudo -n unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env "PATH=$PATH" "$(command -v python)" tests/codex_discovery_smoke.py "$RUNNER_TEMP/srf-codex/node_modules/.bin/codex"

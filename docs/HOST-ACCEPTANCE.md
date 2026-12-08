@@ -20,3 +20,7 @@ For each actual host record:
 - missing provider binary/account/device: NOT_RUN/BLOCKED, reason and reproduction steps. Package CRC, local placement, static metadata and synthetic test harness are not actual provider acceptance.
 
 Run tests/test_host_delivery.py for all current generated package manifests and exact local project placement; full CI for common runtime and browser; tests/host_live_smoke.py for scoped MCP and public GitHub probes. Actual host discovery and model response remain P04-T011/P09. No paid API is required merely to use the text fallback.
+
+
+## Optional real Codex discovery QA
+The pinned Codex 0.174.0 package is a QA-only dependency, installed separately from the product. Run tests/codex_discovery_smoke.py with the selected binary. CI creates a new isolated project and CODEX_HOME, explicitly installs the reviewed local skill folder, and queries actual app-server skills/list before and after installation. The Linux workflow uses a separate network namespace and no account credentials or model turns. It checks exact skill path and bytes. This is discovery, not AI trigger/output or Owner acceptance; check actual job result before marking VERIFIED. Protocol reference: https://github.com/openai/codex/blob/main/codex-rs/app-server/tests/suite/v2/skills_list.rs; pinned release: https://github.com/openai/codex/releases/tag/rust-v0.174.0.
