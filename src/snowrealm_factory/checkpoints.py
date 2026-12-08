@@ -8,7 +8,7 @@ import uuid
 from pathlib import Path
 from datetime import datetime, timezone
 from . import licensing
-from .portable import export_snapshot, import_snapshot, read_snapshot, _encode
+from .portable import export_snapshot, read_snapshot, _compare_records, _publish_records
 
 ID = re.compile(r'[0-9a-f]{32}')
 
@@ -68,16 +68,17 @@ class Checkpoints:
                 rows.append({'checkpoint_id':path.stem,'status':'INVALID'})
         return sorted(rows,key=lambda r:(r.get('modified_at',''),r['checkpoint_id']),reverse=True)
 
-    def compare(self, job, left, right):
-        a = self.records(job,left); b = self.records(job,right)
-        def hash_record(v):
-            return hashlib.sha256(v if isinstance(v,bytes) else _encode(v)).hexdigest()
-        return {'added':sorted(b.keys()-a.keys()),'removed':sorted(a.keys()-b.keys()),'changed':sorted(k for k in a.keys() & b.keys() if hash_record(a[k]) != hash_record(b[k])), 'left':left,'right':right}
+    def compare(self, job, left, right, *, base=None):
+        a=self.records(job,left);b=self.records(job,right)
+        return {**_compare_records(a,b,self.records(job,base) if base else None),
+                'left':left,'right':right,'base':base}
 
     def restore(self, job, checkpoint, new_job, *, confirm):
         licensing.require('handover', self.license_path)
-        self.records(job,checkpoint)
+        records=self.records(job,checkpoint)
         if not callable(confirm) or confirm() is not True:
             raise PermissionError('restore requires confirmation')
-        # Import revalidates the archive and strips approval / active evidence.
-        return import_snapshot(self.service,self._archive(job,checkpoint),new_job,license_path=self.license_path)
+        licensing.require('handover',self.license_path)
+        if records!=self.records(job,checkpoint):
+            raise ValueError('checkpoint changed during confirmation')
+        return _publish_records(self.service,records,new_job)

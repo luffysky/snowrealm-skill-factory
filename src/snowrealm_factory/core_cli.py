@@ -109,9 +109,12 @@ def main(argv=None, *, confirm=None):
     q=sub.add_parser('browser-import'); q.add_argument('job'); q.add_argument('file',type=Path); q.add_argument('--sha256',required=True)
     q=sub.add_parser('preview-change'); q.add_argument('job'); q.add_argument('source_root',type=Path); q.add_argument('files',nargs='+'); q.add_argument('--revision',type=int,required=True)
     q=sub.add_parser('handover-text'); q.add_argument('job')
+    q=sub.add_parser('handover-text-preview'); q.add_argument('file',type=Path)
+    q=sub.add_parser('handover-text-import'); q.add_argument('job'); q.add_argument('file',type=Path); q.add_argument('--sha256',required=True)
+    q=sub.add_parser('handover-diff'); q.add_argument('left',type=Path); q.add_argument('right',type=Path); q.add_argument('--base',type=Path)
     for name in ('checkpoint','checkpoints','compare','restore'):
         q=sub.add_parser(name); q.add_argument('job')
-        if name=='compare': q.add_argument('left'); q.add_argument('right')
+        if name=='compare': q.add_argument('left'); q.add_argument('right'); q.add_argument('--base')
         if name=='restore': q.add_argument('checkpoint'); q.add_argument('new_job')
     for name in ('export','import'):
         q=sub.add_parser(name); q.add_argument('job'); q.add_argument('archive',type=Path)
@@ -295,6 +298,17 @@ def main(argv=None, *, confirm=None):
                         if not sys.stdin.isatty(): return False
                         return input(f'Type IMPORT {sha} to confirm: ')==f'IMPORT {sha}'
                     result=import_plan(service,a.file,a.job,expected_sha256=a.sha256,confirm=confirm or consent)
+            elif a.cmd=='handover-diff':
+                from .portable import compare_snapshots
+                result=compare_snapshots(a.left,a.right,base=a.base,license_path=a.license)
+            elif a.cmd in ('handover-text-preview','handover-text-import'):
+                from .text_handover import preview, restore
+                if a.cmd=='handover-text-preview': result=preview(a.file,license_path=a.license)
+                else:
+                    def consent(sha):
+                        if not sys.stdin.isatty(): return False
+                        return input(f'Type IMPORT {sha} to confirm: ')==f'IMPORT {sha}'
+                    result=restore(service,a.file,a.job,expected_sha256=a.sha256,confirm=confirm or consent,license_path=a.license)
             elif a.cmd=='handover-text':
                 from .text_handover import render
                 def share_text():
@@ -313,7 +327,7 @@ def main(argv=None, *, confirm=None):
                     return input(f'Type {a.cmd.upper()} to confirm: ') == a.cmd.upper()
                 if a.cmd=='checkpoint': result=c.create(a.job,confirm=consent)
                 elif a.cmd=='checkpoints': result={'checkpoints':c.list(a.job)}
-                elif a.cmd=='compare': result=c.compare(a.job,a.left,a.right)
+                elif a.cmd=='compare': result=c.compare(a.job,a.left,a.right,base=a.base)
                 else: result=c.restore(a.job,a.checkpoint,a.new_job,confirm=consent)
             elif a.cmd in ('export','import'):
                 from .portable import export_snapshot, import_snapshot
