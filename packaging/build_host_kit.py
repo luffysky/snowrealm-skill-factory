@@ -168,6 +168,7 @@ def install_project(host,project,*,confirm,root=ROOT):
     # Cooperating installer lock; never delete existing skill directories.
     lock=parent/('.'+NAME+'.install-lock')
     fd=os.open(lock,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)
+    identity=os.fstat(fd)
     try:
         with tempfile.TemporaryDirectory(prefix='.srf-install-',dir=parent) as tmp:
             stage=Path(tmp)/NAME;stage.mkdir()
@@ -187,7 +188,10 @@ def install_project(host,project,*,confirm,root=ROOT):
                 raise
     finally:
         os.close(fd)
-        lock.unlink(missing_ok=True)
+        try:
+            current=lock.lstat()
+            if (current.st_dev,current.st_ino)==(identity.st_dev,identity.st_ino): lock.unlink()
+        except FileNotFoundError: pass
     return {**proposal,'status':'FILES_PLACED','host_acceptance':'NOT_RUN',
             'installation_status':'FILES_PLACED','trigger_status':'NOT_RUN','release_authorized':False}
 
@@ -196,7 +200,14 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('host', choices=sorted(HOSTS))
     p.add_argument('output', type=Path)
-    p.add_argument('--mode', choices=['files', 'text','native'], default='files')
+    p.add_argument('--mode', choices=['files', 'text','native','install-project'], default='files')
     args = p.parse_args()
-    result=build_native(args.host,args.output) if args.mode=='native' else build(args.host,args.output,mode=args.mode)
+    if args.mode=='install-project':
+        def consent(proposal):
+            if not sys.stdin.isatty(): return False
+            print(json.dumps(proposal,ensure_ascii=False,indent=2),file=sys.stderr)
+            return input('Type INSTALL to create the new project skill directory: ')=='INSTALL'
+        result=install_project(args.host,args.output,confirm=consent)
+    else:
+        result=build_native(args.host,args.output) if args.mode=='native' else build(args.host,args.output,mode=args.mode)
     print(json.dumps(result,ensure_ascii=False,indent=2))
