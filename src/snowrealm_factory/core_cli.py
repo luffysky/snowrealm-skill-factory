@@ -1,6 +1,7 @@
 """Local owner CLI for the shared planning and lifecycle core."""
 import argparse
 import json
+import sqlite3
 import sys
 import uuid
 from pathlib import Path
@@ -20,6 +21,11 @@ def main(argv=None, *, confirm=None):
     sub.add_parser('entitlements')
     sub.add_parser('gui')
     sub.add_parser('list')
+    q=sub.add_parser('catalog-list'); q.add_argument('--job')
+    q=sub.add_parser('feedback-list'); q.add_argument('job')
+    q=sub.add_parser('feedback-add'); q.add_argument('job'); q.add_argument('version'); q.add_argument('category',choices=['bug','feature','documentation','compatibility','other']); q.add_argument('detail')
+    q=sub.add_parser('feedback-transition'); q.add_argument('id'); q.add_argument('status',choices=['OPEN','TRIAGED','CLOSED']); q.add_argument('--revision',type=int,required=True); q.add_argument('--note',required=True)
+    q=sub.add_parser('repair-brief'); q.add_argument('job'); q.add_argument('version')
     q=sub.add_parser('review-request'); q.add_argument('job'); q.add_argument('version'); q.add_argument('rights',type=Path)
     for name in ('release-preview','release-package'):
         q=sub.add_parser(name); q.add_argument('job'); q.add_argument('version'); q.add_argument('rights',type=Path); q.add_argument('attestation',type=Path); q.add_argument('--reviewer-key',type=Path,required=True); q.add_argument('--fingerprint',required=True)
@@ -82,6 +88,15 @@ def main(argv=None, *, confirm=None):
             elif a.cmd in ('list','next'):
                 from .navigation import inventory, next_action
                 result=inventory(service) if a.cmd=='list' else next_action(service,a.job)
+            elif a.cmd in ('catalog-list','feedback-list','feedback-add','feedback-transition','repair-brief'):
+                from .catalog import Catalog
+                catalog=Catalog(root)
+                licensing.require('status' if a.cmd in ('catalog-list','feedback-list') else 'record',a.license)
+                if a.cmd=='catalog-list': result=catalog.releases(a.job)
+                elif a.cmd=='feedback-list': result=catalog.feedback(a.job)
+                elif a.cmd=='feedback-add': result=catalog.add_feedback(a.job,a.version,a.category,a.detail)
+                elif a.cmd=='feedback-transition': result=catalog.transition(a.id,a.status,expected_revision=a.revision,note=a.note)
+                else: result=catalog.repair_brief(a.job,a.version)
             elif a.cmd in ('review-request','release-preview','release-package'):
                 from .release import read_document, review_request, preview, release
                 rights=read_document(a.rights)
@@ -234,7 +249,7 @@ def main(argv=None, *, confirm=None):
                 if a.cmd in ('start','resume','revise'): req.update(expected_revision=a.revision,expected_scope=a.scope)
                 result=dispatch_logged(service,req,AuditStore(root/'logs'),authorize=lambda op,job:job==a.job,license_path=a.license)
         print(json.dumps(result,ensure_ascii=False,indent=2));return 1 if result.get('ok') is False else 0
-    except (ValueError,OSError,KeyError,TypeError):
+    except (ValueError,OSError,KeyError,TypeError,sqlite3.Error):
         print(json.dumps({'ok':False,'error':{'code':'LOCAL_OPERATION_FAILED'}}));return 1
 
 if __name__=='__main__': raise SystemExit(main())
