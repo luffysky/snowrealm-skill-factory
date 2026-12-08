@@ -11,7 +11,7 @@
   function validate(p){
     if(!p||typeof p!=='object'||Array.isArray(p)||Object.keys(p).length!==KEYS.length||!KEYS.every(k=>Object.prototype.hasOwnProperty.call(p,k)))throw Error('草稿欄位不合法');
     if(p.protocol!=='SRF-PLANNING/1'||p.status!=='REVIEW_REQUIRED'||[p.allow_paid_api,p.github_opt_in,p.production_authorized].some(v=>v!==false))throw Error('草稿版本或權限不合法');
-    if(!validText(p.idea)||Array.from(p.idea).length>20000||!['sell','personal','team'].includes(p.goal)||!['zh-TW','zh-CN','en'].includes(p.language)||!Array.isArray(p.documents)||p.documents.length>32)throw Error('草稿資料不合法');
+    if(!validText(p.idea)||Array.from(p.idea).length>20000||!['sell','personal','team'].includes(p.goal)||!["en","zh-TW","zh-CN","ja","ko","es","pt","fr","de","id","vi","th","hi","ar","ru"].includes(p.language)||!Array.isArray(p.documents)||p.documents.length>32)throw Error('草稿資料不合法');
     const seen=new Set();let total=0;
     for(const d of p.documents){
       if(!d||typeof d!=='object'||Array.isArray(d)||Object.keys(d).length!==2||!validText(d.name)||!validText(d.content))throw Error('文件欄位不合法');

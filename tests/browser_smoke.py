@@ -23,7 +23,8 @@ with sync_playwright() as p:
     page.on('dialog', lambda d: d.accept())
     page.set_content(html.read_text(encoding='utf-8'))
     assert page.locator('#planner').is_hidden();assert page.locator('#interface-language option').count()==15
-    page.select_option('#interface-language','ja');page.click('#confirm-language');assert page.locator('#planner').is_visible();assert page.locator('#language').input_value()=='zh-TW';print('PASS first-language confirmation, separate product language')
+    page.select_option('#interface-language','ja');page.click('#confirm-language');assert page.locator('#planner').is_visible();assert page.locator('#language').input_value()=='zh-TW';assert page.locator('html').get_attribute('lang')=='ja';print('PASS first-language confirmation, separate product language')
+    page.click('#change-language');page.select_option('#interface-language','zh-TW');page.click('#confirm-language')
     page.click('#text')
     def plan(): return json.loads(page.locator('#handover').input_value().split('\n\n',1)[1])
     assert plan()['mode']=='DISCOVER' and not plan()['production_authorized']; print('PASS discover, no production authority')
@@ -68,6 +69,23 @@ with sync_playwright() as p:
     mobile=browser.new_page(viewport={'width':375,'height':812},is_mobile=True,has_touch=True)
     mobile.set_content(html.read_text(encoding='utf-8'));mobile.click('#confirm-language');mobile.click('#probe');mobile.wait_for_function("document.getElementById('capabilities').textContent.includes('VERIFIED')")
     cap=json.loads(mobile.locator('#capabilities').inner_text());assert cap['touch_points']>0;assert mobile.evaluate('document.documentElement.scrollWidth <= window.innerWidth');assert mobile.locator('#probe').bounding_box()['height']>=44;print('PASS narrow touch viewport and target size (emulated)')
+    from snowrealm_factory.locales import LANGUAGES
+    mobile.fill('#idea','Preserve this draft')
+    mobile.select_option('#language','de')
+    for lang in LANGUAGES:
+        mobile.click('#change-language')
+        mobile.select_option('#interface-language',lang);mobile.click('#confirm-language')
+        assert mobile.locator('html').get_attribute('lang')==lang
+        assert mobile.evaluate('getComputedStyle(document.documentElement).direction')==('rtl' if lang=='ar' else 'ltr')
+        assert mobile.locator('#language').input_value()=='de'
+        assert mobile.locator('#idea').input_value()=='Preserve this draft'
+        assert mobile.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+        for button in mobile.locator('#planner button').all():
+            assert button.bounding_box()['height']>=44
+    mobile.select_option('#language','ar')
+    mobile.on('dialog',lambda dialog:dialog.accept())
+    mobile.click('#text');assert json.loads(mobile.locator('#handover').input_value().split('\n\n',1)[1])['language']=='ar'
+    print('PASS fifteen browser locales, actual RTL direction, mobile targets and draft-preserving language switch')
     def transfer(name, raw):
         with page.expect_download() as download:
             page.evaluate("""([name, bytes]) => {

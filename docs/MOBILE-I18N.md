@@ -24,3 +24,7 @@ P05-T003/T011: market and research-language independence.
 P06-T010: product language independent of UI.
 P08-T001: localized install, operation and troubleshooting.
 P09-T003/T004/T010/T012: multilingual/mobile release acceptance.
+
+
+## Browser localization engineering increment
+The optional offline planner has localized primary labels, safety notices, confirmations, handover text and main statuses in all 15 locales, actual HTML lang/dir (Arabic RTL), independent product language selection across 15 codes and an explicit session language switch preserving draft data. Validation details use the original Traditional Chinese messages in zh-TW and a localized general invalid-data message in other locales. Core machine-readable identifiers remain stable. The Chromium mobile emulation tests switch all locales, preserve the draft, inspect actual computed direction, check touch target size and horizontal overflow. This is not full P03-T013 acceptance: desktop/native detailed labels, CLI human-readable errors, localized reports/documents, date/number/currency formatting and actual device/linguistic review still need verification. No claim of complete localization.

@@ -6,6 +6,7 @@ import unicodedata
 from pathlib import Path
 from .intake_service import digest
 from .onboarding import task_route
+from .locales import LANGUAGES
 
 MAX = 1024 * 1024
 FIELDS = {'protocol','mode','idea','goal','language','allow_paid_api','github_opt_in','documents','production_authorized','status'}
@@ -27,7 +28,7 @@ def read_plan(path):
         raise ValueError('invalid JSON encoding or nesting') from exc
     if not isinstance(p,dict) or set(p)!=FIELDS: raise ValueError('invalid fields')
     if p['protocol']!='SRF-PLANNING/1' or p['status']!='REVIEW_REQUIRED' or any(p[k] is not False for k in ('production_authorized','allow_paid_api','github_opt_in')): raise ValueError('invalid authority or preferences')
-    if p['goal'] not in ('sell','personal','team') or p['language'] not in ('zh-TW','zh-CN','en'): raise ValueError('invalid preferences')
+    if p['goal'] not in ('sell','personal','team') or p['language'] not in LANGUAGES: raise ValueError('invalid preferences')
     idea=p['idea']; docs=p['documents']
     if not isinstance(idea,str) or len(idea)>20000 or '\x00' in idea or any(0xD800<=ord(c)<=0xDFFF for c in idea) or not isinstance(docs,list) or len(docs)>32: raise ValueError('invalid input')
     seen=set(); total=0

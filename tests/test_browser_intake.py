@@ -12,6 +12,13 @@ class BrowserIntakeTests(unittest.TestCase):
     def test_modes(self):
         for mode,idea,docs in [('DISCOVER','',[]),('CREATE','Idea',[]),('REFERENCE_INTAKE','',[dict(name='需求.md',content='Plan')])]:
             self.p.update(mode=mode,idea=idea,documents=docs);self.save();self.assertEqual(preview(self.file)['plan']['mode'],mode)
+    def test_all_product_languages(self):
+        from snowrealm_factory.locales import LANGUAGES
+        for code in LANGUAGES:
+            self.p['language']=code;self.save()
+            self.assertEqual(preview(self.file)['plan']['language'],code)
+        self.p['language']='unknown';self.save()
+        with self.assertRaises(ValueError):preview(self.file)
     def test_authority(self):
         self.p['production_authorized']=True;self.save();self.assertRaises(ValueError,preview,self.file)
     def test_mode_mismatch(self):
