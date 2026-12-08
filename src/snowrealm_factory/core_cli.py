@@ -113,7 +113,7 @@ def main(argv=None, *, confirm=None):
                 raise PermissionError('preferences require confirmation')
             result=initialize(root,root/'profiles',selected)
         elif a.cmd=='entitlements':
-            d=licensing.verify(a.license);result={'edition':d['edition'],'features':[k for k,v in licensing.FEATURES.items() if v<=licensing.LEVELS[d['edition']]]}
+            d=licensing.verify(a.license);edition=licensing.effective_edition(d['edition']);result={'edition':edition,'licensed_edition':d['edition'],'features':[k for k,v in licensing.FEATURES.items() if v<=licensing.LEVELS[edition]]}
         else:
             service=IntakeService(root)
             if a.cmd=='init': result=service.store.create(a.job)
