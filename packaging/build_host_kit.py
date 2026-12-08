@@ -15,7 +15,7 @@ from snowrealm_factory.host_profiles import profile, NAME, PROJECT_DIRS, UPLOADS
 from snowrealm_factory.security_scan import CREDENTIAL
 HOSTS = frozenset('chatgpt codex claude claude-code workbuddy cursor gemini-cli opencode codebuddy deepseek openclaw antigravity copilot cline other'.split())
 DOCS = ('DELIVERY', 'FIRST-RUN', 'MOBILE-I18N', 'OPPORTUNITY-LAB', 'PRODUCT-CONTRACT',
-        'PRODUCT-ENGINEERING', 'PRODUCT-MODULES', 'INTERFACES', 'HOST-DELIVERY', 'PRODUCT-LIFECYCLE', 'QUALITY-LAB', 'REFERENCE-INTAKE', 'SAHP', 'TOKEN-EFFICIENCY')
+        'PRODUCT-ENGINEERING', 'PRODUCT-MODULES', 'INTERFACES', 'HOST-DELIVERY', 'HOST-ACCEPTANCE', 'PRODUCT-LIFECYCLE', 'QUALITY-LAB', 'REFERENCE-INTAKE', 'SAHP', 'TOKEN-EFFICIENCY')
 MODULES = ('__init__ acceptance audit_store benchmark bootstrap browser_intake catalog change_impact checkpoints '
            'contracts core_cli delivery economics github_handover gui host_adapter host_profiles host_probes host_setup intake_service interaction '
            'job_state job_store licensing locales navigation onboarding operations opportunity planning_gate '
@@ -97,6 +97,14 @@ def _native_payload(host,root):
     entry=files['SKILL.md'].decode()
     if not entry.startswith('---\nname: '+NAME+'\n') or len(files['SKILL.md'])>6144:
         raise ValueError('invalid or oversized common skill entry')
+    # OpenClaw's authoring guide recommends a concise single-line discovery
+    # description. Keep the shared entry body identical; adapt metadata only.
+    if host=='openclaw':
+        lines=entry.splitlines(keepends=True)
+        if not lines[2].startswith('description: '): raise ValueError('missing skill description')
+        lines[2]='description: Research, create, audit, price, package and maintain Skill products. Use for independent market research, product engineering or handover.\n'
+        files['SKILL.md']=''.join(lines).encode('utf-8')
+    if len(files['SKILL.md'])>6144: raise ValueError('oversized host skill entry')
     files['host-profile.json']=json.dumps(settings,sort_keys=True,ensure_ascii=False,indent=2).encode()
     files['START.md']=(
         '# Development skill — '+host+'\n\n'
@@ -112,6 +120,42 @@ def _native_payload(host,root):
     return files
 
 
+def _validate_payload(files,host):
+    if not isinstance(files,dict) or 'manifest.json' not in files: raise ValueError('missing manifest')
+    manifest=json.loads(files['manifest.json'])
+    if (manifest.get('protocol')!='SRF-NATIVE-CANDIDATE/1' or manifest.get('host')!=host
+            or manifest.get('status')!='DEVELOPMENT' or manifest.get('host_acceptance')!='NOT_RUN'
+            or manifest.get('release_authorized') is not False):
+        raise ValueError('invalid development manifest')
+    expected={n:{'sha256':hashlib.sha256(b).hexdigest(),'bytes':len(b)} for n,b in sorted(files.items()) if n!='manifest.json'}
+    if manifest.get('files')!=expected: raise ValueError('payload hash mismatch')
+    if 'SKILL.md' not in expected or not files['SKILL.md'].startswith(('---\\nname: '+NAME+'\\n').replace('\\n','\n').encode()):
+        raise ValueError('invalid skill entry')
+    return manifest
+
+
+def stage_upload(host,parent,*,confirm,root=ROOT):
+    """Create a reviewed upload folder, not a provider upload or activation."""
+    if host not in UPLOADS: raise ValueError('upload staging unsupported')
+    parent=Path(parent)
+    if parent.is_symlink() or not parent.is_dir(): raise ValueError('select a real staging directory')
+    parent=parent.resolve();root=Path(root).resolve()
+    if parent==root or parent.is_relative_to(root): raise ValueError('use a separate staging directory')
+    target=parent/NAME
+    if target.exists() or target.is_symlink(): raise FileExistsError('staging folder exists')
+    files=_native_payload(host,root);_validate_payload(files,host)
+    proposal={'host':host,'destination':str(target),'manifest_sha256':hashlib.sha256(files['manifest.json']).hexdigest(),'create_only':True}
+    if not callable(confirm) or confirm(dict(proposal)) is not True: raise PermissionError('staging confirmation required')
+    if target.exists() or target.is_symlink() or parent.is_symlink() or _native_payload(host,root)!=files:
+        raise ValueError('staging source or destination changed')
+    target.mkdir()
+    for name,raw in files.items():
+        path=target/name;path.parent.mkdir(parents=True,exist_ok=True)
+        with path.open('xb') as stream:stream.write(raw)
+    _validate_payload({n:(target/n).read_bytes() for n in files},host)
+    return {**proposal,'status':'FILES_PLACED','upload_status':'NOT_RUN','host_acceptance':'NOT_RUN','release_authorized':False}
+
+
 def build_native(host,output,*,root=ROOT):
     """Generate a deterministic host candidate, not a host installation."""
     root=Path(root).resolve()
@@ -121,6 +165,7 @@ def build_native(host,output,*,root=ROOT):
     if output.is_relative_to(root) or not output.name.endswith('-DEVELOPMENT.zip'):
         raise ValueError('output must be external and labeled DEVELOPMENT')
     files=_native_payload(host,root)
+    _validate_payload(files,host)
     prefix=NAME+'/' if host=='claude' or host in PROJECT_DIRS else ''
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         stage=Path(tmp)/'candidate.zip'
@@ -200,14 +245,14 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('host', choices=sorted(HOSTS))
     p.add_argument('output', type=Path)
-    p.add_argument('--mode', choices=['files', 'text','native','install-project'], default='files')
+    p.add_argument('--mode', choices=['files', 'text','native','install-project','stage-upload'], default='files')
     args = p.parse_args()
-    if args.mode=='install-project':
+    if args.mode in ('install-project','stage-upload'):
         def consent(proposal):
             if not sys.stdin.isatty(): return False
             print(json.dumps(proposal,ensure_ascii=False,indent=2),file=sys.stderr)
-            return input('Type INSTALL to create the new project skill directory: ')=='INSTALL'
-        result=install_project(args.host,args.output,confirm=consent)
+            return input('Type INSTALL to create the reviewed local skill folder: ')=='INSTALL'
+        result=(install_project if args.mode=='install-project' else stage_upload)(args.host,args.output,confirm=consent)
     else:
         result=build_native(args.host,args.output) if args.mode=='native' else build(args.host,args.output,mode=args.mode)
     print(json.dumps(result,ensure_ascii=False,indent=2))

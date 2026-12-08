@@ -47,7 +47,11 @@ class HostDeliveryTests(unittest.TestCase):
             self.assertFalse(report['release_authorized'])
             with zipfile.ZipFile(out) as z:
                 self.assertIsNone(z.testzip())
-                self.assertEqual(z.read(prefix+'SKILL.md'),common)
+                entry=z.read(prefix+'SKILL.md')
+                if host=='openclaw':
+                    self.assertEqual(entry.splitlines()[3:],common.splitlines()[3:])
+                    self.assertLessEqual(len(entry.splitlines()[2].removeprefix(b'description: ')),160)
+                else:self.assertEqual(entry,common)
                 manifest=json.loads(z.read(prefix+'manifest.json'))
                 self.assertEqual(set(z.namelist()),{prefix+n for n in manifest['files']}|{prefix+'manifest.json'})
                 for n,record in manifest['files'].items():
@@ -71,7 +75,7 @@ class HostDeliveryTests(unittest.TestCase):
             self.assertEqual(result['installation_status'],'FILES_PLACED')
             self.assertEqual(result['host_acceptance'],'NOT_RUN')
             self.assertEqual(len(proposed),1)
-            self.assertEqual((destination/'SKILL.md').read_bytes(),(ROOT/'SKILL.md').read_bytes())
+            self.assertEqual((destination/'SKILL.md').read_bytes(),kit._native_payload(host,ROOT)['SKILL.md'])
             manifest=json.loads((destination/'manifest.json').read_text(encoding='utf-8'))
             for name,record in manifest['files'].items():
                 self.assertEqual(hashlib.sha256((destination/name).read_bytes()).hexdigest(),record['sha256'])
@@ -117,3 +121,36 @@ class HostDeliveryTests(unittest.TestCase):
         self.assertEqual(call('host-profile','chatgpt'),profile('chatgpt'))
         self.assertEqual(call('host-matrix')['hosts'],compatibility())
         self.assertEqual(call('host-text','--language','ar','--module','pricing'),text_entry('ar',module='pricing'))
+
+    def test_all_documented_project_paths(self):
+        paths={'codex':'.agents/skills','claude-code':'.claude/skills','codebuddy':'.codebuddy/skills',
+               'cursor':'.cursor/skills','gemini-cli':'.gemini/skills','opencode':'.opencode/skills',
+               'openclaw':'skills','antigravity':'.agents/skills','copilot':'.github/skills','cline':'.cline/skills'}
+        self.assertEqual(PROJECT_DIRS,paths)
+        self.assertIn('LEGACY_UNVERIFIED',profile('cursor')['documentation_scope'])
+        self.assertIn('eligible Business',profile('chatgpt')['installation_guidance'])
+        for host in HOSTS:self.assertTrue(profile(host)['text_fallback_supported'])
+
+    def test_stage_upload_real_folder_and_no_provider_claim(self):
+        for host in UPLOADS:
+            parent=self.root/host;parent.mkdir()
+            with self.assertRaises(PermissionError):kit.stage_upload(host,parent,confirm=lambda _:False)
+            self.assertFalse((parent/NAME).exists())
+            r=kit.stage_upload(host,parent,confirm=lambda _:True)
+            self.assertEqual(r['upload_status'],'NOT_RUN')
+            self.assertEqual(r['host_acceptance'],'NOT_RUN')
+            dest=parent/NAME
+            expected=kit._native_payload(host,ROOT)
+            self.assertEqual({p.relative_to(dest).as_posix() for p in dest.rglob('*') if p.is_file()},set(expected))
+            self.assertEqual({n:(dest/n).read_bytes() for n in expected},expected)
+            self.assertFalse((dest/'src').exists())
+            with self.assertRaises(FileExistsError):kit.stage_upload(host,parent,confirm=lambda _:True)
+    def test_staging_declines_conflict_and_bad_manifest(self):
+        parent=self.root/'stage';parent.mkdir()
+        def conflict(_):
+            (parent/NAME).mkdir();(parent/NAME/'user.txt').write_text('keep');return True
+        with self.assertRaises(ValueError):kit.stage_upload('chatgpt',parent,confirm=conflict)
+        self.assertEqual((parent/NAME/'user.txt').read_text(),'keep')
+        files=kit._native_payload('workbuddy',ROOT)
+        files['SKILL.md']+=b'altered'
+        with self.assertRaises(ValueError):kit._validate_payload(files,'workbuddy')

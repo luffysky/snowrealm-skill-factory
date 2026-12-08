@@ -16,6 +16,13 @@ SOURCES={
     'chatgpt': 'https://help.openai.com/en/articles/20001066-skills-in-chatgpt',
     'workbuddy': 'https://cloud.tencent.com/document/product/1831/134432',
     'codebuddy': 'https://cloud.tencent.com/document/product/1831/137452',
+    'cursor': 'https://docs.grok.com/build/agents-window/skills',
+    'gemini-cli': 'https://geminicli.com/docs/cli/using-agent-skills/',
+    'opencode': 'https://opencode.ai/docs/skills/',
+    'openclaw': 'https://docs.openclaw.ai/skills',
+    'antigravity': 'https://antigravity.google/docs/skills/?tab=ide',
+    'copilot': 'https://code.visualstudio.com/docs/agents/reference/agent-skills-reference',
+    'cline': 'https://docs.cline.bot/customization/skills',
 }
 # All paths are relative to a caller-selected project. No automatic install to
 # home, global settings or MCP configuration. No inferred account permissions.
@@ -23,11 +30,39 @@ PROJECT_DIRS={
     'codex': '.agents/skills',
     'claude-code': '.claude/skills',
     'codebuddy': '.codebuddy/skills',
+    'cursor': '.cursor/skills',
+    'gemini-cli': '.gemini/skills',
+    'opencode': '.opencode/skills',
+    'openclaw': 'skills',
+    'antigravity': '.agents/skills',
+    'copilot': '.github/skills',
+    'cline': '.cline/skills',
 }
 UPLOADS={
     'claude': 'NAMED_FOLDER_ZIP',
     'chatgpt': 'ROOT_SKILL_CANDIDATE',
     'workbuddy': 'ROOT_SKILL_CANDIDATE',
+}
+
+
+# Account and provider capabilities must be checked by the recipient.
+# Documentation describes intended installation, not tested product access.
+NOTES={
+    'codex': ('Codex project skills; restart/refresh as needed.', 'User or project trust and tool policies apply.'),
+    'claude-code': ('Claude Code project skill discovery.', 'Check permission mode and allowed tools.'),
+    'claude': ('Named-folder upload in Skills when offered.', 'Account eligibility, scanning and file/tool availability vary.'),
+    'chatgpt': ('Native Skills for eligible Business, Enterprise, Healthcare and Edu workspaces; Plugins > Skills > Add > upload.', 'Workspace policy and scanning apply. Personal/free account compatibility is not established; use ordinary chat attachment or text if supported. Exact ZIP layout is unverified.'),
+    'workbuddy': ('Enterprise skill panel supports local package import. Use the reviewed folder or candidate ZIP according to the actual picker.', 'Consumer/enterprise differences, package validation and marketplace submission are separate. ZIP layout not established by Enterprise manual.'),
+    'cursor': ('Legacy target ID; previous official Cursor skills documentation redirects to Grok Build Agents Window. Current successor documentation retains .cursor/skills.', 'Check installed product/version and project discovery. Terminal UI may use a different root; do not infer cloud sync or old-version compatibility.'),
+    'gemini-cli': ('Workspace .gemini/skills; use /skills list or /skills reload.', 'Workspace trust required; .agents/skills alias may override.'),
+    'opencode': ('Project .opencode/skills; explicit skill ID.', 'Agent skill permissions and higher-precedence config can override; check duplicate IDs.'),
+    'codebuddy': ('CodeBuddy IDE project .codebuddy/skills.', 'IDE/CLI/workspace differences and actual permissions must be checked.'),
+    'openclaw': ('Selected agent workspace skills directory; use openclaw skills list.', 'Only the actual workspace, eligible agent and install policy; do not change Gateway config or upload settings.'),
+    'antigravity': ('Repository .agents/skills for supported IDE/remote project discovery.', 'Local-only files are not automatically available remotely; do not sync or publish automatically.'),
+    'copilot': ('VS Code Copilot harness project .github/skills.', 'Check harness and managed settings; other harnesses can use different directories.'),
+    'cline': ('Project .cline/skills; Skills menu and explicit slash invocation.', 'Global skill may take precedence; inspect enable/disable and model permissions.'),
+    'deepseek': ('Manual text/file workflow if the actual interface supports files.', 'No assumed tools, storage, code execution or native skill installer.'),
+    'other': ('Manual text/file workflow.', 'Local model or agent capability and native format unknown.'),
 }
 
 
@@ -37,7 +72,10 @@ def profile(host):
     return {'version':PROFILE_VERSION,'host':host,'skill_name':NAME,
             'delivery':route,'project_parent':PROJECT_DIRS.get(host),
             'upload_layout':UPLOADS.get(host),'reference_url':SOURCES.get(host),
-            'documentation_scope':'DOCUMENTED_ROUTE' if host in SOURCES else 'UNVERIFIED_MANUAL_FALLBACK',
+            'checked_date':'2026-12-08','installation_guidance':NOTES[host][0],'limitations':NOTES[host][1],
+            'manual_file_supported':True,'text_fallback_supported':True,
+            'native_layout_verified_by_host':False,
+            'documentation_scope':'SUCCESSOR_DOCUMENTED_LEGACY_UNVERIFIED' if host=='cursor' else 'DOCUMENTED_ROUTE' if host in SOURCES else 'UNVERIFIED_MANUAL_FALLBACK',
             'host_acceptance':'NOT_RUN','installation_status':'NOT_RUN',
             'trigger_status':'NOT_RUN','script_status':'NOT_RUN','output_status':'NOT_RUN',
             'requires_account_verification':True,'automatic_install':False,

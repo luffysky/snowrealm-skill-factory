@@ -10,7 +10,13 @@ Reviewed 2026-12-08. All generated packages are DEVELOPMENT, not marketplace sub
 | ChatGPT | Plugins > Skills > Add > upload, if offered; root skill ZIP is a candidate only (official page does not establish exact archive layout) | NOT_RUN |
 | WorkBuddy | Enterprise skill panel > local upload; root skill ZIP candidate, not verified consumer upload or marketplace submission | NOT_RUN |
 | CodeBuddy | project .codebuddy/skills/ directory | NOT_RUN |
-| Cursor, Gemini CLI, OpenCode, OpenClaw, Antigravity, Copilot, Cline | manual file/text route pending specific documentation and host evaluation | NOT_RUN |
+| Cursor (legacy target ID) | .cursor/skills; current successor Grok Build Agents Window docs, installed legacy versions unverified | NOT_RUN |
+| Gemini CLI | project .gemini/skills; trusted workspace | NOT_RUN |
+| OpenCode | project .opencode/skills; check skill permissions | NOT_RUN |
+| OpenClaw | selected workspace skills directory; check agent and install policy | NOT_RUN |
+| Antigravity | repository .agents/skills | NOT_RUN |
+| Copilot | VS Code Copilot harness .github/skills | NOT_RUN |
+| Cline | project .cline/skills; global precedence | NOT_RUN |
 | DeepSeek / other local text agents | manually paste entry and current needed resource, use explicit module selection | NOT_RUN |
 
 Sources, read 2026-12-08:
@@ -20,16 +26,23 @@ Sources, read 2026-12-08:
 - ChatGPT upload and eligibility controls: https://help.openai.com/en/articles/20001066-skills-in-chatgpt
 - WorkBuddy Enterprise upload: https://cloud.tencent.com/document/product/1831/134432
 - CodeBuddy IDE project directory: https://cloud.tencent.com/document/product/1831/137452
+- Cursor old documentation redirected to: https://docs.grok.com/build/agents-window/skills (successor only; no claim for every legacy Cursor release)
+- Gemini CLI: https://geminicli.com/docs/cli/using-agent-skills/
+- OpenCode: https://opencode.ai/docs/skills/
+- OpenClaw: https://docs.openclaw.ai/skills and https://docs.openclaw.ai/tools/creating-skills
+- Antigravity: https://antigravity.google/docs/skills/?tab=ide
+- Copilot: https://code.visualstudio.com/docs/agents/reference/agent-skills-reference
+- Cline: https://docs.cline.bot/customization/skills
 
 ## Generate candidates
 
 From reviewed project source use:
 `python packaging/build_host_kit.py HOST /external/path/HOST-DEVELOPMENT.zip --mode native`.
-The native mode is supported only for the six documented targets above; other hosts use files/text. Claude and project-directory candidates wrap files in the skill-name folder; ChatGPT/WorkBuddy root SKILL.md layouts are explicit candidates, not verified upload formats. Native project candidates include the reviewed Python sources and locks; upload candidates carry only instruction/reference files. The file kit remains available separately for optional runtime. Every generated manifest covers exact payload bytes and marks host acceptance NOT_RUN. No API credential, hooks, auto-install or publication. Use the supplied language/module selection; all 13 independent modules and current gates remain identical.
+The native candidate generator supports ten documented project/workspace targets plus three upload targets. DeepSeek/other use files/text. OpenClaw uses a shortened discovery description while keeping the same entry body. Cursor remains a legacy target ID and the supported path is grounded in the redirected successor documentation; legacy behavior requires separate testing. Claude and project-directory candidates wrap files in the skill-name folder; ChatGPT/WorkBuddy root SKILL.md layouts are explicit candidates, not verified upload formats. Native project candidates include the reviewed Python sources and locks; upload candidates carry only instruction/reference files. The file kit remains available separately for optional runtime. Every generated manifest covers exact payload bytes and marks host acceptance NOT_RUN. No API credential, hooks, auto-install or publication. Use the supplied language/module selection; all 13 independent modules and current gates remain identical.
 
 Local project setup: extract/review the named skill folder and place in the documented project parent. The optional CLI `python packaging/build_host_kit.py HOST /selected/existing/project --mode install-project` requires interactive INSTALL confirmation. The trusted-source install_project function accepts an explicit separate existing project path and confirmation callback; it creates only a new skill directory, rejects existing path/symlink and rechecks source/destination. It does not modify global settings, run scripts, call a host, or delete data on partial failure. Actual placement is not host discovery. Do not install an arbitrary archive through this function.
 
-For ChatGPT and Claude/WorkBuddy use native upload only when the UI actually offers it, after inspecting the archive. Scan/review or entitlement restrictions may prevent use. If not offered, use manual file kit or START-TEXT.md, never tell users to buy an account/API. No plan-specific compatibility is claimed. For all hosts choose language before tools; verify file read/write, script, download, network and MCP separately. Native forms require actual observed capability; no inference from host name. No automatic repository access or upload.
+For ChatGPT and Claude/WorkBuddy use native upload only when the UI actually offers it, after inspecting the archive. ChatGPT's documented native Skills availability is limited to eligible Business, Enterprise, Healthcare and Edu workspaces, depending on workspace settings and product availability. Do not assume Free, Go, Plus or Pro native Skills availability from this route. Manual file/text remains separate. The WorkBuddy Enterprise manual confirms local skill-package upload but does not specify a reliable archive schema or consumer marketplace requirements. To stage a reviewed folder, use python packaging/build_host_kit.py HOST /selected/existing/staging-folder --mode stage-upload and explicitly confirm INSTALL. If the actual provider picker accepts a folder, select the named folder; if it accepts a ZIP use the candidate and record the actual result. A staged folder is not an upload. Never add marketplace metadata based on guesswork. Scan/review or entitlement restrictions may prevent use. If not offered, use manual file kit or START-TEXT.md, never tell users to buy an account/API. No plan-specific compatibility is claimed. For all hosts choose language before tools; verify file read/write, script, download, network and MCP separately. Native forms require actual observed capability; no inference from host name. No automatic repository access or upload.
 
 ## Repeatable host acceptance (P04-T011/P09)
 
