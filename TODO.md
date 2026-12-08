@@ -16,14 +16,14 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 
 ## 最新工程進度總覽（每輪依固定 ID 重新計算）
 
-**54/115（46.96%）**。本輪新增驗收 P03-T003、P03-T004、P03-T005、P03-T006、P03-T007，P03 工程 7/13。
+**59/115（51.30%）**。本輪新增驗收 P03-T008、P03-T009、P03-T010、P03-T011、P03-T012，P03 工程 12/13。
 
 | Phase | 工程 | 已完成／總數 | 完成率 |
 |---|---|---:|---:|
 | P00 | 通用啟動 | 10/10 | 100.00% |
 | P01 | 共用核心 | 14/14 | 100.00% |
 | P02 | 跨 AI 交接 | 11/11 | 100.00% |
-| P03 | 多介面 | 7/13 | 53.85% |
+| P03 | 多介面 | 12/13 | 92.31% |
 | P04 | 宿主適配 | 1/11 | 9.09% |
 | P05 | 商機探索 | 6/11 | 54.55% |
 | P06 | 商品生產 | 3/11 | 27.27% |
@@ -119,6 +119,8 @@ P03 shared list/next and AI Native entry: [targeted evidence](docs/evidence/P03-
 
 P03 first workbench batch: [CLI aliases, typed local forms and desktop regression](docs/evidence/P03-workbench.md). T003/T004/T005/T006/T007 accepted at shared-interface scope: 9 new tests, 499 Python, 14 Chromium groups, 6 clean install environments. Thirteen independent module selections route to 8 operation groups without creating a production job; adaptation is explicitly PLAN_ONLY, research and tests retain their evidence statuses, release remains gated. Actual domain services P05–P08, host adaptation P04, remaining native/forms/modes/JSON-YAML/ledger/i18n interface tasks and Owner P09 remain required. Tk desktop does not expose an HTTP listener; local request/path protections verified, not a complete security audit. No extra ID counted for existing product-positioning specifications.
 
+P03 second interface batch: [Native forms, independent sessions, bounded JSON/YAML and shared ledger](docs/evidence/P03-interface-sessions.md), [interface contract](docs/INTERFACES.md). T008/T009/T010/T011/T012 accepted for implemented shared interface scope; 512 Python, 15 Chromium groups, six clean installed environments with 9 transfer + 12 headless interface tests each. The installed matrix deliberately skips one Tk test per environment; the actual Tk widget test passed in core CI. Fifteen module menus/optional question labels; natural-language free-form interpretation is host-side, not a general NLP parser. Batch uses documented restricted YAML mapping and JSON, read-only domain operations only; protected writes are individually confirmed through existing core gates. Independent session history is local and not evidence of external AI execution. Optional offline HTML displays an explicitly loaded historical ledger snapshot, not live state. Full UI translation, actual RTL/touch usability, supported third-party hosts, real market/product workflows and Owner acceptance remain T013/P04–P09. No new phase or task IDs. Next T013 then P04.
+
 ## P03 | Multi-Interface
 
 - [x] P03-T001 CLI 套件及 srf／snowrealm-skill-fac 入口
@@ -128,11 +130,11 @@ P03 first workbench batch: [CLI aliases, typed local forms and desktop regressio
 - [x] P03-T005 本地 GUI 工作台、環境設定、任務總覽；選用 HTML 的手機 responsive 工程測試；Owner 設備操作集中 P09-T003/T010
 - [x] P03-T006 GUI 商機、企劃、開發、測試、交接、發行
 - [x] P03-T007 本地 GUI 安全：loopback、請求驗證及路徑權限
-- [ ] P03-T008 AI Native 主 Skill 及自然語言操作；母語 AI Native；可直接選擇獨立模組，不重複新手教學
-- [ ] P03-T009 共用表單 Schema、原生選項及文字降級（含選擇及匯入參考文件）；語言資源及文字選項；能力、興趣、素材可不知道／沒有／跳過
-- [ ] P03-T010 新手、專業、自主及設定檔模式；獨立模組結束、保存、繼續或換模組，不自動生產
-- [ ] P03-T011 JSON/YAML 批次設定及驗證
-- [ ] P03-T012 所有介面呈現同一待辦、證據及進度
+- [x] P03-T008 AI Native 主 Skill 及自然語言操作；母語 AI Native；可直接選擇獨立模組，不重複新手教學
+- [x] P03-T009 共用表單 Schema、原生選項及文字降級（含選擇及匯入參考文件）；語言資源及文字選項；能力、興趣、素材可不知道／沒有／跳過
+- [x] P03-T010 新手、專業、自主及設定檔模式；獨立模組結束、保存、繼續或換模組，不自動生產
+- [x] P03-T011 JSON/YAML 批次設定及驗證
+- [x] P03-T012 所有介面呈現同一待辦、證據及進度
 - [ ] P03-T013 介面一致性、各語言、RTL、手機易用性工程測試及新手驗收案例；真人新手與 Owner 使用體驗集中 P09-T003/T010/T012
 
 ## P04 | Platform Adaptation

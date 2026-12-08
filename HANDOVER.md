@@ -1,6 +1,18 @@
 # SnowRealm Skill Factory | 專案接手手冊
 
-## 2026-12-08 P03 多介面第一批驗收（最新）
+## 2026-12-08 P03 多介面第二批驗收（最新）
+
+基準 main b0e3b39df0b88bc6e3a6b40f7ad8b3c85f24fcf7；已驗收程式 1f026f7463c618a2090b3f39c7870898e7c7108a。本輪完成 P03-T008、P03-T009、P03-T010、P03-T011、P03-T012，P03 12/13，正式 59/115（51.30%）：P00 10/10、P01 14/14、P02 11/11、P03 12/13、P04 1/11、P05 6/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。
+
+T008/T009：AI Native 主 Skill 按需載入 INTERFACES.md；先確認語言，15 語系模組、選填問題及答案資源，阿拉伯文 direction=rtl。受限確定性意圖入口接受明確模組 ID、各語系名稱及部分短句；任意自然語言由實際 AI 宿主理解後提議/確認，不宣稱一般 NLP 模型。native_entry 只由可信探測 VERIFIED 決定 native_forms，REPORTED 降級為文字。form-schema 及 form-run 重用 CLI parser、typed fields、參考 MD intake；明確操作確認，原核心授權與個別確認不繞過。零專長可 UNKNOWN/NONE/SKIPPED/SELF_REPORTED，不捏造能力。完整 i18n、實際 RTL 顯示、真人新手與外部 AI 帳號驗收仍 T013/P04/P09。
+
+T010：guided/expert/auto 模式；ModuleSessions 與商品 job 分離，實際唯讀服務結果保存，SAVE/CONTINUE/CHOOSE_MODULE/END 及 revision 防陳舊、重開、跨模組歷史；無自動生產或發布。自主模式只改引導，不自動花費或授權。protected writes 透過 form-run 或既有 CLI 個別確認；獨立商品/市場服務仍按 P05–P08 完整實作及驗收。T011：Professional batch entitlement，JSON 與明確文件化受限 YAML block 格式（不是通用 YAML），所有操作先驗證、plan hash、確認後重讀並重驗授權；只執行唯讀 domain 操作及預覽，遇錯停止並報未執行項；非原子批次交易。拒絕遞迴、未知欄位、危險 YAML constructor/alias/重複欄位及 mutation。T012：job.ledger 共用同一鎖定 lifecycle/planning snapshot、tasks/evidence references/checklist/progress。CLI、Tk、Native/form 與批次同源；離線 HTML 新增明確選取 core ledger JSON 檢視，歷史未驗證、無網路/上傳/執行或授權。不能當作即時同步或獨立證據。
+
+CI：[run 48061731478](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48061731478) SUCCESS，512 Python OK（17.392s）、15 Chromium PASS（含實際核心 ledger JSON 顯示、inert evidence 及偽造 authority 拒絕）、178-file public gate 零 findings、compileall/Ruff 選定重大錯誤、HTTPS/MCP/public GitHub GET VERIFIED。實際 Tk 模組 session 表單測試成功；可信 forms 探測測試為 QA callback，不是外部宿主驗收。[run 48061731415](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48061731415) 六組 clean installed runtime SUCCESS；每組九項 transfer + 十二項 headless interface 測試成功，一項需要 display 的 Tk 測試各自明確 skip，另由 core CI 的 Xvfb 實測通過。付費服務入口矩陣擴至 38 個，含新 batch 服務；13 個新 Python 測試方法。初始兩輪因 SKILL.md 6313 bytes 超過原 6144-byte ECO 閘門失敗，移入按需文件後主檔 6034 bytes，保留原標準。詳 [P03-interface-sessions.md](docs/evidence/P03-interface-sessions.md)。
+
+下一批 P03-T013 完整語系/RTL/手機及跨介面工程驗收，並依原順序接續 P04 可獨立驗收之宿主適配。第三方實際安裝/觸發、Owner 帳號/設備、真人新手、正式安全與商用驗收仍原 ID；不能以可用 core 的 synthetic QA 假報。P05 零專長能力矩陣及真實市場研究、P06–P08 實際商品服務照原規格，不新增 Phase、網站、金流或行銷素材。每輪目標 4–5 項，以實際驗收為準。
+
+## 2026-12-08 P03 多介面第一批驗收
 
 基準 main dfa001f3dd77634d0a1384b8a8f5aebf0d5f7acb；已驗收程式 ca49dacb2d7b444dde169cdaf136146b16ed51c6。本輪完成 P03-T003、P03-T004、P03-T005、P03-T006、P03-T007，P03 7/13，正式 54/115（46.96%）：P00 10/10、P01 14/14、P02 11/11、P03 7/13、P04 1/11、P05 6/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。已再次查核 Owner 的產品定位及獨立模組規格，原 [PRODUCT-MODULES.md](docs/PRODUCT-MODULES.md)、PRODUCT-CONTRACT、TODO 與原有 13 模組路由已涵蓋，不重複規格或 Phase。核心路由、授權、狀態、證據仍同源。
 
@@ -86,9 +98,9 @@ GitHub Actions [run 48008802396](https://github.com/luffysky/snowrealm-skill-fac
 
 - Repo: `luffysky/snowrealm-skill-factory`, branch `main`.
 - 以 GitHub 最新 HEAD、TODO.md 和實際程式為準。本文件不是授權或驗收證據，也可能落後於後續提交。不要假設新對話可以讀到舊工作區或記住完整歷史。
-- 本次工程基準為 dfa001f3dd77634d0a1384b8a8f5aebf0d5f7acb；P03 已驗收程式 ca49dacb2d7b444dde169cdaf136146b16ed51c6，實際 HEAD 以 GitHub 為準。
-- 正式工程：54/115（46.96%）。P00 10/10、P01 14/14、P02 11/11、P03 7/13、P04 1/11、P05 6/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。
-- 最新已確認遠端驗證：499 Python、14 Chromium、174-file public gate、Ruff 選定檢查、六組安裝與交接 smoke、HTTPS/MCP/public GitHub GET。證據 docs/evidence/P03-workbench.md。
+- 本次工程基準為 b0e3b39df0b88bc6e3a6b40f7ad8b3c85f24fcf7；P03 第二批已驗收程式 1f026f7463c618a2090b3f39c7870898e7c7108a，實際 HEAD 以 GitHub 為準。
+- 正式工程：59/115（51.30%）。P00 10/10、P01 14/14、P02 11/11、P03 12/13、P04 1/11、P05 6/11、P06 3/11、P07 2/12、P08 0/10、P09 0/12。
+- 最新已確認遠端驗證：512 Python、15 Chromium、178-file public gate、Ruff 選定檢查、六組安裝及交接/介面測試、HTTPS/MCP/public GitHub GET。證據 docs/evidence/P03-interface-sessions.md。
 
 ## 使用者已確定的方向
 
@@ -113,9 +125,9 @@ GitHub Actions [run 48008802396](https://github.com/luffysky/snowrealm-skill-fac
 
 ## 下一批工作（以 TODO 為準）
 
-1. P00/P01/P02 工程已結案；P03 7/13，下一批優先 T008/T009/T010/T011/T012，完整介面一致性、語系/RTL/手機工程驗收 T013。
-2. P04–P08 依原定 ID，落實獨立模組的實際服務、零專長探索、能力需求矩陣、商業決策及各驗收。P09 實際 Owner 帳號/實機/正式金鑰/完整商用批准。
-3. 每輪目標 4–5 項，實際通過才勾選；更新 TODO、HANDOVER、測試及 GitHub。不得新增 Phase、網站、金流或虛報。
+1. P00/P01/P02 工程已結案；P03 12/13，先完成 T013 全介面一致性、15 語系、RTL/手機易用性工程驗收，再按依賴合批 P04。
+2. P04–P08 依原 ID，落實獨立模組實際服務、零專長探索、能力矩陣及真實商業決策；P09 實際 Owner 帳號/實機/正式金鑰/人工批准。
+3. 每輪目標 4–5 項實際驗收，更新 TODO、HANDOVER、測試與 GitHub，不重做、不新增網站、金流或 Phase。
 
 ## 新對話可貼的指令
 
