@@ -1,5 +1,6 @@
 """Host-independent onboarding. Reports are not authorization."""
 from .onboarding import route, STATUSES
+from .locales import resource_language
 
 CAPABILITIES = frozenset({"host_ai","network","archive_download","mcp","github_write",
                          "native_forms","gui","cli","config","workspace_read",
@@ -33,8 +34,7 @@ def negotiate(reports=None, *, verified_probes=None):
 def first_run(capabilities, *, idea=None, preference="auto", github_opt_in=False,
               language="zh-TW"):
     """Return a beginner-friendly plan; no installation or external action."""
-    if language not in ("zh-TW","zh-CN","en"):
-        raise ValueError("unsupported language")
+    message_language = resource_language(language)
     if type(github_opt_in) is not bool:
         raise ValueError("GitHub consent must be boolean")
     if set(capabilities)-CAPABILITIES:
@@ -49,7 +49,7 @@ def first_run(capabilities, *, idea=None, preference="auto", github_opt_in=False
                 "仅提供文字交接，不宣称已生成文件", "程序测试尚未执行"),
       "en": ("Explore product ideas", "Plan the requested product", "Provide market sources; live research is unverified",
              "Text handover only; no file creation claimed", "Script tests not run")
-    }[language]
+    }[message_language]
     has_idea = isinstance(idea,str) and bool(idea.strip())
     limitations=[]
     if not plan["can_research_live"]: limitations.append(labels[2])
@@ -59,5 +59,6 @@ def first_run(capabilities, *, idea=None, preference="auto", github_opt_in=False
             "idea":idea.strip() if has_idea else None,
             "next_action":labels[1] if has_idea else labels[0],
             "limitations":limitations,"requires_installation":False,
-            "approval_required_before_production":not has_idea,
+            "approval_required_before_production":True,
+            "language":language,"message_language":message_language,
             "interaction":"native_forms" if capabilities.get("native_forms")=="VERIFIED" else "text"}
