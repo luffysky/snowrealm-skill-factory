@@ -12,6 +12,20 @@ from .bootstrap import initialize, setup, load_preferences, preferences
 from . import licensing
 
 
+def _finish(root, command, result, *, logged=False, emit=True):
+    """One redacted event per parsed command, retaining existing response shapes."""
+    ok=result.get('ok') is not False
+    if root is not None and not logged:
+        code=(result.get('error') or {}).get('code') if not ok else None
+        if not ok and code is None: code='CHECK_FAILED'
+        try:
+            AuditStore(root/'logs').append_command(command,ok,code)
+        except (OSError,ValueError,sqlite3.Error):
+            result={**result,'audit_warning':'AUDIT_WRITE_FAILED'}
+    if emit: print(json.dumps(result,ensure_ascii=False,indent=2))
+    return 0 if ok else 1
+
+
 def main(argv=None, *, confirm=None):
     p=argparse.ArgumentParser(prog='srf')
     p.add_argument('--workspace',type=Path,required=True)
@@ -32,6 +46,7 @@ def main(argv=None, *, confirm=None):
     sub.add_parser('entitlements')
     sub.add_parser('gui')
     sub.add_parser('list')
+    q=sub.add_parser('audit-log'); q.add_argument('--limit',type=int,default=100)
     q=sub.add_parser('catalog-list'); q.add_argument('--job')
     q=sub.add_parser('feedback-list'); q.add_argument('job')
     q=sub.add_parser('feedback-add'); q.add_argument('job'); q.add_argument('version'); q.add_argument('category',choices=['bug','feature','documentation','compatibility','other']); q.add_argument('detail')
@@ -96,12 +111,14 @@ def main(argv=None, *, confirm=None):
         if name in ('approve','start','resume','revise'): q.add_argument('--scope',required=True)
         if name in ('pause','cancel','block','submit-review'): q.add_argument('--reason',required=True)
     a=p.parse_args(argv)
+    root=None; logged=False
     try:
         root=a.workspace.resolve();root.mkdir(parents=True,exist_ok=True)
         if a.cmd=='gui':
             from .gui import launch
-            launch(root,a.license); return 0
-        if a.cmd in ('doctor','env'): result=setup(root,load_preferences(root/'profiles/preferences.json'))
+            launch(root,a.license); return _finish(root,a.cmd,{'ok':True},emit=False)
+        if a.cmd=='audit-log': result={'events':AuditStore(root/'logs').recent(a.limit),'authority':'LOCAL_HISTORY_ONLY'}
+        elif a.cmd in ('doctor','env'): result=setup(root,load_preferences(root/'profiles/preferences.json'))
         elif a.cmd=='language-options':
             from .locales import selector
             result=selector(a.hint)
@@ -133,8 +150,7 @@ def main(argv=None, *, confirm=None):
                 result=inventory(service) if a.cmd=='list' else next_action(service,a.job)
             elif a.cmd in ('catalog-list','feedback-list','feedback-add','feedback-transition','repair-brief'):
                 from .catalog import Catalog
-                catalog=Catalog(root)
-                licensing.require('status' if a.cmd in ('catalog-list','feedback-list') else 'record',a.license)
+                catalog=Catalog(root,a.license)
                 if a.cmd=='catalog-list': result=catalog.releases(a.job)
                 elif a.cmd=='feedback-list': result=catalog.feedback(a.job)
                 elif a.cmd=='feedback-add': result=catalog.add_feedback(a.job,a.version,a.category,a.detail)
@@ -317,8 +333,18 @@ def main(argv=None, *, confirm=None):
                 if a.cmd in ('pause','cancel','block','submit-review'): req.update(expected_revision=a.revision,reason=a.reason)
                 if a.cmd in ('start','resume','revise'): req.update(expected_revision=a.revision,expected_scope=a.scope)
                 result=dispatch_logged(service,req,AuditStore(root/'logs'),authorize=lambda op,job:job==a.job,license_path=a.license)
-        print(json.dumps(result,ensure_ascii=False,indent=2));return 1 if result.get('ok') is False else 0
-    except (ValueError,OSError,KeyError,TypeError,sqlite3.Error):
-        print(json.dumps({'ok':False,'error':{'code':'LOCAL_OPERATION_FAILED'}}));return 1
+                logged=True
+        return _finish(root,a.cmd,result,logged=logged)
+    except PermissionError:
+        code='FORBIDDEN'
+    except FileNotFoundError:
+        code='NOT_FOUND'
+    except (ValueError,KeyError,TypeError):
+        code='INVALID_OR_CONFLICT'
+    except (OSError,sqlite3.Error):
+        code='IO_ERROR'
+    except Exception:
+        code='INTERNAL_ERROR'
+    return _finish(root,a.cmd,{'ok':False,'error':{'code':code}},logged=logged)
 
 if __name__=='__main__': raise SystemExit(main())

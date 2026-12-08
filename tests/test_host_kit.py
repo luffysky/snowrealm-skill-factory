@@ -28,6 +28,7 @@ class HostKitTests(unittest.TestCase):
             self.assertEqual(set(archive.namelist()), set(m['files']) | {'manifest.json'})
             self.assertIn('SKILL.md', m['files'])
             self.assertIn('src/snowrealm_factory/core_cli.py', m['files'])
+            self.assertIn('packaging/requirements-runtime-linux-py313.lock', m['files'])
             for n, entry in m['files'].items():
                 self.assertEqual(hashlib.sha256(archive.read(n)).hexdigest(), entry['sha256'])
             self.assertFalse(any(n.endswith('.pem') or n.startswith(('owner-tools/', 'tests/', 'docs/evidence/')) for n in m['files']))

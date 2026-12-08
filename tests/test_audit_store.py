@@ -30,3 +30,19 @@ class AuditTests(unittest.TestCase):
         r=dispatch_logged(self.s,self.req('job.pause',expected_revision=1,reason='wait'),Broken(),authorize=lambda *a:True)
         self.assertTrue(r['ok']); self.assertEqual(r['audit_warning'],'AUDIT_WRITE_FAILED')
         self.assertEqual(self.s.store.read('a')['status'],'PAUSED')
+
+    def test_command_event_redaction_and_shape(self):
+        self.audit.append_command('feedback-add',False,'FORBIDDEN')
+        row=self.audit.recent()[0]
+        self.assertEqual(set(row),{'timestamp','operation','ok','error_code'})
+        self.assertEqual(row['operation'],'cli.feedback-add')
+        self.assertFalse(row['ok'])
+        with self.assertRaises(ValueError):self.audit.append_command('bad/path',True)
+        with self.assertRaises(ValueError):self.audit.append_command('init',False,'private-token')
+
+    def test_unsafe_audit_path_after_operation(self):
+        class Broken:
+            def append(self,r): raise ValueError('unsafe audit path')
+        r=dispatch_logged(self.s,self.req('job.pause',expected_revision=1,reason='wait'),Broken(),authorize=lambda *a:True)
+        self.assertTrue(r['ok']);self.assertEqual(r['audit_warning'],'AUDIT_WRITE_FAILED')
+        self.assertEqual(self.s.store.read('a')['status'],'PAUSED')

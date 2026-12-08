@@ -196,7 +196,7 @@ def release(service, job, version, inventory, envelope, key_path, fingerprint, o
     # packaging failure or remove an approved archive.
     from .catalog import Catalog
     try:
-        result['catalog_receipt'] = Catalog(service.store.root.parent).record_release(
+        result['catalog_receipt'] = Catalog(service.store.root.parent,license_path).record_release(
             job, version, result['archive_sha256'], expected_sha256, output)
         result['catalog_status'] = 'RECORDED'
     except (OSError, ValueError, sqlite3.Error):

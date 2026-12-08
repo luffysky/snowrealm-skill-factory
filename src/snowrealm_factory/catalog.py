@@ -7,6 +7,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from datetime import datetime, timezone
 import uuid
+from . import licensing
 
 SHA = re.compile(r'[a-f0-9]{64}')
 JOB = re.compile(r'[A-Za-z0-9][A-Za-z0-9_-]{0,79}')
@@ -30,7 +31,8 @@ def _now():
 
 
 class Catalog:
-    def __init__(self, workspace):
+    def __init__(self, workspace, license_path=None):
+        self.license_path = license_path
         self.path = Path(workspace).resolve() / 'product-catalog.sqlite3'
 
     @contextmanager
@@ -57,6 +59,7 @@ class Catalog:
 
     def record_release(self, job, version, archive_sha256, review_sha256, archive):
         """Called after successful local release; historical, not a transferable credential."""
+        licensing.require('package', self.license_path)
         _match(job, JOB); _match(version, VERSION)
         _match(archive_sha256, SHA); _match(review_sha256, SHA)
         path = Path(archive)
@@ -84,6 +87,7 @@ class Catalog:
             return {'releases':[dict(r) for r in rows], 'authority':'LOCAL_HISTORY_ONLY'}
 
     def add_feedback(self, job, version, category, detail):
+        licensing.require('record', self.license_path)
         _match(job, JOB); _match(version, VERSION); detail=_text(detail)
         if category not in ('bug','feature','documentation','compatibility','other'):
             raise ValueError('invalid feedback category')
@@ -101,6 +105,7 @@ class Catalog:
             return {'feedback':[dict(r) for r in rows]}
 
     def transition(self, identifier, status, *, expected_revision, note):
+        licensing.require('record', self.license_path)
         _match(identifier,re.compile(r'[a-f0-9]{32}')); note=_text(note)
         if type(expected_revision) is not int or expected_revision<0:
             raise ValueError('invalid feedback revision')
@@ -114,6 +119,7 @@ class Catalog:
             return dict(db.execute('SELECT * FROM feedback WHERE id=?',(identifier,)).fetchone())
 
     def repair_brief(self, job, version):
+        licensing.require('record', self.license_path)
         _match(job, JOB); _match(version, VERSION)
         with self._db() as db:
             if not db.execute('SELECT 1 FROM releases WHERE job=? AND version=?',(job,version)).fetchone():

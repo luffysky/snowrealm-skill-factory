@@ -2,12 +2,14 @@ import hashlib
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from snowrealm_factory.catalog import Catalog
 
 
 class CatalogTests(unittest.TestCase):
     def setUp(self):
         t=tempfile.TemporaryDirectory();self.addCleanup(t.cleanup);self.root=Path(t.name)
+        entitlement=patch('snowrealm_factory.licensing.require');entitlement.start();self.addCleanup(entitlement.stop)
         self.c=Catalog(self.root);self.archive=self.root/'a-RELEASE.zip';self.archive.write_bytes(b'synthetic archive fixture')
         self.sha=hashlib.sha256(self.archive.read_bytes()).hexdigest()
     def save(self,version='1.0.0',review='a'*64):
