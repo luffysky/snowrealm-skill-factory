@@ -16,7 +16,7 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 
 ## 最新工程進度總覽（每輪依固定 ID 重新計算）
 
-**80/115（69.57%）**。本輪新增驗收 P06-T001、P06-T004、P06-T005、P06-T006、P06-T007，P06 8/11。P00–P05 工程結案；P06-T009/T010/T011 仍未完成。所有實際 Owner、商用發行、專業/獨立評審及產品完整三語驗收保持原有要求。
+**84/115（73.04%）**。本輪完成 P06-T009、P06-T010、P06-T011、P07-T001，P06 11/11 工程結案，P07 3/12。P00–P06 工程結案；正式商用、獨立評審、真人/實機與真實商品驗收仍按原 P07–P09 ID，不因工程驗收而取消。
 
 | Phase | 工程 | 已完成／總數 | 完成率 |
 |---|---|---:|---:|
@@ -26,8 +26,8 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 | P03 | 多介面 | 13/13 | 100.00% |
 | P04 | 宿主適配 | 11/11 | 100.00% |
 | P05 | 商機探索 | 11/11 | 100.00% |
-| P06 | 商品生產 | 8/11 | 72.73% |
-| P07 | 品質實驗室 | 2/12 | 16.67% |
+| P06 | 商品生產 | 11/11 | 100.00% |
+| P07 | 品質實驗室 | 3/12 | 25.00% |
 | P08 | 商業交付 | 0/10 | 0.00% |
 | P09 | 正式商用驗收 | 0/12 | 0.00% |
 
@@ -189,6 +189,8 @@ Approved examples and pre-artifact evidence flow: [384-test engineering evidence
 
 P06 first extended product engineering acceptance: [engineering contract](docs/ENGINEERING-CONTRACT.md), [evidence](docs/evidence/P06-engineering-contract.md). T001/T004/T005/T006/T007 accepted for scope-bound PRD/amendment, architecture and nine-dimensional capability gates, source/hash/rights and readiness observations, deterministic SKILL/workflow generation, authored script/template/resource/schema inventory and independent synthetic script execution. Local actual public-document reference notes and six-case draft/SAHP QA passed; eight new engineering test methods passed in five clean installed environments. Latest Python regression and static gate completed successfully; remote Chromium install still running and macOS queued at record time. Actual local Chromium 16 groups passed on same product code 850b259; subsequent changes were test-only. Declared rights, actual tool and independent professional/semantic checks are NOT_RUN, not certified by generator. P06-T009/T010/T011 remain open for product modes, three-language/standalone operation and full end-to-end originality/transfer acceptance; no automatic commercial product/release. Legacy plans explicitly LEGACY_UNASSESSED. Next these three P06 tasks, then independently applicable P07 tasks.
 
+P06 closeout supersedes prior open T009/T010/T011: [PRODUCT-MODES](docs/PRODUCT-MODES.md), [actual QA evidence](docs/evidence/P06-P07-structural-closeout.md). All five mode planning routes, batch fail-stop, external source inventory and same-job version baseline/delta gates, explicit three-language product prose, 27-file synthetic product, six actual standalone script cases, source-linked actual defect/retest and SAHP recovery, per-file provenance/hash comparison. Independent originality/rights/model/Owner acceptance not verified. Prior affected v1 drafts had unquoted YAML colon; immutable historical bytes retained, rebuild new version required for new static gate. Core 563 tests, 16 Chromium groups, 208-file gate. Matrix 5/6 SUCCESS; install (macos-latest, 3.12) (queued/unconfirmed); previous modes-only 13f90b eight targeted tests in six clean runtime environments SUCCESS. P06 11/11 engineering accepted.
+
 - [x] P06-T001 商品 PRD、定位、功能及驗收規格（含既有 MD 匯入、需求追溯、衝突及變更管理）
 - [x] P06-T002 按需求生成商品專屬 Phase 與完整待辦
 - [x] P06-T003 先定義測試案例與預期輸出
@@ -197,9 +199,9 @@ P06 first extended product engineering acceptance: [engineering contract](docs/E
 - [x] P06-T006 核心 SKILL.md 與工作流程
 - [x] P06-T007 必要腳本、模板、資源及資料 Schema
 - [x] P06-T008 示範資料及正常異常案例
-- [ ] P06-T009 Create、Batch、Convert、Upgrade、Repair 模式
-- [ ] P06-T010 商品獨立運行及三語資源；商品語言獨立
-- [ ] P06-T011 任務交接、原創性及可用環境的實際商品開發工程驗收；Owner 端完整商品操作驗收集中 P09-T007/T008
+- [x] P06-T009 Create、Batch、Convert、Upgrade、Repair 模式
+- [x] P06-T010 商品獨立運行及三語資源；商品語言獨立
+- [x] P06-T011 任務交接、原創性及可用環境的實際商品開發工程驗收；Owner 端完整商品操作驗收集中 P09-T007/T008
 
 Static inspection, scope v2 and manual version-bound evidence: [workflow](docs/QUALITY-LAB.md), [local regression](docs/evidence/P07-quality-local.md). T001/T002/T009/T010 partially implemented; dynamic tests and independent acceptance open.
 
@@ -213,7 +215,9 @@ Mandatory approved-case readiness at local release: [415-test evidence](docs/evi
 
 ## P07 | Quality Laboratory
 
-- [ ] P07-T001 結構、metadata、引用、依賴及程式碼驗證
+P07-T001 engineering acceptance: [structural verification](docs/evidence/P06-P07-structural-closeout.md). Supported safe subset of Agent Skills frontmatter, stable identity, bounded manifest and duplicate-key rejection, actual local reference checks, Python AST + bytecode compilation without execution, direct import declarations, strict JSON and local Draft 2020-12 schema. No complete YAML/runtime/import-graph/semantic/rights certification; subsequent P07 testing and independent review remain open. Core and targeted tests passed. P07 3/12.
+
+- [x] P07-T001 結構、metadata、引用、依賴及程式碼驗證
 - [ ] P07-T002 單元、整合、異常及邊界測試
 - [ ] P07-T003 觸發與真實任務測試（可用宿主先執行；Owner 宿主操作集中 P09-T005/T009）
 - [ ] P07-T004 同模型同工具 A/B 與重複試驗（可用模型先實測；需 Owner 帳號的實測集中 P09-T009）

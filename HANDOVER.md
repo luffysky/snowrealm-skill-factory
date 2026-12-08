@@ -1,6 +1,20 @@
 # SnowRealm Skill Factory | 專案接手手冊
 
-## 2026-12-08 P06 商品生產第一批（最新）
+## 2026-12-08 P06 收尾及 P07 結構驗收（最新）
+
+基準 main 28e1f5a9bdd10170989473f5551ed1ad4b6f618a；已驗收程式 7094d4fa56f3eb52f2df57f80c65860ff578da29。本輪完成 P06-T009、P06-T010、P06-T011、P07-T001，P06 11/11、P07 3/12；總進度 84/115（73.04%）：P00 10/10、P01 14/14、P02 11/11、P03 13/13、P04 11/11、P05 11/11、P06 11/11、P07 3/12、P08 0/10、P09 0/12。維持固定 115 ID；P00–P06 工程結案。P07–P09 實際功能、獨立評審、權利、專業/Owner、正式發行不得省略。
+
+T009：product-mode-preview/apply 支援 Create/Batch/Convert/Upgrade/Repair，明確版號、來源和範圍。v2 engineering 新增 lineage/provenance/localization。Create 單 job、Batch 2–16 個已建獨立 queued jobs，全部預覽、digest 確認/重驗授權，再逐 job 套用；遇錯 fail-stop，非交易，不自動 start。Convert 限明確選取的本地 UTF-8 source folder、SKILL.md、bounded known path/hash、來源權利聲明，不執行或複製任意來源，確認期間來源變動拒絕。Upgrade/Repair 同 job 的舊版 manifest 及 inventory hash、數字版本遞增、核准變更目標、拒非核准 authored change，變更後舊批准失效且保留歷史；Repair 必須有 MD 觀察缺陷引用及 hash。既有 scope/entitlement gate 和 raw artifact-write 同樣檢查 baseline/delta。v2 不可降版為 v1 或把已生產商品變成新的 Create/Batch/Convert 來逃避版本限制。CLI/GUI 共用表單。新付費入口負面矩陣 48。實際原創 QA bug：0.2.0 對空白輸入回 count=1（錯），匯入實測缺陷筆記、重新審查/批准、0.3.0 回 count=0（正確）；舊版仍回 1。Batch failure 注入測試驗證前一筆保留、失敗筆及未執行筆分別標示，無假稱交易。
+
+T010/T011：v2 要求 en/zh-TW/zh-CN 三語完整 product-specific authored prose，主語言與原核准規格完全相同，獨立於 Factory UI/research 語言。每語系 5 文件（instructions/guide/workflow/knowledge/dependencies），root 主語言，stable IDs/schema 不翻譯。每個 authored file origin/rights/source/terms、未知權利阻擋、第三方 notices 條件；product-originality 只做實際雜湊對照和聲明 provenance，不認定語義原創或商用權利。LICENSE/CHANGELOG 可由作者提供，不捏造法律條款。生成同原有 manifest/ECO 限制；腳本獨立不 import Factory；歷史版本保留。實際本地取自 CI artifact 16183900816（13f90b，206 paths/blob aggregate 050dc56c5d106441 核對相符），使用原創三語行計數器 QA 及臨時真實 Ed25519 fixture 授權，27 product files/28 ZIP entries、15 語系文件，6 個實際獨立 Python -I -B + JSON Schema 測試 [2,2,1,0,0,2] 完全 MATCH，internal marker 未進產品、SAHP restore hash MATCH 且 scope approval false。scope 44c0b89d5b85cdde06d03a1db7e6b57b5279620e3d8f48217ceaa0169efd9df4；manifest 09eef4f0fbede1a94da4e4a42f5f4e25021dcd2b73064dd638cf8ae4006e7e76；archive 57911de612102f52f44d443159391020be15f5bb4a2bfb2b723d9f2b06054d7e。非 Owner/真實商業選品或第三方真人語言/原創性審查。P09-T007/T008 真實商品完整操作保持。初版 v1 description 未加引號冒號導致新 YAML 靜態 gate FAIL（bfb126c），已修生成器、保留歷史 bytes、不修改現有版本，受影響舊草稿需新版本。這是實質相容性修正，非降低測試門檻。
+
+P07-T001：依 2026-12-08 讀取官方 https://agentskills.io/specification，static_contract supported safe subset，唯一 name/description、長度、metadata mapping、body、slug match、拒不支援 YAML 結構/experimental allowed-tools；相對 references 掃描、manifest strict JSON/entry shape、Python AST + compile（不執行）、direct import roots vs stdlib/local/declared dependencies、strict JSON duplicate keys、local-only JSON Schema 2020-12 validation。quality.inspect 檢查 baseline/delta，不把 malformed code PASS；靜態 gate 不證明真實依賴安裝、複雜 import graph、安全或功能。原始安全掃描和正式 release gate 保持。其他腳本語言仍需 language-specific review，不是全 YAML 標準相容認證。完整品質、實際輸出及獨立評審仍 P07。
+
+CI [48094414128](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48094414128) job 147576512535 SUCCESS，563 Python（21.223s，新增 11：8 mode/3 static）、16 Chromium PASS、208-file public gate zero findings、compileall/Ruff 選定重大檢查、HTTPS/MCP/public GitHub GET VERIFIED。最新 locked matrix [48094414105](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48094414105) 5/6 SUCCESS; install (macos-latest, 3.12) (queued/unconfirmed)；每組含原 transfer/interface/discovery/presentation/engineering 及新增 8 mode/3 static。較早 modes-only 13f90b [core 48093900783](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48093900783) SUCCESS、[matrix 48093900838](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48093900838) 六組 SUCCESS。舊 P06 第一批 48088818731/48088818686 最終 SUCCESS，前 main 28e1f5a core/host SUCCESS；不將早期矩陣冒充最新版。詳 [P06-P07-structural-closeout.md](docs/evidence/P06-P07-structural-closeout.md)。
+
+下一批 P07 剩餘 9 項：優先 T002/T006/T008/T009/T012 依實際依賴合批，然後實際 trigger/同模型同工具 benchmark/競品/獨立評審；可用環境先實測，缺外部真實模型及評審具體記錄，Owner 帳號、實機、最終批准在 P09。P08/P09 按原 ID，完整商用 v1.0。每輪 TODO/HANDOVER/測試/GitHub 更新，不新增 Phase、網站、金流或行銷素材。
+
+## 2026-12-08 P06 商品生產第一批
 
 基準 main ea1db8bf65ee8f6dc7a93f12768b17a8642080ab；程式及測試 9e4ae9fbd37b3a8e706be1d4bfcf92c7573f88de。本輪驗收 P06-T001、P06-T004、P06-T005、P06-T006、P06-T007，P06 8/11，總進度 80/115（69.57%）：P00 10/10、P01 14/14、P02 11/11、P03 13/13、P04 11/11、P05 11/11、P06 8/11、P07 2/12、P08 0/10、P09 0/12。P00–P05 不重做，P06-T009/T010/T011 仍 open；固定 115 IDs、不新增網站、金流或行銷素材。
 
@@ -172,9 +186,9 @@ GitHub Actions [run 48008802396](https://github.com/luffysky/snowrealm-skill-fac
 
 - Repo: `luffysky/snowrealm-skill-factory`, branch `main`.
 - 以 GitHub 最新 HEAD、TODO.md 和實際程式為準。本文件不是授權或驗收證據，也可能落後於後續提交。不要假設新對話可以讀到舊工作區或記住完整歷史。
-- 本次工程基準為 ea1db8bf65ee8f6dc7a93f12768b17a8642080ab；P06 第一批程式及測試 9e4ae9fbd37b3a8e706be1d4bfcf92c7573f88de，實際 HEAD 以 GitHub 為準。
-- 正式工程：80/115（69.57%）。P00 10/10、P01 14/14、P02 11/11、P03 13/13、P04 11/11、P05 11/11、P06 8/11、P07 2/12、P08 0/10、P09 0/12。
-- 最新已確認遠端驗證：P06 Python regression/static/HTTPS/MCP/GitHub read 步驟成功，五組新版安裝成功，macOS queued；最新遠端 Chromium 安裝中。本地同產品程式 16 Chromium、六例獨立商品 script/ZIP/SAHP。證據 docs/evidence/P06-engineering-contract.md。
+- 本次工程基準為 28e1f5a9bdd10170989473f5551ed1ad4b6f618a；P06/P07 已驗收程式 7094d4fa56f3eb52f2df57f80c65860ff578da29，實際 HEAD 以 GitHub 為準。
+- 正式工程：84/115（73.04%）。P00 10/10、P01 14/14、P02 11/11、P03 13/13、P04 11/11、P05 11/11、P06 11/11、P07 3/12、P08 0/10、P09 0/12。
+- 最新已確認遠端驗證：563 Python、16 Chromium、208-file public gate、Ruff、最新安裝 5/6 SUCCESS; install (macos-latest, 3.12) (queued/unconfirmed)；上一 modes-only 6/6；本地三語 27-file draft、6 實際 script、SAHP；實際缺陷修復 QA。證據 docs/evidence/P06-P07-structural-closeout.md。
 
 ## 使用者已確定的方向
 
@@ -199,9 +213,9 @@ GitHub Actions [run 48008802396](https://github.com/luffysky/snowrealm-skill-fac
 
 ## 下一批工作（以 TODO 為準）
 
-1. P00–P05 已結案；P06 8/11。優先 T009 模式、T010 獨立及三語、T011 完整工程及原創性驗收，必要時合批可獨立 P07 項，勿把 synthetic draft 寫成正式商品。
-2. P07/P08/P09 按原 ID；真人與專業獨立評審、權利、帳號/實機、商用手冊、實際首款商品、正式金鑰及 Owner 發行批准不可取消。
-3. 每輪目標 4–5 項，更新固定 115 TODO/HANDOVER/測試與 GitHub。不新增 Phase、網站、金流或行銷素材。
+1. P00–P06 工程結案；P07 3/12，優先依依賴完成 T002/T006/T008/T009/T012 中 4–5 項，實際功能與 benchmark/競品/獨立評審不以靜態取代。
+2. P08/P09 按固定 ID，合法權利、真人評審、真實商品、帳號/設備/實際模型、正式金鑰及批准仍需完成。缺少的模型/宿主具體保留 NOT_RUN。
+3. 每輪更新完整 TODO、HANDOVER、測試及 GitHub；不新增 Phase、網站、金流或行銷素材。
 
 ## 新對話可貼的指令
 
