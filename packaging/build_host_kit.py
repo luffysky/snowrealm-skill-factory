@@ -2,15 +2,22 @@
 import argparse
 import hashlib
 import json
+import os
+import shutil
+import tempfile
+import sys
 from pathlib import Path
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'src'))
+from snowrealm_factory.host_profiles import profile, NAME, PROJECT_DIRS, UPLOADS
+from snowrealm_factory.security_scan import CREDENTIAL
 HOSTS = frozenset('chatgpt codex claude claude-code workbuddy cursor gemini-cli opencode codebuddy deepseek openclaw antigravity copilot cline other'.split())
 DOCS = ('DELIVERY', 'FIRST-RUN', 'MOBILE-I18N', 'OPPORTUNITY-LAB', 'PRODUCT-CONTRACT',
-        'PRODUCT-ENGINEERING', 'PRODUCT-MODULES', 'INTERFACES', 'PRODUCT-LIFECYCLE', 'QUALITY-LAB', 'REFERENCE-INTAKE', 'SAHP', 'TOKEN-EFFICIENCY')
+        'PRODUCT-ENGINEERING', 'PRODUCT-MODULES', 'INTERFACES', 'HOST-DELIVERY', 'PRODUCT-LIFECYCLE', 'QUALITY-LAB', 'REFERENCE-INTAKE', 'SAHP', 'TOKEN-EFFICIENCY')
 MODULES = ('__init__ acceptance audit_store benchmark bootstrap browser_intake catalog change_impact checkpoints '
-           'contracts core_cli delivery economics github_handover gui host_adapter host_probes host_setup intake_service interaction '
+           'contracts core_cli delivery economics github_handover gui host_adapter host_profiles host_probes host_setup intake_service interaction '
            'job_state job_store licensing locales navigation onboarding operations opportunity planning_gate '
            'portable product_artifacts product_blueprint production_gate protocol quality quality_score reference_intake '
            'release research_store research_tools security_scan tasks text_handover workbench').split()
@@ -28,7 +35,8 @@ def _read(root, name):
         raw = f.read(1048577)
     if len(raw) > 1048576:
         raise ValueError('source exceeds limit')
-    raw.decode('utf-8')
+    text=raw.decode('utf-8')
+    if '\x00' in text or CREDENTIAL.search(text): raise ValueError('possible restricted source')
     return raw
 
 
@@ -36,7 +44,9 @@ def build(host, output, *, root=ROOT, mode='files'):
     if host not in HOSTS or mode not in ('files', 'text'):
         raise ValueError('unsupported host or mode')
     root = Path(root).resolve()
-    output = Path(output).resolve()
+    output = Path(output)
+    if output.is_symlink(): raise ValueError('unsafe output')
+    output=output.resolve()
     if output.is_relative_to(root) or not output.name.endswith('-DEVELOPMENT.zip'):
         raise ValueError('output must be external and labeled DEVELOPMENT')
     names = ['SKILL.md'] + ['docs/' + d + '.md' for d in DOCS]
@@ -51,6 +61,7 @@ def build(host, output, *, root=ROOT, mode='files'):
              'No license, issuer trust anchor, paid assets, customer data or release authorization is included. '
              'Use the available host file tools or the text fallback; do not run untrusted scripts automatically.\n')
     files['START.md'] = start.encode('utf-8')
+    files['host-profile.json']=json.dumps(profile(host),sort_keys=True,ensure_ascii=False,indent=2).encode('utf-8')
     if mode == 'text':
         files['START-TEXT.md'] = (start + '\nLoad only the current task resource separately; do not paste every document.\n\n' +
             '## Reference: SKILL.md\n\n' + files['SKILL.md'].decode('utf-8')).encode('utf-8')
@@ -71,10 +82,121 @@ def build(host, output, *, root=ROOT, mode='files'):
     return {**manifest, 'archive_sha256': hashlib.sha256(output.read_bytes()).hexdigest()}
 
 
+def _native_payload(host,root):
+    """Only known local skill resources. Never reads customer/workspace files."""
+    settings=profile(host)
+    if host not in PROJECT_DIRS and host not in UPLOADS:
+        raise ValueError('native format not documented; use files or text mode')
+    # For uploaded skills ship instructions and resources, without Python
+    # runtime. A user may separately choose the reviewed file kit.
+    names=['SKILL.md']+['docs/'+d+'.md' for d in DOCS]
+    if host in PROJECT_DIRS:
+        names+=['pyproject.toml','packaging/requirements-runtime.lock',
+                'packaging/requirements-build-backend.lock']+['src/snowrealm_factory/'+m+'.py' for m in MODULES]
+    files={name:_read(root,name) for name in names}
+    entry=files['SKILL.md'].decode()
+    if not entry.startswith('---\nname: '+NAME+'\n') or len(files['SKILL.md'])>6144:
+        raise ValueError('invalid or oversized common skill entry')
+    files['host-profile.json']=json.dumps(settings,sort_keys=True,ensure_ascii=False,indent=2).encode()
+    files['START.md']=(
+        '# Development skill — '+host+'\n\n'
+        'Review SKILL.md and docs/HOST-DELIVERY.md. Explicitly select a language and scope. '
+        'Installation, triggering and tool availability have not been verified for your account. '
+        'Do not assume script, network, file or paid API access. Do not publish this development package. '
+        'No production key, customer data, automatic hook, shell startup or upload instruction is included.\n'
+    ).encode()
+    files['manifest.json']=json.dumps({'protocol':'SRF-NATIVE-CANDIDATE/1','host':host,
+        'status':'DEVELOPMENT','host_acceptance':'NOT_RUN','release_authorized':False,
+        'files':{n:{'sha256':hashlib.sha256(b).hexdigest(),'bytes':len(b)} for n,b in sorted(files.items())}},
+        ensure_ascii=False,sort_keys=True,indent=2).encode()
+    return files
+
+
+def build_native(host,output,*,root=ROOT):
+    """Generate a deterministic host candidate, not a host installation."""
+    root=Path(root).resolve()
+    output=Path(output)
+    if output.is_symlink(): raise ValueError('unsafe output')
+    output=output.resolve()
+    if output.is_relative_to(root) or not output.name.endswith('-DEVELOPMENT.zip'):
+        raise ValueError('output must be external and labeled DEVELOPMENT')
+    files=_native_payload(host,root)
+    prefix=NAME+'/' if host=='claude' or host in PROJECT_DIRS else ''
+    with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
+        stage=Path(tmp)/'candidate.zip'
+        with zipfile.ZipFile(stage,'x',compression=zipfile.ZIP_STORED) as z:
+            for name,raw in sorted(files.items()): z.writestr(zipfile.ZipInfo(prefix+name),raw)
+        with zipfile.ZipFile(stage) as z:
+            if z.testzip() is not None or set(z.namelist())!={prefix+n for n in files}:
+                raise ValueError('candidate archive verification failed')
+            if any(z.read(prefix+n)!=raw for n,raw in files.items()):
+                raise ValueError('candidate bytes changed')
+        os.link(stage,output)
+    return {**profile(host),'status':'DEVELOPMENT','archive_sha256':hashlib.sha256(output.read_bytes()).hexdigest(),
+            'archive_layout':'NAMED_FOLDER' if prefix else 'ROOT_SKILL_CANDIDATE','release_authorized':False}
+
+
+def install_project(host,project,*,confirm,root=ROOT):
+    """Explicit create-only installation into a selected local project.
+
+    Generates from the trusted reviewed source, not an imported archive. This
+    verifies placement of files, not an actual agent discovery/trigger.
+    """
+    if host not in PROJECT_DIRS: raise ValueError('project installation unsupported')
+    original=Path(project)
+    if original.is_symlink() or not original.is_dir(): raise ValueError('select a real project directory')
+    project=original.resolve();root=Path(root).resolve()
+    if project==root or project.is_relative_to(root): raise ValueError('use a separate project')
+    parts=PROJECT_DIRS[host].split('/')+[NAME]
+    def checked():
+        path=project
+        if path.is_symlink() or not path.is_dir(): raise ValueError('project changed')
+        for part in parts:
+            path=path/part
+            if path.is_symlink() or (path.exists() and not path.is_dir()):
+                raise ValueError('unsafe installation path')
+        if path.exists(): raise FileExistsError('skill already installed; no overwrite')
+        return path
+    destination=checked()
+    files=_native_payload(host,root)
+    manifest_sha=hashlib.sha256(files['manifest.json']).hexdigest()
+    proposal={'host':host,'destination':str(destination),'manifest_sha256':manifest_sha,'create_only':True}
+    if not callable(confirm) or confirm(dict(proposal)) is not True: raise PermissionError('installation confirmation required')
+    if checked()!=destination or _native_payload(host,root)!=files: raise ValueError('installation source changed')
+    parent=destination.parent
+    parent.mkdir(parents=True,exist_ok=True)
+    # Cooperating installer lock; never delete existing skill directories.
+    lock=parent/('.'+NAME+'.install-lock')
+    fd=os.open(lock,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600)
+    try:
+        with tempfile.TemporaryDirectory(prefix='.srf-install-',dir=parent) as tmp:
+            stage=Path(tmp)/NAME;stage.mkdir()
+            for name,raw in files.items():
+                target=stage/name;target.parent.mkdir(parents=True,exist_ok=True)
+                target.write_bytes(raw)
+            if checked()!=destination: raise ValueError('destination changed')
+            # Reserve final directory atomically; move only own staged bytes.
+            destination.mkdir()
+            try:
+                for path in sorted(stage.iterdir()): shutil.move(str(path),str(destination/path.name))
+                if any((destination/n).read_bytes()!=raw for n,raw in files.items()):
+                    raise ValueError('installed bytes changed')
+            except BaseException:
+                # Keep partial directory for inspection; never erase another
+                # process's data or retry over a conflicting installation.
+                raise
+    finally:
+        os.close(fd)
+        lock.unlink(missing_ok=True)
+    return {**proposal,'status':'FILES_PLACED','host_acceptance':'NOT_RUN',
+            'installation_status':'FILES_PLACED','trigger_status':'NOT_RUN','release_authorized':False}
+
+
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('host', choices=sorted(HOSTS))
     p.add_argument('output', type=Path)
-    p.add_argument('--mode', choices=['files', 'text'], default='files')
+    p.add_argument('--mode', choices=['files', 'text','native'], default='files')
     args = p.parse_args()
-    print(json.dumps(build(args.host, args.output, mode=args.mode), ensure_ascii=False, indent=2))
+    result=build_native(args.host,args.output) if args.mode=='native' else build(args.host,args.output,mode=args.mode)
+    print(json.dumps(result,ensure_ascii=False,indent=2))

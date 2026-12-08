@@ -78,6 +78,9 @@ def _parser():
     q=command('module-status'); q.add_argument('session')
     q=command('module-action'); q.add_argument('session'); q.add_argument('action',choices=['END','SAVE','CONTINUE','CHOOSE_MODULE']); q.add_argument('--revision',type=int,required=True); q.add_argument('--module',choices=tuple(MODULE_ROUTES))
     q=command('module-run'); q.add_argument('session'); q.add_argument('file',type=Path); q.add_argument('--revision',type=int,required=True)
+    q=command('host-profile'); q.add_argument('host')
+    command('host-matrix')
+    q=command('host-text'); q.add_argument('--language'); q.add_argument('--hint'); q.add_argument('--message'); q.add_argument('--module',choices=tuple(MODULE_ROUTES)); q.add_argument('--interaction',choices=['guided','expert','auto'],default='guided')
     command('entitlements')
     command('gui')
     command('list')
@@ -173,6 +176,11 @@ def main(argv=None, *, confirm=None):
             result=selector(a.hint)
         elif a.cmd=='mode-route':
             result=task_route(a.idea,has_references=a.references,requested_mode=a.mode,requested_module=a.module)
+        elif a.cmd in ('host-profile','host-matrix','host-text'):
+            from .host_profiles import profile,compatibility,text_entry
+            if a.cmd=='host-profile': result=profile(a.host)
+            elif a.cmd=='host-matrix': result={'hosts':compatibility(),'host_acceptance':'NOT_RUN'}
+            else: result=text_entry(a.language,hint=a.hint,message=a.message,module=a.module,interaction=a.interaction)
         elif a.cmd=='adapt':
             licensing.require('adapt',a.license)
             from .host_adapter import launch
