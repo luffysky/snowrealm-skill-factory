@@ -29,6 +29,10 @@ on:
       - 'tests/test_production_modes.py'
       - 'src/snowrealm_factory/static_contract.py'
       - 'tests/test_static_contract.py'
+      - 'src/snowrealm_factory/test_capture.py'
+      - 'src/snowrealm_factory/rights_review.py'
+      - 'src/snowrealm_factory/release.py'
+      - 'tests/test_quality_capture.py'
       - 'pyproject.toml'
       - '.github/workflows/locked-runtime.yml'
   pull_request:
@@ -59,6 +63,10 @@ on:
       - 'tests/test_production_modes.py'
       - 'src/snowrealm_factory/static_contract.py'
       - 'tests/test_static_contract.py'
+      - 'src/snowrealm_factory/test_capture.py'
+      - 'src/snowrealm_factory/rights_review.py'
+      - 'src/snowrealm_factory/release.py'
+      - 'tests/test_quality_capture.py'
       - 'pyproject.toml'
       - '.github/workflows/locked-runtime.yml'
   workflow_dispatch:

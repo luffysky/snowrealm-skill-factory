@@ -33,6 +33,8 @@ class HostKitTests(unittest.TestCase):
             self.assertIn('src/snowrealm_factory/discovery.py',m['files'])
             self.assertIn('src/snowrealm_factory/engineering.py',m['files'])
             self.assertIn('src/snowrealm_factory/production_modes.py',m['files'])
+            self.assertIn('src/snowrealm_factory/test_capture.py',m['files'])
+            self.assertIn('src/snowrealm_factory/rights_review.py',m['files'])
             self.assertIn('src/snowrealm_factory/product_locales.py',m['files'])
             self.assertIn('docs/PRODUCT-MODES.md',m['files'])
             self.assertIn('docs/ENGINEERING-CONTRACT.md',m['files'])

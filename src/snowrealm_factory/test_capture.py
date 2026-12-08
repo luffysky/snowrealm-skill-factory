@@ -53,6 +53,7 @@ def capture(service,job,version,*,expected_sha256,adapter,confirm,license_path=N
     licensing.require('record',license_path)
     if not callable(adapter):raise ValueError('trusted execution adapter required')
     before=plan(service,job,version)
+    if len(before['cases'])>100:raise ValueError('capture case limit')
     if expected_sha256!=before['capture_sha256']:raise ValueError('stale capture plan')
     if not callable(confirm) or confirm(copy.deepcopy(before)) is not True:raise PermissionError('explicit test capture confirmation required')
     licensing.require('record',license_path)
@@ -117,6 +118,7 @@ def retest_plan(service,job,version,observations,*,license_path=None):
     """Recompute observed functional failures, not a user-provided score."""
     report=evaluate(service,job,version,observations,license_path=license_path)
     suite=plan(service,job,version)
+    if report['manifest_sha256']!=suite['manifest_sha256'] or report['suite_sha256']!=suite['suite_sha256']:raise ValueError('case plan changed')
     by={c['id']:c for c in suite['cases']}
     failures=[]
     for result in report['results']:
@@ -162,6 +164,9 @@ def compare_retest(service,job,version,prior,observations,*,license_path=None):
             elif not isinstance(ev,dict) or ev!=_evidence(directory,ev['path'],prior['version']+'@'+prior['manifest_sha256']):
                 raise ValueError('prior failure evidence changed')
     current=evaluate(service,job,version,observations,license_path=license_path)
+    with service.store.locked(directory):
+        again=service._read(directory)
+        if scope_digest(again)!=scope_digest(planning) or not scope_approved(again) or digest(_read_version(directory,version)[0])!=current['manifest_sha256']:raise ValueError('repair scope changed')
     by={r['id']:r for r in current['results']}
     outcomes=[{'case_id':cid,'current_status':by.get(cid,{}).get('status','REMOVED'),
                'prior_status':'REPORTED_NOT_INDEPENDENTLY_VERIFIED'} for cid in sorted(seen)]

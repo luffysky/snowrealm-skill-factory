@@ -50,7 +50,8 @@ def feature_cases(feature):
             raise ValueError('invalid or duplicate example id or kind')
         seen.add(cid)
         if 'level' in case and case['level'] not in ('unit','integration'):raise ValueError('invalid test level')
-        text(case['input']);text(case['expected_output'])
+        if not isinstance(case['input'],str) or len(case['input'])>4000 or '\x00' in case['input']:raise ValueError('invalid case input')
+        text(case['expected_output'])
         rows.append({**case,'id':rid+'-'+cid})
     return rows[:1]+sorted(rows[1:],key=lambda c:c['id'])
 

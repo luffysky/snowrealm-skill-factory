@@ -2,6 +2,8 @@
 import base64
 import hashlib
 import json
+import os
+import tempfile
 import re
 import sqlite3
 import zipfile
@@ -169,7 +171,9 @@ def preview(service, job, version, inventory, envelope, key_path, fingerprint, *
 
 def release(service, job, version, inventory, envelope, key_path, fingerprint, output, *, expected_sha256, confirm, license_path=None, quality=None):
     licensing.require('package',license_path)
-    output=Path(output).resolve()
+    output=Path(output)
+    if output.is_symlink():raise ValueError('unsafe release output')
+    output=output.resolve()
     if not output.name.endswith('-RELEASE.zip') or output.is_relative_to(service.store.root): raise ValueError('invalid release output')
     proposed=preview(service,job,version,inventory,envelope,key_path,fingerprint,quality=quality,license_path=license_path)
     if proposed['preview_sha256']!=expected_sha256 or proposed['blockers']: raise PermissionError('release blockers or stale preview')
@@ -184,12 +188,20 @@ def release(service, job, version, inventory, envelope, key_path, fingerprint, o
         public={'protocol':'SRF-PACKAGE/1','version':version,'kind':'buyer','status':'OWNER_APPROVED_LOCAL_RELEASE',
                 'release_authorized':True,'files':{n:{'sha256':_sha(b),'bytes':len(b)} for n,b in buyer.items()}}
         files={**buyer,'manifest.json':_json(public)}
-    with output.open('xb') as f:
-        try:
-            with zipfile.ZipFile(f,'w',compression=zipfile.ZIP_STORED) as z:
+        # Stage and publish while holding the cooperative job lock. No
+        # partial archive is visible and no existing path can be overwritten.
+        with tempfile.TemporaryDirectory(dir=output.parent,prefix='.release-stage-') as tmp:
+            stage=Path(tmp)/'release.zip'
+            with zipfile.ZipFile(stage,'x',compression=zipfile.ZIP_STORED) as z:
                 for name in sorted(files): z.writestr(zipfile.ZipInfo(name),files[name])
-        except BaseException:
-            f.close();output.unlink(missing_ok=True);raise
+            with zipfile.ZipFile(stage) as z:
+                if z.testzip() or set(z.namelist())!=set(files) or any(z.read(n)!=raw for n,raw in files.items()):raise ValueError('release readback mismatch')
+            licensing.require('package',license_path)
+            # Recheck live evidence and exact review before making bytes public.
+            again,_=_assess(service,job,version,inventory,envelope,key_path,fingerprint,static,checked)
+            if digest(again)!=expected_sha256 or again['blockers']:raise ValueError('release changed before publication')
+            with stage.open('r+b') as stream:os.fsync(stream.fileno())
+            os.link(stage,output)
     result = {'status':public['status'],'archive_sha256':_sha(output.read_bytes()),'files':sorted(files),
               'review_preview_sha256':expected_sha256,'release_authorized':True,'published':False}
     # The archive already exists. A catalog failure must not falsely report
