@@ -29,6 +29,8 @@ class HostKitTests(unittest.TestCase):
             self.assertIn('SKILL.md', m['files'])
             self.assertIn('docs/PRODUCT-MODULES.md', m['files'])
             self.assertIn('docs/HOST-DELIVERY.md',m['files'])
+            self.assertIn('docs/COMMERCIAL-DOSSIER.md',m['files'])
+            self.assertIn('src/snowrealm_factory/discovery.py',m['files'])
             self.assertIn('src/snowrealm_factory/host_profiles.py',m['files'])
             self.assertEqual(json.loads(archive.read('host-profile.json'))['host_acceptance'],'NOT_RUN')
             self.assertIn('src/snowrealm_factory/core_cli.py', m['files'])

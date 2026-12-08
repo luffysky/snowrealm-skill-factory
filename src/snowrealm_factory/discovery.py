@@ -4,7 +4,6 @@ Source reports are caller-supplied and unverified by this deterministic core.
 The actual host researches sources; structural validation never proves truth.
 """
 import copy
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -172,7 +171,7 @@ def _assess(record,candidate,item,by,limits,score,license_path):
         for k in ('learning_cost_minor','verification_cost_minor','maintenance_cost_minor'):_int(econ[k])
         _text(econ['assumptions'])
         if not isinstance(econ['base'],dict) or econ['base'].get('currency')!=limits['currency']:raise ValueError('cost currency mismatch')
-        original=scenarios(econ['base'],econ['volumes'])
+        scenarios(econ['base'],econ['volumes'])
         if 0 not in econ['volumes'] or len(econ['volumes'])<2:raise ValueError('zero and alternative volume required')
         base=dict(econ['base'])
         base['setup_cost_minor']+=econ['learning_cost_minor']+econ['verification_cost_minor']
@@ -183,6 +182,8 @@ def _assess(record,candidate,item,by,limits,score,license_path):
             # Conservative upper bound: separate gap-plan costs, no silent netting.
             budget=base['setup_cost_minor']+base['fixed_cost_minor']+sum(costs)
     trial=experiment(record,candidate['id'],item['experiment_plan'],item['experiment_observations'],license_path=license_path)
+    if item['experiment_observations'] is not None and any(s['metric'] not in ('qualitative','sales') for s in item['experiment_observations']['sources']):
+        raise ValueError('experiment evidence must not use popularity or price as observed response')
     if trial['plan']['currency']!=limits['currency']:raise ValueError('experiment currency mismatch')
     blockers=[];no_go=[]
     if any(r['mandatory'] and r['resolution']=='UNFILLABLE' for r in item['capabilities']):no_go.append('UNFILLABLE_MANDATORY_CAPABILITY')
