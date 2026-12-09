@@ -11,7 +11,7 @@ import re
 import tempfile
 
 from . import licensing
-from .interaction import optional_profile
+from .interaction import optional_profile, interview_profile
 from .intake_service import digest
 from .job_store import JobStore
 from .locales import choose
@@ -64,11 +64,14 @@ def start_research(*,market='global',language='en',answers=None,limits=None,idea
     answers=dict(answers or {})
     extra={}
     for name in ('consumption','familiar_things'):
-        item=answers.pop(name,{'status':'SKIPPED'})
-        # Reuse the same self-report validation, without adding an inferred skill.
-        extra[name]=optional_profile({'interests':item})['answers']['interests']
-    info=optional_profile(answers)
+        if name in answers:
+            item=answers.pop(name)
+            # Reuse the same self-report validation, without adding an inferred skill.
+            extra[name]=optional_profile({'interests':item})['answers']['interests']
+    info=interview_profile(answers)
     info['answers'].update(extra)
+    info['unanswered_fields'].extend(name for name in ('consumption','familiar_things') if name not in extra)
+    info['answered_fields'].extend(name for name in ('consumption','familiar_things') if name in extra)
     plan=brief(mode,market,language,network_verified=network_verified)
     return {'protocol':'SRF-DISCOVERY/1','route':'MARKET_FIRST' if idea is None else 'IDEA_RESEARCH',
             'idea':idea,'profile':info,'constraints':constraints(limits),'brief':plan,

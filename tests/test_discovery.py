@@ -115,12 +115,27 @@ class DiscoveryTests(unittest.TestCase):
                limits={'budget_minor':0,'currency':'USD','free_ai_only':True})
             self.assertEqual(r['route'],'MARKET_FIRST');self.assertEqual(r['research_status'],'BLOCKED_LIVE_RESEARCH')
             self.assertEqual(r['profile']['ability_verification'],'NOT_RUN')
-            self.assertEqual(len(r['profile']['answers']),8)
+            self.assertEqual(len(r['profile']['answers']),4)
+            self.assertEqual(len(r['profile']['unanswered_fields']),4)
             self.assertFalse(r['production_authorized']);self.assertFalse(r['automatic_spending'])
         self.assertEqual(start_research(network_verified=True)['research_status'],'READY_TO_RESEARCH')
         self.assertTrue(start_research(network_verified=True)['candidate_hypotheses_only'])
         with self.assertRaises(ValueError):start_research(answers={'skills':{'status':'VERIFIED'}})
         self.assertEqual(self.call('discovery-start','--language','ja')[1]['route'],'MARKET_FIRST')
+
+    def test_unanswered_discovery_profile_is_not_marked_skipped(self):
+        result=start_research(language='zh-TW')
+        self.assertEqual(result['profile']['answers'],{})
+        self.assertEqual(len(result['profile']['unanswered_fields']),8)
+        self.assertEqual(result['profile']['answered_fields'],[])
+        self.assertEqual(result['profile']['ability_verification'],'NOT_RUN')
+
+        rc, cli_result=self.call('discovery-start','--language','zh-TW')
+        self.assertEqual(rc,0)
+        self.assertEqual(cli_result['profile']['answers'],{})
+        self.assertEqual(len(cli_result['profile']['unanswered_fields']),8)
+        self.assertEqual(cli_result['research_status'],'BLOCKED_LIVE_RESEARCH')
+        self.assertFalse(cli_result['production_authorized'])
     def test_missing_trial_and_sources_are_blocked_not_sales(self):
         d=fixture();d['assessments'][0]['claims']['willingness']=claim('Unknown buyer willingness')
         r=self.evaluate(d)
