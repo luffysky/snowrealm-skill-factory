@@ -63,3 +63,20 @@ Result: PASS for this fresh-package no-memory novice self-use path, adaptive que
 ## Limits
 
 This closes only these browser-observed behaviors. It does not close P09-T010 as a whole: actual iOS/Android devices, non-engineer end-to-end usability through saved research and handover, advertised-locale human review, and other owner checks remain open. Earlier self-use observations on commit `8c119b7` are superseded by the exact fresh-package test above for the updated self-use branch.
+
+
+## Fresh package: memory-enabled personal-use interaction trial
+
+Package commit: `20d829e9178f4612eafa3093e23add7f085f5f13`
+
+Package file: `SnowRealm-Skill-Factory-P09-personal-use-e404a55.zip`
+
+Package SHA-256: `7538d1a2facb72e42f649b5f2f1cdf9da8a44a8ddc512e58988e0edd59f530eb`
+
+Test setup: regular signed-in ChatGPT conversation (memory available), newly opened conversation, uploaded the exact package. Prompt described a complete beginner who wants personal use and asked the assistant not to treat remembered facts as confirmed requirements. This was paired with the Temporary-chat test above.
+
+Observed: the assistant entered `DISCOVER` personal-use onboarding, stated that it would not use remembered history, and showed the current stage, confirmed inputs, unknowns and next step. It asked one question per turn about daily-life scenarios, pain point, desired behavior, platform (ChatGPT), zero additional budget and setup-time preference. The summary kept cross-chat persistence/platform reliability as unknowns. It requested explicit approval only for feasibility review, not production. Feasibility options were presented without a preselected choice; market research, competitor ranking and product creation remained off. The conversation stopped at the next solution-choice question before any production approval.
+
+Review finding: after the user chose natural-language recording, one summary paraphrase expanded this into “you do not need to open notes, make a table or manually classify things” and labeled that convenience as a confirmed need. That is a plausible inference, but the user had not explicitly confirmed those exclusions. Record this as a low-severity interview wording defect: inferred convenience must be labeled as a hypothesis or confirmed with the user before entering confirmed requirements. The later feasibility gate still showed options as unselected and required another explicit choice.
+
+Result: PASS for the observed memory-enabled personal-use route, no adoption of remembered facts, sequential questioning, visible progress/unknowns, explicit feasibility-only consent and no market research/production. PARTIAL for requirement-summary precision because of the unconfirmed convenience inference above. No mobile/tablet, locale-review or full end-to-end acceptance is claimed.

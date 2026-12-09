@@ -267,6 +267,10 @@ P09 engineering acceptance (f663 capture): [historical evidence](docs/evidence/P
 - [x] P08-T009 商品目錄、更新、回饋及生命週期管理
 - [x] P08-T010 正式發行閘門及人工批准機制工程驗收；真實 Owner 發行批准集中 P09-T012（宣傳與定價後置）
 
+## 2026-12-09 P09-T010 paired memory-path browser evidence
+
+Exact DEVELOPMENT ZIP SHA-256 `7538d1a2facb72e42f649b5f2f1cdf9da8a44a8ddc512e58988e0edd59f530eb` tested in a new regular signed-in chat and a new Temporary chat. Both entered personal-use discovery without memory adoption, one-question turns, or premature market research/production. Temporary-chat interactive task trial disclosed persistence and notification limits. Memory-enabled summary made one unconfirmed convenience inference; marked partial and recorded for correction. P09-T010 remains open for mobile/tablet, locale review and full handoff. No task IDs changed; 107/115, P09 4/12. Details: [browser evidence](docs/evidence/P09-T010-browser-retest.md). Exact package CI: [48230501763 SUCCESS](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48230501763).
+
 ## P09 | Production Acceptance
 
 - [x] P09-T001 完整程式同步及乾淨環境安裝

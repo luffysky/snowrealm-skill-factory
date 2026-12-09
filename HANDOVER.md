@@ -1,3 +1,9 @@
+## 2026-12-09 P09-T010 paired memory-path retest
+
+Uploaded the exact DEVELOPMENT package `SnowRealm-Skill-Factory-P09-personal-use-e404a55.zip` (SHA-256 `7538d1a2facb72e42f649b5f2f1cdf9da8a44a8ddc512e58988e0edd59f530eb`) into a new regular signed-in chat and a new Temporary chat. The no-memory novice path completed an interactive personal-use trial and disclosed persistence/notification limits. The memory-enabled personal-use path did not adopt remembered facts, asked one question per turn, kept research and production disabled, and stopped before production approval. It did contain one low-severity summary inference (natural-language recording was expanded into “no notes/table/manual classification needed”) without confirmation; this is recorded as a wording defect and is not a full pass. Full turn-by-turn notes: [P09-T010 browser retest](docs/evidence/P09-T010-browser-retest.md).
+
+P09-T010 remains open; this test does not cover mobile/tablet, human review across advertised locales or full novice handoff. Existing task IDs/count remain unchanged (107/115, P09 4/12). The exact package's Core regression CI is [run 48230501763](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48230501763), SUCCESS.
+
 ## 2026-12-09 P09-T010 新手訪談缺陷修正與實機複測
 
 更新驗收：已對新版完整包 `SnowRealm-Skill-Factory-P09-personal-use-e404a55.zip`（SHA-256 `7538d1a2facb72e42f649b5f2f1cdf9da8a44a8ddc512e58988e0edd59f530eb`）在 ChatGPT Temporary chat 真正上傳操作。無記憶的新手先確認自用；回答未知時得到逐項白話比較；選先試用後，三種互動均實際走過，待辦可新增/整理，未擅自塞入 AI 建議事項，未宣稱會跨對話保存或背景通知；選出互動偏好後才進入清單保存確認。整段未進商業市場研究或製作批准。詳證據文件新增區段。此包的三份實際 Skill 啟動/研究指令與下一整合分支逐位元一致；同一組技能規範也已在更新分支跑完 626 項回歸（5 skipped）。
