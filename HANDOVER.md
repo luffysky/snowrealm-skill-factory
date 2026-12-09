@@ -332,3 +332,10 @@ GitHub Actions [run 48008802396](https://github.com/luffysky/snowrealm-skill-fac
 ## 新對話可貼的指令
 
 「接續 luffysky/snowrealm-skill-factory 的 main。先讀取最新 HANDOVER.md、TODO.md，核對 HEAD 與最新 ZIP 或原始碼，依原定順序實作、測試、提交並更新證據。不要增加網站金流，維持完整 v1.0 目標。只有實際驗收的項目才勾選。」
+## 2026-12-09 Community edition live novice trial
+
+Uploaded the exact Community DEVELOPMENT ZIP (`SnowRealm-Community-current-DEVELOPMENT.zip`, SHA-256 `f52facfa658bf19380cf6ed1fb1fb8c4b955c4a586bb8355a261687485f26209`) into a new ChatGPT Temporary chat, with no memory, and entered the novice prompt “我想做 Skill，但我不知道做什麼好”. The host was ChatGPT Plus; this tests the Factory Community package, not ChatGPT Free account/model quotas.
+
+The live multi-turn path asked one unselected question at a time, accepted “販售商品”, “不知道／跳過”, confirmed zero budget and no technical/domain skills, then presented a global research scope for explicit approval. It did not treat existing memory as input. After approval, host web search generated an initial market scan and, after the tester selected C003, a long competitor/deep-research response. It correctly labeled heuristic scores, candidate prices and sales assumptions as unverified, and kept actual user validation, sales, formal dossier persistence and production authorization incomplete. This demonstrates that an AI host with web search can provide substantial discovery/research while using the Community instructions.
+
+The run did NOT reach an official product build or buyer ZIP. The ChatGPT session did not have the repository CLI mounted, and the actual Community CLI entitlement smoke in `docs/evidence/P09-cli-smoke.md` rejects `blueprint-apply` and `delivery-package` with `FORBIDDEN`; discovery/research and package output therefore cannot be conflated. No package was fabricated or entitlement bypassed. “Can a free ChatGPT account deliver the same host-model research?” remains NOT_RUN: the observed host account was Plus. The Community product-flow result, CLI gate and precise limits are recorded in [P09 Community live trial](docs/evidence/P09-community-live-trial.md).
