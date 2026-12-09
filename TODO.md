@@ -271,6 +271,10 @@ P09 engineering acceptance (f663 capture): [historical evidence](docs/evidence/P
 
 Exact DEVELOPMENT ZIP SHA-256 `7538d1a2facb72e42f649b5f2f1cdf9da8a44a8ddc512e58988e0edd59f530eb` tested in a new regular signed-in chat and a new Temporary chat. Both entered personal-use discovery without memory adoption, one-question turns, or premature market research/production. Temporary-chat interactive task trial disclosed persistence and notification limits. Memory-enabled summary made one unconfirmed convenience inference; marked partial and recorded for correction. P09-T010 remains open for mobile/tablet, locale review and full handoff. No task IDs changed; 107/115, P09 4/12. Details: [browser evidence](docs/evidence/P09-T010-browser-retest.md). Exact package CI: [48230501763 SUCCESS](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48230501763).
 
+## 2026-12-09 P09-T010 inference-wording follow-up
+
+Added a rule that AI-inferred conveniences stay hypotheses until confirmed, plus contract regression assertion. Main `be8a172`; CI [48232586936 SUCCESS](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48232586936). Revised DEVELOPMENT ZIP SHA-256 `eb417e57aefe259ad6b07c4b3bc13310b58cc12c02b66b7694990e18e36e334f`; exact archive readback passed. Live ChatGPT upload/retest of this revised package NOT_RUN (remote browser did not expose file chooser). P09-T010 remains open; fixed task count and progress unchanged.
+
 ## P09 | Production Acceptance
 
 - [x] P09-T001 完整程式同步及乾淨環境安裝
