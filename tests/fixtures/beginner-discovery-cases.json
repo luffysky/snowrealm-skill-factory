@@ -31,6 +31,29 @@
       }
     },
     {
+      "id": "personal_use_beginner",
+      "prior_context": null,
+      "prompt": "我完全不懂 Skill，也不知道要做什麼；想做一個只給自己用的生活助手。",
+      "follow_up_answers": [
+        "解決工作／生活問題",
+        "不知道",
+        "我常忘記生活雜事，想讓 AI 幫我整理和提醒",
+        "只給自己使用",
+        "完全免費"
+      ],
+      "expected": {
+        "purpose": "PERSONAL_USE",
+        "adaptive_interview": true,
+        "one_main_question_per_turn": true,
+        "confirmed_user": "SELF",
+        "confirmed_budget_minor": 0,
+        "market_research_before_explicit_request": false,
+        "competitor_or_pricing_analysis": false,
+        "product_candidates_before_scope_approval": false,
+        "production_authorized": false
+      }
+    },
+    {
       "id": "expert_direct",
       "prior_context": null,
       "prompt": "只研究小說創作類 Skill 的全球市場，不做商品開發",

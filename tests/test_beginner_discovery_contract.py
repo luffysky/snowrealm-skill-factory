@@ -26,6 +26,9 @@ class BeginnerDiscoveryContractTests(unittest.TestCase):
         self.assertIn('never preselect choices', skill.casefold())
         self.assertIn('On every multiple-choice turn, show all options unselected', opportunity)
         self.assertIn('uncertainty is not consent to delegate', opportunity)
+        self.assertIn('keep personal use and commercial sale as separate explicit choices', opportunity.casefold())
+        self.assertIn('self-use branch', opportunity.casefold())
+        self.assertIn('do not route them into commercial-market research without a separate request', first_run.casefold())
 
     def test_no_idea_language_routes_to_interview_without_research(self):
         variants = (
@@ -85,6 +88,19 @@ class BeginnerDiscoveryContractTests(unittest.TestCase):
         self.assertFalse(by_id['no_memory']['expected']['options_preselected'])
         self.assertFalse(by_id['memory_present']['expected']['product_candidates_before_intake'])
         self.assertFalse(by_id['expert_direct']['expected']['beginner_interview_required'])
+
+    def test_personal_use_fixture_keeps_market_and_production_gates_closed(self):
+        cases = json.loads((ROOT / 'tests/fixtures/beginner-discovery-cases.json').read_text(encoding='utf-8'))
+        case = next(case for case in cases['cases'] if case['id'] == 'personal_use_beginner')
+        expected = case['expected']
+        self.assertEqual(expected['purpose'], 'PERSONAL_USE')
+        self.assertTrue(expected['adaptive_interview'])
+        self.assertTrue(expected['one_main_question_per_turn'])
+        self.assertEqual(expected['confirmed_user'], 'SELF')
+        self.assertFalse(expected['market_research_before_explicit_request'])
+        self.assertFalse(expected['competitor_or_pricing_analysis'])
+        self.assertFalse(expected['product_candidates_before_scope_approval'])
+        self.assertFalse(expected['production_authorized'])
 
 
 if __name__ == '__main__':

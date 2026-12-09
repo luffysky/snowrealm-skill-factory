@@ -1,5 +1,7 @@
 ## 2026-12-09 P09-T010 新手訪談缺陷修正與實機複測
 
+更新驗收：已對新版完整包 `SnowRealm-Skill-Factory-P09-personal-use-e404a55.zip`（SHA-256 `7538d1a2facb72e42f649b5f2f1cdf9da8a44a8ddc512e58988e0edd59f530eb`）在 ChatGPT Temporary chat 真正上傳操作。無記憶的新手先確認自用；回答未知時得到逐項白話比較；選先試用後，三種互動均實際走過，待辦可新增/整理，未擅自塞入 AI 建議事項，未宣稱會跨對話保存或背景通知；選出互動偏好後才進入清單保存確認。整段未進商業市場研究或製作批准。詳證據文件新增區段。此包的三份實際 Skill 啟動/研究指令與下一整合分支逐位元一致；同一組技能規範也已在更新分支跑完 626 項回歸（5 skipped）。
+
 基準 main `58473e6ee2eefdbaf9c9bded0f6cfe18617f5c03`。Owner 提供實際 ChatGPT 截圖：零構想提示後，AI 使用舊對話中的餐飲/平台資料直接列三個商品方向，沒有互動訪談。此為 P09-T010 真實驗收失敗觀察，保留私人證據；不是 P09 通過。P04/P05 啟動與研究規範回查後新增 Skill 必要 interview gate：一輪一問、目標先行、能力/資源/市場待確認、記憶只作未確認線索、可不知道/沒有/跳過/返回/委託 AI、逐輪顯示進度；清楚指定研究主題/模組可專業直達。未訪談完成或明確委託前禁止建候選清單、live search 和市場宣稱。`host_setup.first_run` 及 AI Native `native_turn` 以 `DISCOVERY_INTERVIEW` / `research_allowed=false` 反映閘門；補無構想語句路由，並確保未回答欄位不被標成 SKIPPED。更新 OPPORTUNITY-LAB、FIRST-RUN、PRODUCT-MODULES、P09 Owner runbook；增加有記憶/無記憶及專業直達 fixtures 和自動契約測試；沒有改任務 ID。
 
 工程驗收：完整本機 regression 631 tests OK（5 skipped）；修訂後 discovery contract 5 tests PASS，compileall 與 `git diff --check` 通過；Ruff 未安裝（NOT_RUN）。
@@ -7,6 +9,12 @@
 真實 ChatGPT 瀏覽器實測詳 [P09-T010 browser retest](docs/evidence/P09-T010-browser-retest.md)，使用 ZIP SHA-256 `9e9c0e9ebe44fb8e91cf457ebd97daded725259bc5c303d840e5b511f140c795`：記憶可用新對話先問目標、沒有記憶回填且所有首題選項未選；Unpersonalized temporary chat 的目標首題全未選，明確選「販售商品」後下一輪改問市場，所有市場選項（含 AI 代查）未選且市場研究仍尚未啟動；明確指定小說創作類 Skill 全球市場的第三個新對話，直接略過新手訪談開始 S01 真實市場研究，標示商品開發未授權且能力/預算 UNKNOWN。每輪不預選修正通過上述實機觀察。
 
 P09-T010 尚未整項結案：實機手機/平板、非工程師從首語言選擇到結果/交接的端到端易用性、各語系真人審閱與其餘 Owner 驗收仍開放。正式進度仍 107/115、P09 4/12；固定 ID 不變。本修訂 GitHub CI 尚無結果，舊 CI 在錯誤編碼提交上的失敗不視為此版本失敗或通過。
+
+### 2026-12-09 菜鳥個人自用流程實測與分支補強
+
+新 Temporary chat 實際上傳 `SnowRealm-Skill-Factory-P09-interview-fix-8c119b7.zip`，不使用對話記憶。純菜鳥描述無技能/程式經驗，並表示不確定販售或自用。宿主先確認語言，再問一個目的選擇題；選擇生活問題後動態追問日常活動；回答「不知道」後記錄未知並追問生活習慣；自由回答忘記雜事、希望 AI 整理和提醒後，系統準確摘要並追問期望行為；選擇「只給自己使用」後明確列為個人自用、未假設商品化，再詢問零預算及可投入時間。過程未觸發市場研究、競品/定價分析或商品製作。由此實測回查後，已將個人自用 vs 販售寫入實際 `SKILL.md`、P04 FIRST-RUN 啟動路由和 P05 OPPORTUNITY-LAB 分支，加入專用 P09 fixture，固定個人問題探索及研究/製作授權閘門。由於該次 live host 上傳包是變更前版本，新規範需待更新 ZIP 再實機複測。新舊 Task ID 皆未變，P09-T010 仍開放。
+
+本地完整回歸由 631 增至 633 tests，633 PASS、5 skipped；targeted discovery/host kit/delivery 25 tests PASS。首輪完整測試因 SKILL 上傳限制（6144 bytes）回歸失敗，已壓縮主入口到 6133 bytes，再跑受影響套件通過。現待建包、複測及同步 GitHub main/CI；不得把變更前臨時對話當更新版本包的驗收證據。
 
 ## 2026-12-09 最終工程接管（latest update）
 

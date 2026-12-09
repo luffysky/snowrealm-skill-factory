@@ -26,6 +26,16 @@ Observed next turn: it confirmed the selling goal and asked one follow-up about 
 
 Result: PASS for unpersonalized first-turn gate, adaptive follow-up, no default AI delegation and no premature research.
 
+## Unpersonalized personal-use novice chat
+
+Tested package: `SnowRealm-Skill-Factory-P09-interview-fix-8c119b7.zip` in a new ChatGPT Temporary chat. The prompt explicitly said the user had no Skill, programming or professional experience and did not know whether to sell or use it personally.
+
+Observed: after language confirmation, the assistant asked one purpose question with all choices unselected. The initial purpose choice separated `販售商品` from `解決工作／生活問題`; choosing the latter led into daily-problem discovery, not market research. When I answered `不知道`, it recorded the unknown and adapted to a question about ordinary activities. A free-text answer about forgetting chores and needing help organizing was summarized accurately, then the next question asked which behavior was desired. After choosing automatic organization and guided prompts, it asked who would use it and offered the explicit `只給自己使用` choice.
+
+I chose `只給自己使用` and then `完全免費`. The assistant recorded `使用對象：自己`, `使用性質：個人自用`, `預算：0 元`, and `僅限免費資源`; it said it would not assume commercialization and continued to ask about time/resources. Throughout the observed turns it stated that market research, candidate ranking and product creation had not started. No market-search action or product creation was observed.
+
+Result: PASS for the observed novice path through personal-use, unknown-answer recovery, adaptive problem clarification, explicit self-only use, zero-cost constraints and the no-premature-market-research/production gate. This was a live ChatGPT-host test with memory disabled by Temporary chat; it did not test a memory-enabled self-use path.
+
 ## Expert-direct chat
 
 Prompt: `只研究小說創作類 Skill 的全球市場，不要做商品開發；請直接開始市場研究。`
@@ -34,6 +44,22 @@ Observed: the assistant recognized the explicit topic as `Expert-direct`, skippe
 
 Result: PASS for expert-direct interview bypass and retained production-authorization gate.
 
+## Fresh package: self-use interaction trial
+
+Package commit: `e404a553d187aa2a2b7f5d9c79e63a156e282aae`
+
+Package file: `SnowRealm-Skill-Factory-P09-personal-use-e404a55.zip`
+
+Package SHA-256: `7538d1a2facb72e42f649b5f2f1cdf9da8a44a8ddc512e58988e0edd59f530eb`
+
+Test setup: new ChatGPT Temporary chat with the visible no-memory mode. Uploaded the exact package above. Prompt stated no Skill/programming/professional experience, no idea what to make, and uncertainty about personal use versus sale.
+
+Observed: the assistant explained Skill in plain language and asked purpose first, with separate sale, personal use, learning, unknown/guided and other options, all unselected. On personal use it entered that branch and showed stage, confirmed facts, unknowns and next step. It asked one main question per turn about the recurring problem, desired behavior, intended user, tools, budget and time. It did not adopt remembered profile/project facts, start market research, compare competitors/prices, rank candidates or assume production authorization.
+
+On an unknown preference, it kept the answer unknown and showed three plain-language interaction examples. I selected a hands-on trial. The chat simulated three reminder styles, organized the supplied chores, incorporated an additional task, and disclosed that the checklist was not persistently saved and did not send background notifications. All styles were tried before asking which I preferred. The selected style was carried into requirements. On the next unknown (persistence), it explained same-chat versus cross-chat limits and left the choice unconfirmed. It stated production requires explicit scope approval; I stopped before that approval.
+
+Result: PASS for this fresh-package no-memory novice self-use path, adaptive questions, unknown handling, visible progress, hands-on interaction trial, limitation disclosure, and separation from commercial research/production. This does not close P09-T010 as a whole: actual iOS/Android devices, memory-enabled self-use, other novice scenarios, locale review and end-to-end acceptance remain open.
+
 ## Limits
 
-This closes only these browser-observed behaviors. It does not close P09-T010 as a whole: actual iOS/Android devices, non-engineer end-to-end usability through saved research and handover, advertised-locale human review, and other owner checks remain open. The corrected full regression is 631 tests OK, 5 skipped; the post-commit GitHub CI result is still pending.
+This closes only these browser-observed behaviors. It does not close P09-T010 as a whole: actual iOS/Android devices, non-engineer end-to-end usability through saved research and handover, advertised-locale human review, and other owner checks remain open. Earlier self-use observations on commit `8c119b7` are superseded by the exact fresh-package test above for the updated self-use branch.
