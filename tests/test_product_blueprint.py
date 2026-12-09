@@ -20,7 +20,9 @@ class BlueprintTests(unittest.TestCase):
     def test_missing_feature(self):self.p['features'].pop();self.assertRaises(ValueError,self.preview)
     def test_bad_source(self):self.p['items'][0]['sources'][0]['end_line']=99;self.assertRaises(ValueError,self.preview)
     def test_injected_authority(self):self.p['production_authorized']=True;self.assertRaises(ValueError,self.preview)
-    def test_gate(self):self.assertRaises(PermissionError,prepare,self.s,'a',self.p,expected_revision=0,apply=True,expected_sha256=self.preview()['proposal_sha256'])
+    def test_community_can_apply_scope_proposal(self):
+        result=prepare(self.s,'a',self.p,expected_revision=0,apply=True,expected_sha256=self.preview()['proposal_sha256'])
+        self.assertFalse(result['production_authorized'])
     @patch('snowrealm_factory.product_blueprint.licensing.require')
     def test_apply(self,_):
         r=self.preview();a=prepare(self.s,'a',self.p,expected_revision=0,apply=True,expected_sha256=r['proposal_sha256']);d=self.s._read(self.s.store.directory('a'));self.assertEqual(scope_digest(d),a['scope_sha256']);self.assertFalse(scope_approved(d));self.assertTrue(eligible(d));self.assertRaises(ValueError,self.preview)

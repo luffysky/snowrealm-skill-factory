@@ -19,8 +19,9 @@ class OpportunityTests(unittest.TestCase):
         c=copy.deepcopy(self.r['candidates'][0]);c.update(id='C002',name=' example ');self.r['candidates'].append(c);self.assertRaises(ValueError,validate,self.r)
     def test_no_source(self):
         self.r['sources']=[];self.r['candidates'][0]['alternatives']=[];self.assertEqual(validate(self.r)['candidates'][0]['evidence_status'],'UNVERIFIED_RESEARCH_INPUT')
-    def test_edition(self):
-        self.assertRaises(PermissionError,select,self.r,'C001',expected_sha256=validate(self.r)['research_sha256'],confirm=lambda _:True)
+    def test_community_can_select_researched_candidate(self):
+        result=select(self.r,'C001',expected_sha256=validate(self.r)['research_sha256'],confirm=lambda _:True)
+        self.assertFalse(result['production_authorized'])
     @patch('snowrealm_factory.opportunity.licensing.require')
     def test_selection(self,_):
         sha=validate(self.r)['research_sha256'];self.assertRaises(PermissionError,select,self.r,'C001',expected_sha256=sha,confirm=lambda _:False);self.assertFalse(select(self.r,'C001',expected_sha256=sha,confirm=lambda _:True)['production_authorized'])
@@ -47,9 +48,8 @@ class OpportunityTests(unittest.TestCase):
                 return code,json.loads(out.getvalue())
             code,r=call('research-preview',str(p));self.assertEqual(code,0)
             args=('research-select',str(p),'C001','--sha256',r['research_sha256'])
-            self.assertEqual(call(*args,confirm=lambda _:True)[0],1)
-            with patch('snowrealm_factory.opportunity.licensing.require'):
-                self.assertFalse(call(*args,confirm=lambda _:True)[1]['production_authorized'])
+            code,result=call(*args,confirm=lambda _:True)
+            self.assertEqual(code,0);self.assertFalse(result['production_authorized'])
     def test_duplicate_json(self):
         import tempfile
         from pathlib import Path

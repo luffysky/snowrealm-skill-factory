@@ -36,8 +36,8 @@ class SignedProtocolTests(unittest.TestCase):
         self.issue(expires_at='2000-01-01T00:00:00Z');self.assertEqual(self.call()['error']['code'],'FORBIDDEN')
     def test_wrong_product(self):
         self.issue(product='other');self.assertEqual(self.call()['error']['code'],'FORBIDDEN')
-    def test_community(self):
-        self.issue(edition='community');self.assertEqual(self.call()['error']['code'],'FORBIDDEN')
+    def test_community_core_protocol(self):
+        self.issue(edition='community');self.assertEqual(self.call()['result']['status'],'RUNNING')
     def test_revoked(self):
         revoke(self.s,'a',expected_revision=2);self.assertEqual(self.call()['error']['code'],'FORBIDDEN')
     def test_stale(self): self.assertFalse(self.call(expected_revision=9)['ok'])

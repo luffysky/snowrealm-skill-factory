@@ -41,10 +41,18 @@ def build(edition, output, *, root=ROOT, issuer_public_key=None, issuer_fingerpr
     policy=dict(schema_version=1,product=PRODUCT,release_series=RELEASE_SERIES,edition=edition)
     files['src/snowrealm_factory/edition-policy.json']=enc(policy)
     files['EDITION.json']=enc({**policy,'eligible_features':features,'status':'DEVELOPMENT','release_authorized':False})
+    tier_notes = {
+        'community': 'No-cost single-Skill creation, research workflow, validation records, and ZIP export. Includes the offline text-to-ZIP packager.',
+        'creator': 'Community single-Skill core plus the implemented batch workflow.',
+        'professional': 'Creator capabilities plus implemented benchmark and host-adaptation advisory workflows.',
+        'studio': 'Professional capabilities. Custom policy controls are planned and are not represented as delivered in this development build.',
+        'enterprise': 'Studio capabilities. Enterprise policy controls are planned and are not represented as delivered in this development build.',
+    }
     files['EDITION.md']=(f'# {edition.title()} development edition\n\n'
+        + tier_notes[edition] + '\n\n'
         'Eligible feature identifiers (not a promise of completed features): '+', '.join(features)+'\n\n'
         'Paid capabilities require a valid signed license and an issuer trust anchor. No signed license is included. '
-        'Read START.md and SKILL.md for manual AI Native use. Pure text guidance cannot enforce paid entitlement. '
+        'Community core capabilities are available without a license. Read START.md and SKILL.md for manual AI Native use. Pure text guidance cannot enforce paid entitlement. '
         'The shared public core is included; no private paid assets, issuer tools or signing keys are included. '
         'This is not a sale-ready package.\n').encode('utf-8')
     manifest={'protocol':'SRF-EDITION-KIT/1','edition':edition,'release_series':RELEASE_SERIES,'status':'DEVELOPMENT','release_authorized':False,

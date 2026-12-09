@@ -62,5 +62,6 @@ class ProductArtifactTests(unittest.TestCase):
         with patch('snowrealm_factory.licensing.require'):
             for name in ('release.zip','other-DRAFT.zip'):
                 with self.assertRaises(ValueError): export_draft(self.s,'a','0.1.0',self.root/name,expected_sha256='0'*64)
-    def test_paid_gate(self):
-        with self.assertRaises(PermissionError): prepare_artifacts(self.s,'a',self.p,expected_scope=self.scope,expected_revision=1,apply=True,expected_sha256=self.preview()['proposal_sha256'])
+    def test_community_can_prepare_single_product_artifacts(self):
+        result=prepare_artifacts(self.s,'a',self.p,expected_scope=self.scope,expected_revision=1,apply=True,expected_sha256=self.preview()['proposal_sha256'])
+        self.assertIn('SKILL.md',result['manifest']['files'])

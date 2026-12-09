@@ -44,7 +44,8 @@ class CoreCLI(unittest.TestCase):
         scope=r['scope_sha256']
         self.assertEqual(self.call('approve','a','--revision','1','--scope',scope,confirm=lambda _:False)[0],1)
         self.assertEqual(self.call('approve','a','--revision','1','--scope',scope,confirm=lambda _:True)[0],0)
-        self.assertEqual(self.call('start','a','--revision','0','--scope',scope)[1]['error']['code'],'FORBIDDEN')
+        started=self.call('start','a','--revision','0','--scope',scope)
+        self.assertEqual(started[0],0);self.assertEqual(started[1]['result']['status'],'RUNNING')
     def test_missing(self): self.assertEqual(self.call('status','missing')[0],1)
     def test_entitlements(self): self.assertEqual(self.call('entitlements')[1]['edition'],'community')
 

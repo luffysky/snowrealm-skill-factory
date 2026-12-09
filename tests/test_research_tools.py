@@ -27,7 +27,7 @@ class ResearchToolsTests(unittest.TestCase):
     def test_pool_corruption(self):
         with patch('snowrealm_factory.licensing.require'):
             sha=self.save('a');(ResearchStore(self.s)._root('a')/(sha+'.json')).write_text('{}');self.assertEqual(len(portfolio(self.s)['invalid_records']),1)
-    def test_pool_entitlement(self):self.assertRaises(PermissionError,portfolio,self.s)
+    def test_community_pool_access(self):self.assertEqual(portfolio(self.s)['groups'],[])
     def test_scenarios(self):
         r=scenarios(self.base,[3000,0,2]);self.assertEqual([x['net_minor'] for x in r['results']],[-150,30,269850]);self.assertFalse(r['production_authorized'])
     def test_invalid_scenarios(self):

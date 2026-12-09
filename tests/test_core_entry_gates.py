@@ -36,19 +36,18 @@ class CoreEntryGateTests(unittest.TestCase):
         out=io.StringIO()
         with contextlib.redirect_stdout(out):rc=main(argv+list(args))
         return rc,json.loads(out.getvalue())
-    def test_direct_catalog_denies_unlicensed_mutation(self):
+    def test_community_can_manage_single_product_catalog(self):
         free=Catalog(self.root)
-        self.assertRaises(PermissionError,self.record,free)
-        self.record(Catalog(self.root,self.license))
-        self.assertRaises(PermissionError,free.add_feedback,'a','1.0.0','bug','fixture')
-        self.assertRaises(PermissionError,free.transition,'a'*32,'TRIAGED',expected_revision=0,note='fixture')
-        self.assertRaises(PermissionError,free.repair_brief,'a','1.0.0')
+        self.record(free)
+        row=free.add_feedback('a','1.0.0','bug','fixture')
+        free.transition(row['id'],'TRIAGED',expected_revision=0,note='fixture')
+        self.assertTrue(free.repair_brief('a','1.0.0'))
         self.assertEqual(len(free.releases()['releases']),1)
-        self.assertEqual(free.feedback('a')['feedback'],[])
+        self.assertEqual(len(free.feedback('a')['feedback']),1)
     def test_real_signature_rechecked_on_each_mutation(self):
         c=Catalog(self.root,self.license);self.record(c)
         row=c.add_feedback('a','1.0.0','bug','fixture')
-        for claims in ({'edition':'community'},{'release_series':'1.0'},{'expires_at':'2000-01-01T00:00:00Z'}):
+        for claims in ({'release_series':'1.0'},{'product':'other'},{'expires_at':'2000-01-01T00:00:00Z'}):
             self.issue(**claims)
             self.assertRaises(PermissionError,c.transition,row['id'],'TRIAGED',expected_revision=0,note='fixture')
         self.issue();data=json.loads(self.license.read_text());data['payload']['edition']='enterprise';self.license.write_text(json.dumps(data))
@@ -56,10 +55,10 @@ class CoreEntryGateTests(unittest.TestCase):
         self.issue();self.assertEqual(c.transition(row['id'],'TRIAGED',expected_revision=0,note='fixture')['revision'],1)
     def test_cli_gates_and_audit_redaction(self):
         self.record(Catalog(self.root,self.license))
-        rc,result=self.call('feedback-add','a','1.0.0','bug','private-feedback');self.assertEqual((rc,result['error']['code']),(1,'FORBIDDEN'))
+        rc,result=self.call('feedback-add','a','1.0.0','bug','private-feedback');self.assertEqual(rc,0)
         rc,result=self.call('feedback-add','a','1.0.0','bug','private-feedback',licensed=True);self.assertEqual(rc,0)
         rc,result=self.call('audit-log');self.assertEqual(rc,0)
-        rows=result['events'];self.assertEqual([r['ok'] for r in rows],[True,False]);self.assertNotIn('private-feedback',json.dumps(rows))
+        rows=result['events'];self.assertEqual([r['ok'] for r in rows],[True,True]);self.assertNotIn('private-feedback',json.dumps(rows))
     def test_cli_errors_and_single_lifecycle_event(self):
         self.assertEqual(self.call('init','a')[0],0)
         self.assertEqual(self.call('status','a')[0],0)

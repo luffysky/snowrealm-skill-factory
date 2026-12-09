@@ -8,8 +8,8 @@ from snowrealm_factory import licensing
 class GuiTests(unittest.TestCase):
     def setUp(self):
         tmp=tempfile.TemporaryDirectory();self.addCleanup(tmp.cleanup);self.root=Path(tmp.name)
-    def test_free_denied(self):
-        with self.assertRaises(PermissionError):Controller(self.root)
+    def test_community_gui_enabled(self):
+        c=Controller(self.root);self.assertEqual(c.run('init','a')[0],0)
     @patch.object(licensing,'verify',return_value={'edition':'creator'})
     def test_shared_workspace(self,verify):
         c=Controller(self.root);self.assertEqual(c.run('init','a')[0],0)
@@ -25,7 +25,7 @@ class GuiTests(unittest.TestCase):
     @patch.object(licensing,'verify',return_value={'edition':'creator'})
     def test_recheck(self,verify):
         c=Controller(self.root);verify.return_value={'edition':'community'}
-        with self.assertRaises(PermissionError):c.run('init','a')
+        self.assertEqual(c.run('init','a')[0],0)
     @unittest.skipUnless(os.environ.get('DISPLAY'),'display unavailable')
     @patch.object(licensing,'verify',return_value={'edition':'creator'})
     def test_window(self,verify):

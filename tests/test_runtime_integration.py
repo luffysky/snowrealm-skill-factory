@@ -80,14 +80,13 @@ class RuntimeIntegrationTests(unittest.TestCase):
         for action in ('start','resume','revise'):
             with self.assertRaises(PermissionError):self.s.store.apply('a',action,expected_revision=0)
         self.assertEqual(self.s.store.read('a')['status'],'QUEUED')
-        with self.assertRaises(PermissionError):begin(self.s,'a',action='start',expected_revision=0,expected_scope=scope,authorize=lambda *_:True)
-        r=begin(self.s,'a',action='start',expected_revision=0,expected_scope=scope,authorize=lambda *_:True,license_path=self.license)
+        r=begin(self.s,'a',action='start',expected_revision=0,expected_scope=scope,authorize=lambda *_:True)
         self.assertEqual(r['status'],'RUNNING')
     def test_actual_signature_rejections_at_direct_entry(self):
         scope=self.plan()
         def start():
             return begin(self.s,'a',action='start',expected_revision=0,expected_scope=scope,authorize=lambda *_:True,license_path=self.license)
-        for fields in ({'edition':'community'},{'release_series':'1.0'},{'product':'other'},{'expires_at':'2000-01-01T00:00:00Z'}):
+        for fields in ({'release_series':'1.0'},{'product':'other'},{'expires_at':'2000-01-01T00:00:00Z'}):
             self.issue(**fields)
             with self.assertRaises(PermissionError):start()
         self.issue();data=json.loads(self.license.read_text());data['payload']['edition']='enterprise';self.license.write_text(json.dumps(data))
@@ -95,8 +94,8 @@ class RuntimeIntegrationTests(unittest.TestCase):
         self.assertEqual(self.s.store.read('a')['revision'],0)
         self.issue();self.assertEqual(start()['status'],'RUNNING')
     def test_direct_research_experiment_requires_entitlement(self):
-        with self.assertRaises(PermissionError):experiment({},'C001',{})
+        with self.assertRaises(ValueError):experiment({},'C001',{})
         self.issue(edition='community')
-        with self.assertRaises(PermissionError):experiment({},'C001',{},license_path=self.license)
+        with self.assertRaises(ValueError):experiment({},'C001',{},license_path=self.license)
         self.issue()
         with self.assertRaises(ValueError):experiment({},'C001',{},license_path=self.license)

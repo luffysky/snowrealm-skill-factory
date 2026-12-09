@@ -13,6 +13,7 @@ from snowrealm_factory import test_capture,rights_review
 from snowrealm_factory.acceptance import evaluate
 from snowrealm_factory.product_artifacts import verify_artifacts
 from snowrealm_factory.release import review_request
+from snowrealm_factory.production_gate import begin
 import test_production_modes as modes_fixture
 import test_release as release_fixture
 
@@ -95,7 +96,7 @@ class QualityCaptureTests(unittest.TestCase):
                      {'status':'COMPLETED','output':b''},{'status':'COMPLETED','output':b'\x00'}):
             with self.assertRaises(ValueError):self.run_capture(adapter=lambda *_:fake)
 
-    def test_capture_consent_race_and_expired_entitlement(self):
+    def test_community_capture_consent_and_scope_recheck(self):
         scope,rev=self.build();p=test_capture.plan(self.s,'a','0.1.0')
         called=[]
         def invoke(*args):called.append(1);return self.adapter(*args)
@@ -107,7 +108,12 @@ class QualityCaptureTests(unittest.TestCase):
         with self.assertRaises(ValueError):test_capture.capture(self.s,'a','0.1.0',expected_sha256=p['capture_sha256'],adapter=invoke,confirm=change,license_path=self.license)
         self.assertEqual(called,[])
         self.assertFalse((self.s.store.directory('a')/'evidence').exists())
-        with self.assertRaises(PermissionError):test_capture.capture(self.s,'a','0.1.0',expected_sha256=p['capture_sha256'],adapter=invoke,confirm=lambda _:True)
+        begin(self.s,'a',action='resume',expected_revision=rev+1,expected_scope=scope,authorize=lambda *_:True)
+        refreshed=test_capture.plan(self.s,'a','0.1.0')
+        accepted=test_capture.capture(self.s,'a','0.1.0',expected_sha256=refreshed['capture_sha256'],adapter=invoke,confirm=lambda _:True)
+        self.assertTrue(accepted['run_id'].startswith('capture-'))
+        self.assertFalse(accepted['release_authorized'])
+        self.assertEqual(len(called),len(refreshed['cases']))
 
     def test_real_failure_repair_and_version_bound_retest(self):
         self.build(bug=True)

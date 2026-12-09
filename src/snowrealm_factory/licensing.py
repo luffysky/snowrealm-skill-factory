@@ -9,7 +9,9 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from cryptography.exceptions import InvalidSignature
 
 LEVELS = {'community':0,'creator':1,'professional':2,'studio':3,'enterprise':4}
-FEATURES = {'route':0,'init':0,'status':0,'doctor':0,'validate':0,'discover':1,'scaffold':1,'advance':1,'record':1,'package':1,'gui':1,'handover':1,'batch':2,'benchmark':2,'adapt':2,'custom_policy':3,'enterprise_policy':4}
+# Community must be able to complete and export one Skill. Paid editions add
+# scale/assurance workflows; they must not put the core deliverable behind pay.
+FEATURES = {'route':0,'init':0,'status':0,'doctor':0,'validate':0,'discover':0,'scaffold':0,'advance':0,'record':0,'package':0,'gui':0,'handover':1,'batch':1,'benchmark':2,'adapt':2,'custom_policy':3,'enterprise_policy':4}
 PRODUCT = 'snowrealm-skill-factory'
 RELEASE_SERIES = '0.2'
 PUBLIC_KEY = Path(__file__).with_name('issuer-public.pem')

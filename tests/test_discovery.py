@@ -215,8 +215,8 @@ class DiscoveryTests(unittest.TestCase):
         p=self.root/'bad.json';p.write_text('{"version":1,"version":1}')
         with self.assertRaises(ValueError):read_dossier(p)
         self.issue(edition='community')
-        with self.assertRaises(PermissionError):report(fixture(),license_path=self.license)
-        with self.assertRaises(PermissionError):ResearchLibrary(self.root,self.license).save(fixture())
+        self.assertTrue(report(fixture(),license_path=self.license)['dossier_sha256'])
+        ResearchLibrary(self.root,self.license).save(fixture())
     def test_form_selection_no_automatic_production(self):
         p=self.write(self.ready());r=self.call('commercial-report',str(p))[1]
         proposal={'command':'commercial-select','values':{'file':str(p),'candidate':'C001','sha256':r['dossier_sha256']}}

@@ -333,3 +333,9 @@ Added a rule that AI-inferred conveniences stay hypotheses until confirmed, plus
 - S09 回饋、維護與版本更新（發布後持續，不能阻止初次發布）
 
 每次開發必須更新待辦及證據，發布前不得存在未完成的必要任務。維護期任務獨立計算。
+
+## 2026-12-09 Community free-core follow-up
+
+Community 的單一 Skill 核心授權已放開，所有 DEVELOPMENT edition build 均帶離線貼上文字→ZIP 封裝器。Creator 的批量功能、Professional 的 benchmark/adaptation 是目前已整合的下一層差異。Studio/Enterprise policy hooks 尚無已交付產品功能，不可宣稱已完成或以此定價販售。驗證記錄：[P09 Community free-core evidence](docs/evidence/P09-community-free-core.md)。全套 636 tests PASS（5 skips），離線封裝 smoke PASS。Community DEVELOPMENT 測試包 SHA-256 `956b76cf7747e2e723894dab67cdf81b432500b1f50a7c7fceb106638aa28c05`，release_authorized=false。
+
+新包在真實 ChatGPT Free 帳號上的新手操作、Free 網搜額度、語言/行動裝置使用仍 NOT_RUN；這次工程回歸不關閉任何既有 P09 Task ID。定價假設在 [PRICING-RESEARCH.md](docs/PRICING-RESEARCH.md)：Community $0、Creator US$19/NT$590 一次性、Professional US$49/NT$1,490 一次性；Studio/Enterprise 暫不上市，提案價需待功能交付和買家付費測試。價格未經 Owner 核准。

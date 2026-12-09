@@ -21,9 +21,9 @@ class ProductionGateTests(unittest.TestCase):
     def begin(self,**kw):
         args=dict(action='start',expected_revision=0,expected_scope=self.scope,authorize=lambda *a:True)
         return begin(self.s,'a',**(args|kw))
-    def test_community_denied(self):
+    def test_community_can_start_approved_scope(self):
         self.confirm()
-        with self.assertRaises(PermissionError): self.begin()
+        self.assertEqual(self.begin()['status'],'RUNNING')
     @patch('snowrealm_factory.production_gate.licensing.require')
     def test_unapproved(self, mock):
         with self.assertRaises(PermissionError): self.begin()

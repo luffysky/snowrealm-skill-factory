@@ -26,6 +26,8 @@ PUBLIC_PATHS = tuple(re.compile(p) for p in (
     # Small, explicitly reviewed owner acceptance utility. Keep this allowlist
     # narrow; a broad tools/** exception would hide new code.
     r'tools/owner_acceptance_inventory\.py',
+    # Reviewed offline Community text-to-ZIP user utility; no network access.
+    r'tools/community-skill-packager\.html',
 ))
 MAX_FILE = 1024 * 1024
 MAX_TOTAL = 8 * 1024 * 1024

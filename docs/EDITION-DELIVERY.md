@@ -1,5 +1,17 @@
 # Edition delivery and owner-only licensing
 
+## Community-to-Enterprise capability boundary (series 0.2)
+
+| Edition | Delivered capability in this build | Entitlement boundary |
+|---|---|---|
+| Community | Full one-Skill path: beginner interview, market workflow when live research is available, creation, iteration, QA record, and draft ZIP. Offline HTML text packager covers hosts without file tools. | No Factory license. User's AI-plan limits still apply. |
+| Creator | Community core plus multi-job/batch workflow. | Signed Creator license. |
+| Professional | Creator plus quality benchmark and host-adaptation advisory. | Signed Professional license. |
+| Studio | Professional core. Custom policy controls are not delivered in this build. | Do not sell this as a delivered feature set yet. |
+| Enterprise | Professional core. Enterprise policy controls are not delivered in this build. | Do not sell this as a delivered feature set yet. |
+
+The included AI host provides the generation and any web research; the Factory does not bundle model access, API credits, n8n, or web search. ChatGPT Free can draft the files in text; users can paste them into `tools/community-skill-packager.html` and create a ZIP locally without uploading content. Archive generation is not equivalent to functional, rights, security, or marketplace approval. For current commercial price recommendations see [pricing research](PRICING-RESEARCH.md); those are proposals, not prices encoded in this development build.
+
 The five edition DEVELOPMENT ZIPs are generated independently by packaging/build_edition.py. Each contains the same public shared core, a version-series-specific edition ceiling, and a declared feature matrix. A feature's presence in the matrix does not mean it is fully implemented. Private paid assets are not shipped because no such assets have been accepted for release. This is a local entitlement boundary, not tamper-proof DRM: source edits or pure-text AI hosts cannot be reliably constrained by a local JSON policy. The common development source deliberately permits the full entitlement matrix when the package policy is absent. Do not advertise technical protection against a modified client.
 
 Current development series: 0.2 (not v1.0). Before the commercial release, adopt a stable major-version entitlement series and migrate/test license compatibility. Commercial update policy: purchased edition remains usable under its agreed terms; same-major bug fixes, security, feature and compatibility updates are included without repurchase; major upgrades and higher editions may be separately priced. Do not force installation. Existing buyers must be able to retrieve their entitled edition through the original marketplace or a future verified download channel. Backup/restore, update manifests, migrations, platform notifications and buyer authentication are still pending. The proposed SnowRealm Skill website and payment integration are deferred; no infrastructure dependency is introduced.

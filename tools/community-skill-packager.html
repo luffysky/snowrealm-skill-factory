@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SnowRealm Skill Factory｜離線封裝</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:850px;margin:2rem auto;padding:0 1rem;color:#172033;background:#f7f8fb}h1{font-size:1.55rem}label{display:block;font-weight:650;margin:.9rem 0 .3rem}input,textarea{box-sizing:border-box;width:100%;padding:.65rem;border:1px solid #aab3c2;border-radius:7px;font:inherit;background:white}textarea{min-height:260px;font-family:ui-monospace,monospace}button{margin:1rem .5rem 1rem 0;padding:.7rem 1rem;border:0;border-radius:7px;background:#2849ad;color:white;font:inherit;cursor:pointer}button.secondary{background:#5e6675}.row{border-top:1px solid #ccd2dc;padding:.5rem 0}.row textarea{min-height:100px}.hint{color:#4b5563}.error{color:#a21b1b;white-space:pre-wrap}
+</style>
+<h1>Skill 離線封裝器</h1>
+<p class="hint">完全在這台裝置處理，不連網、不呼叫 API、不需要 n8n。先用 AI 產生檔案內容，再貼到這裡下載 ZIP。</p>
+<label for="name">Skill 名稱（英文、數字、連字號）</label><input id="name" value="my-skill" maxlength="48">
+<label for="skill">SKILL.md 完整內容</label><textarea id="skill" placeholder="貼上 AI 產生的完整 SKILL.md（需以 YAML frontmatter 開頭）"></textarea>
+<div id="extras"></div><button class="secondary" id="add">＋ 加入其他文字檔</button>
+<div><button id="download">檢查並下載 ZIP</button></div><p class="hint">此工具只封裝文字檔與檢查基本格式，不代表功能、權利、資安或商城審核已通過；需要使用者自行確認與測試。</p>
+<p id="message" class="error" role="status"></p>
+<script>
+(()=>{'use strict';
+const enc=new TextEncoder(),$=id=>document.getElementById(id),extra=$('extras');
+function addRow(path='',value=''){const n=extra.children.length+1,d=document.createElement('section');d.className='row';d.innerHTML='<label>檔案路徑</label><input class="path" maxlength="120" placeholder="references/guide.md"><label>文字內容</label><textarea class="body"></textarea><button class="secondary remove" type="button">移除此檔案</button>';d.querySelector('.path').value=path;d.querySelector('.body').value=value;d.querySelector('.remove').onclick=()=>d.remove();extra.append(d)}
+function crc32(b){let c=0xffffffff;for(const x of b){c^=x;for(let k=0;k<8;k++)c=(c>>>1)^((c&1)?0xedb88320:0)}return(c^0xffffffff)>>>0}
+function u16(v){return[v&255,(v>>>8)&255]}function u32(v){return[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255]}
+function zip(files){const locals=[],centrals=[];let offset=0;for(const [name,data] of files){const nb=enc.encode(name),b=enc.encode(data),crc=crc32(b);const local=new Uint8Array([...u32(0x04034b50),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(b.length),...u32(b.length),...u16(nb.length),...u16(0),...nb,...b]);locals.push(local);const central=new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(crc),...u32(b.length),...u32(b.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(offset),...nb]);centrals.push(central);offset+=local.length}const cd=centrals.reduce((n,x)=>n+x.length,0),end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cd),...u32(offset),...u16(0)]);return new Blob([...locals,...centrals,end],{type:'application/zip'})}
+function clean(p){if(!p||p.startsWith('/')||p.includes('\\')||p.split('/').some(x=>!x||x==='.'||x==='..')||/[<>:"|?*\x00-\x1f]/.test(p))throw Error('檔案路徑不安全：'+p);return p}
+$('add').onclick=()=>addRow();$('download').onclick=()=>{try{const name=$('name').value.trim();if(!/^[A-Za-z0-9][A-Za-z0-9-]{0,47}$/.test(name))throw Error('名稱只可使用英文字母、數字與連字號。');const text=$('skill').value;if(!text.trim().startsWith('---'))throw Error('SKILL.md 必須以 YAML frontmatter（---）開頭。');if(!/^---\r?\nname:\s*[^\r\n]+/m.test(text))throw Error('SKILL.md 缺少 name 欄位。');const list=[[name+'/SKILL.md',text],...Array.from(extra.querySelectorAll('.row')).map(r=>[name+'/'+clean(r.querySelector('.path').value.trim()),r.querySelector('.body').value])];const seen=new Set();for(const [p] of list){clean(p);if(seen.has(p))throw Error('檔案路徑重複：'+p);seen.add(p)}const blob=zip(list),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);$('message').className='';$('message').textContent='已建立 '+name+'.zip；只檢查 ZIP 結構與 SKILL.md 基本欄位，請再自行測試與審核。'}catch(e){$('message').className='error';$('message').textContent=e.message}};
+})();
+</script></html>

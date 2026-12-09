@@ -161,7 +161,7 @@ class InterfaceAcceptance(unittest.TestCase):
         path=self.write('batch.json',{'version':1,'operations':[{'command':'ledger','values':{'job':'missing'}},{'command':'list','values':{}}]})
         with self.assertRaises(PermissionError):batch_preview(path)
         self.issue(edition='creator')
-        with self.assertRaises(PermissionError):batch_preview(path,license_path=self.license)
+        self.assertEqual(len(batch_preview(path,license_path=self.license)['operations']),2)
         self.issue();plan=batch_preview(path,license_path=self.license)
         with self.assertRaises(PermissionError):batch_run(self.root,path,expected_sha256=plan['sha256'],authorize=lambda _:False,license_path=self.license)
         def expire(_):

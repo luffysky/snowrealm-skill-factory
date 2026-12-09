@@ -10,6 +10,10 @@ Use the user's language. If the host has no terminal or Python, follow this guid
 6. Explain limitations in plain language and present the next action. Preserve preferences only where persistence exists. Recheck capabilities on every new host.
 7. Both discovery and specified product creation require scope approval before production. All products get their own S00–S09 checklist and acceptance criteria.
 
+### ChatGPT Free and text-only hosts
+
+Community supports the complete single-Skill workflow without an API key, n8n, or paid Factory license. If the host cannot create downloadable files, produce each file as plain text in the conversation, then use `tools/community-skill-packager.html`: open it locally in a browser, paste `SKILL.md` and any optional text resources, and download a ZIP. The packager is offline and does not transmit content. It checks only basic paths/frontmatter and ZIP integrity; it does not run the Skill, certify rights/security, or imply marketplace acceptance. Do not claim real-time market research when the host has no web-search capability; disclose the limitation and offer the user a research-capable route.
+
 For discovery summaries, separate user-stated facts from AI inferences and unknowns. Treat an inferred convenience as a hypothesis until the user confirms it; do not mark a paraphrase that adds meaning as confirmed. See OPPORTUNITY-LAB for the interview contract.
 
 Host adapter contract: verified probes are trusted in-process callbacks, not imported assertions. Check tool availability, permission scope and actual operation evidence independently. No test writes to external systems without explicit authorization. A successful network read does not verify GitHub write access. Probe callbacks in unit tests are simulations, not actual host integrations.

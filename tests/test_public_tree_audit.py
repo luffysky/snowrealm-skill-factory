@@ -26,6 +26,7 @@ class PublicTreeAuditTests(unittest.TestCase):
 
     def test_owner_inventory_is_explicitly_reviewed_but_tools_glob_is_not(self):
         self.assertEqual(self.audit([('tools/owner_acceptance_inventory.py', 'reviewed')])['status'], 'PASS')
+        self.assertEqual(self.audit([('tools/community-skill-packager.html', '<html>offline</html>')])['status'], 'PASS')
         self.assertEqual(self.audit([('tools/unreviewed.py', 'new code')])['status'], 'BLOCK')
 
     def test_only_beginner_discovery_fixture_is_explicitly_reviewed(self):

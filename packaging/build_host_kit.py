@@ -52,6 +52,7 @@ def build(host, output, *, root=ROOT, mode='files'):
     names = ['SKILL.md'] + ['docs/' + d + '.md' for d in DOCS]
     if mode == 'files':
         names += ['pyproject.toml', 'packaging/requirements-runtime-linux-py313.lock', 'packaging/requirements-runtime.lock', 'packaging/requirements-build-backend.lock'] + ['src/snowrealm_factory/' + m + '.py' for m in MODULES]
+    names += ['tools/community-skill-packager.html']
     files = {name: _read(root, name) for name in names}
     start = ('# SnowRealm Skill Factory - development kit\n\n'
              f'Target host: {host}. Delivery mode: {mode}.\n\n'

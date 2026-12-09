@@ -64,9 +64,7 @@ class HandoverAcceptanceTests(unittest.TestCase):
         with patch('snowrealm_factory.production_gate.licensing.require'):
             self.assertRaises(PermissionError, start)
         approve(s, 'b', expected_revision=0, expected_digest=scope, confirm=lambda _: True)
-        self.assertRaises(PermissionError, start)
-        with patch('snowrealm_factory.production_gate.licensing.require'):
-            self.assertEqual(start()['status'], 'RUNNING')
+        self.assertEqual(start()['status'], 'RUNNING')
 
     def test_rejects_unlicensed_import(self):
         self.assertRaises(PermissionError, import_snapshot, self.f.s, self.f.zip, 'b')

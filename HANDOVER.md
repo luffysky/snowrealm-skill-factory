@@ -339,3 +339,13 @@ Uploaded the exact Community DEVELOPMENT ZIP (`SnowRealm-Community-current-DEVEL
 The live multi-turn path asked one unselected question at a time, accepted “販售商品”, “不知道／跳過”, confirmed zero budget and no technical/domain skills, then presented a global research scope for explicit approval. It did not treat existing memory as input. After approval, host web search generated an initial market scan and, after the tester selected C003, a long competitor/deep-research response. It correctly labeled heuristic scores, candidate prices and sales assumptions as unverified, and kept actual user validation, sales, formal dossier persistence and production authorization incomplete. This demonstrates that an AI host with web search can provide substantial discovery/research while using the Community instructions.
 
 The run did NOT reach an official product build or buyer ZIP. The ChatGPT session did not have the repository CLI mounted, and the actual Community CLI entitlement smoke in `docs/evidence/P09-cli-smoke.md` rejects `blueprint-apply` and `delivery-package` with `FORBIDDEN`; discovery/research and package output therefore cannot be conflated. No package was fabricated or entitlement bypassed. “Can a free ChatGPT account deliver the same host-model research?” remains NOT_RUN: the observed host account was Plus. The Community product-flow result, CLI gate and precise limits are recorded in [P09 Community live trial](docs/evidence/P09-community-live-trial.md).
+
+## 2026-12-09 Community 免費核心與版本定價更新
+
+已把 Community 權限改為可無 Factory license 完成單一 Skill 的探索、企劃/產物生成、生命周期與 QA 紀錄、GUI 及草稿 ZIP/發行流程；Creator 可跑現有批量流程，Professional 可跑基準評估和宿主適配建議。Community 不再於 `discover/scaffold/advance/record/package` 權限點被擋。五版 DEVELOPMENT ZIP 均包含離線 `tools/community-skill-packager.html`：把 AI 產生的 `SKILL.md`/資源貼上後，本機下載 ZIP，不依賴 n8n、API 或外部服務。該工具只驗基本格式與 ZIP；不代表權利/功能/資安或商城認證通過。
+
+驗證：targeted 176 tests PASS（2 display-dependent skips）；全套 `PYTHONPATH=src python -m unittest discover -s tests` 636 tests PASS（5 skips）。Node 執行封裝器 JavaScript smoke 並以 Python zipfile 驗 CRC、檔名和 `SKILL.md` 內容 PASS。產出的 Community DEVELOPMENT ZIP 為 86 files，archive SHA-256 `956b76cf7747e2e723894dab67cdf81b432500b1f50a7c7fceb106638aa28c05`，release_authorized=false。ChatGPT Free 真實帳號回合仍 NOT_RUN，不能冒稱已通過其模型配額/搜尋表現。Community 研究仍須由宿主提供可用網搜；未連網時明示 NOT_RUN。
+
+版本定價市調與提案見 [docs/PRICING-RESEARCH.md](docs/PRICING-RESEARCH.md)：Free 0；Creator 建議 US$19/NT$590 一次性；Professional US$49/NT$1,490 一次性；Studio US$149/NT$4,490/年及 Enterprise US$1,200/年起只作未來假設，因團隊/企業差異功能目前未交付，暫不應銷售。這些價格尚未由 Owner 核准，也不是目前 DEVELOPMENT ZIP 的售價。
+
+固定 115 個 Task ID 不變，不調整進度或把 P09 外部帳號實測標 PASS。既有 P09-T007/T008、T010 和 Owner 發行 gate 依原狀態保持；需用 ChatGPT Free 新對話做真實新手回合後才能關閉相應驗收。

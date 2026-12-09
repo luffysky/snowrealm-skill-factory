@@ -44,6 +44,12 @@ class EditionTests(unittest.TestCase):
             target=self.root/f'{edition}-DEVELOPMENT.zip';m=build(edition,target)
             with zipfile.ZipFile(target) as z:
                 self.assertIsNone(z.testzip());self.assertFalse(m['release_authorized']);self.assertEqual(json.loads(z.read('EDITION.json'))['edition'],edition)
+                self.assertIn('tools/community-skill-packager.html',z.namelist())
+                packager=z.read('tools/community-skill-packager.html').decode()
+                self.assertIn('application/zip',packager)
+                self.assertNotRegex(packager,r'https?://')
+                edition_text=z.read('EDITION.md').decode().lower()
+                if edition=='community':self.assertIn('no-cost',edition_text)
                 self.assertFalse(any(n.endswith('.pem') or n.startswith(('owner-tools/','tests/','docs/evidence/')) for n in z.namelist()))
                 for n,e in m['files'].items():self.assertEqual(hashlib.sha256(z.read(n)).hexdigest(),e['sha256'])
                 self.assertEqual(json.loads(z.read('src/snowrealm_factory/edition-policy.json'))['edition'],edition)

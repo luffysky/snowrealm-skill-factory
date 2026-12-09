@@ -114,6 +114,10 @@ class PublicEntitlementMatrixTests(unittest.TestCase):
         self.assertEqual(len(ops),60)
         for index,(feature,operation) in enumerate(ops):
             with self.subTest(mode=mode,feature=feature,entry=index):
+                community_allowed = mode in ('absent','community','distribution-ceiling') and licensing.FEATURES[feature] == 0
+                if community_allowed:
+                    self.assertEqual(licensing.require(feature,path)['edition'],'community')
+                    continue
                 with self.assertRaisesRegex(PermissionError,'requires a higher edition|License verification failed'):
                     operation()
         self.assertEqual(self.s.store.read('a')['revision'],0)
@@ -122,6 +126,15 @@ class PublicEntitlementMatrixTests(unittest.TestCase):
     def test_absent_and_community(self):
         self.deny_all(None,'absent')
         self.issue(edition='community');self.deny_all(self.license,'community')
+
+    def test_community_full_single_skill_core_and_paid_scale_gates(self):
+        self.issue(edition='community')
+        for feature in ('discover','scaffold','advance','record','package','gui','validate'):
+            with self.subTest(feature=feature):
+                self.assertEqual(licensing.require(feature,self.license)['edition'],'community')
+        for feature in ('batch','benchmark','adapt','custom_policy','enterprise_policy'):
+            with self.subTest(feature=feature),self.assertRaises(PermissionError):
+                licensing.require(feature,self.license)
     def test_expired_wrong_series_wrong_product_and_tampered(self):
         for mode,claims in [('expired',{'expires_at':'2000-01-01T00:00:00Z'}),
                             ('wrong-series',{'release_series':'1.0'}),
