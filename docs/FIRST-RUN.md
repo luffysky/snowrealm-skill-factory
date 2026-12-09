@@ -10,6 +10,8 @@ Use the user's language. If the host has no terminal or Python, follow this guid
 6. Explain limitations in plain language and present the next action. Preserve preferences only where persistence exists. Recheck capabilities on every new host.
 7. Both discovery and specified product creation require scope approval before production. All products get their own S00–S09 checklist and acceptance criteria.
 
+For discovery summaries, separate user-stated facts from AI inferences and unknowns. Treat an inferred convenience as a hypothesis until the user confirms it; do not mark a paraphrase that adds meaning as confirmed. See OPPORTUNITY-LAB for the interview contract.
+
 Host adapter contract: verified probes are trusted in-process callbacks, not imported assertions. Check tool availability, permission scope and actual operation evidence independently. No test writes to external systems without explicit authorization. A successful network read does not verify GitHub write access. Probe callbacks in unit tests are simulations, not actual host integrations.
 
 ## Engineering launch paths

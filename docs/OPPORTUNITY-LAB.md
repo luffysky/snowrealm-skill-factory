@@ -12,6 +12,8 @@ Conduct a short adaptive interview, asking **one main question per turn** and ad
 
 After each answer, show a compact checkpoint: **目前階段、已確認條件、未知/跳過項、下一步**. Preserve answers and allow back/edit. Ask a focused follow-up when an answer creates a material ambiguity; do not bundle multiple questions. When the user chooses AI-led exploration, restate the assumed scope and unknowns, request confirmation, and then research within that scope. If they skip market/geography, label the assumption and let them choose a broad/global default. No live search, candidate ranking, or market claims before this gate is complete or explicitly delegated.
 
+Keep user-stated facts, AI inferences, and unknowns separate in every summary. An inferred convenience or exclusion (for example, “no notes or manual sorting needed”) is a hypothesis pending confirmation, not a confirmed requirement. Ask one brief confirmation question when that inference would change the design; otherwise omit it. Do not turn examples, likely implications, remembered context, or a paraphrase that adds meaning into confirmed preferences.
+
 When minimum intake is complete, summarize goal, audience/market, budget/resources, confirmed profile signals, and unresolved assumptions in one short confirmation. Only after confirmation proceed to dated, source-backed market research. Unknowns stay unknown; personal memories never become evidence of demand, skill, budget, or purchase intent. A professional who explicitly requests a named topic/module bypasses this interview and receives the requested research workflow without beginner questions.
 
 ### Regression scenarios

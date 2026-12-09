@@ -28,6 +28,8 @@ class BeginnerDiscoveryContractTests(unittest.TestCase):
         self.assertIn('uncertainty is not consent to delegate', opportunity)
         self.assertIn('keep personal use and commercial sale as separate explicit choices', opportunity.casefold())
         self.assertIn('self-use branch', opportunity.casefold())
+        self.assertIn('hypothesis pending confirmation', opportunity)
+        self.assertIn('do not mark a paraphrase that adds meaning as confirmed', first_run.casefold())
         self.assertIn('do not route them into commercial-market research without a separate request', first_run.casefold())
 
     def test_no_idea_language_routes_to_interview_without_research(self):
