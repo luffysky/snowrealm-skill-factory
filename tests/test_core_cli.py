@@ -15,6 +15,26 @@ class CoreCLI(unittest.TestCase):
         self.assertEqual(self.call('cancel','a','--revision','0','--reason','stop')[0],0)
         self.assertEqual(self.call('status','a')[1]['result']['status'],'CANCELLED')
     def test_doctor(self): self.assertFalse(self.call('doctor')[1]['preferences']['github_opt_in'])
+
+    def test_native_turn_no_idea_and_expert_market_shortcut(self):
+        rc, beginner = self.call('native-turn', '--language', 'zh-TW', '--message', '我想做 Skill，但我不知道做什麼好')
+        self.assertEqual(rc, 0)
+        self.assertEqual(beginner['step'], 'DISCOVERY_INTERVIEW')
+        self.assertEqual(beginner['discovery_interview']['first_question'], 'GOAL')
+        self.assertFalse(beginner['discovery_interview']['research_allowed'])
+        self.assertFalse(beginner['auto_execute'])
+
+        rc, expert = self.call(
+            'native-turn', '--language', 'zh-TW',
+            '--message', '只研究小說創作類 Skill 的全球市場，不要做商品開發；請直接開始市場研究。',
+        )
+        self.assertEqual(rc, 0)
+        self.assertEqual(expert['route']['module'], 'market-research')
+        self.assertEqual(expert['step'], 'REVIEW_MODULE_SCOPE')
+        self.assertFalse(expert['discovery_interview']['required'])
+        self.assertTrue(expert['discovery_interview']['research_allowed'])
+        self.assertFalse(expert['route']['production_authorized'])
+        self.assertFalse(expert['auto_execute'])
     def test_intake_and_review(self):
         self.call('init','a');(self.root/'idea.md').write_text('Plan')
         self.assertEqual(self.call('intake','a',str(self.root),'idea.md')[0],0)

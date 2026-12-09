@@ -275,6 +275,8 @@ Exact DEVELOPMENT ZIP SHA-256 `7538d1a2facb72e42f649b5f2f1cdf9da8a44a8ddc512e589
 
 ## 2026-12-09 P09-T010 inference-wording follow-up
 
+CLI acceptance follow-up: the `native-turn` CLI's exact expert prompt alias did not recognize the expanded global-fiction-Skill research request and fell to module selection. Fixed the alias and added actual subprocess regression for both beginner zero-idea and expert direct research. Targeted 13 tests PASS; full local suite 634 PASS / 5 skipped. Evidence: [P09 CLI smoke](docs/evidence/P09-cli-smoke.md). This confirms deterministic routing and authorization boundaries only; does not close interactive host/mobile/multilingual acceptance in P09-T010.
+
 Added a rule that AI-inferred conveniences stay hypotheses until confirmed, plus contract regression assertion. Main `be8a172`; CI [48232586936 SUCCESS](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48232586936). Revised DEVELOPMENT ZIP SHA-256 `eb417e57aefe259ad6b07c4b3bc13310b58cc12c02b66b7694990e18e36e334f`; exact archive readback passed. Live ChatGPT upload/retest of this revised package NOT_RUN (remote browser did not expose file chooser). P09-T010 remains open; fixed task count and progress unchanged.
 
 ## P09 | Production Acceptance

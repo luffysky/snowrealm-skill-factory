@@ -89,6 +89,7 @@ QUESTION_NAMES = {
 INTENTS = {
     '只研究市場':'market-research','只做市場研究':'market-research','研究小說創作類 skill 的全球市場':'market-research',
     '只研究小說創作類 skill 的全球市場，不做商品開發':'market-research',
+    '只研究小說創作類 Skill 的全球市場，不要做商品開發；請直接開始市場研究':'market-research',
     '只分析競品':'competitor','只做定價':'pricing','只測試品質':'quality','我什麼都不會':'opportunity',
     '只研究市场':'market-research','只分析竞品':'competitor','只做定价':'pricing','我什么都不会':'opportunity',
     '我想做skill但我不知道做什么好':'opportunity','我想做skill但我不知道做什麼好':'opportunity',

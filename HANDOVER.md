@@ -4,6 +4,10 @@ Memory-enabled novice browser trial exposed an inferred convenience being record
 
 ## 2026-12-09 P09-T010 paired memory-path retest
 
+### CLI 路由補測與修正
+
+虛擬終端實際子程序測試發現，`native-turn` 對短版專業市場研究語句可正確略過新手訪談，但對使用者完整語句「只研究小說創作類 Skill 的全球市場，不要做商品開發；請直接開始市場研究。」會退回 `SELECT_MODULE`。已補精確意圖 alias，並新增 CLI 子程序回歸：零構想菜鳥進 `DISCOVERY_INTERVIEW/GOAL`；完整專業語句直達 `market-research/REVIEW_MODULE_SCOPE`；研究/製作授權閘門維持正確，均不自動執行。本機 targeted 13 項與完整 634 項回歸通過（5 skipped）。CLI smoke、doctor、15 語系、15 host 清單及其 `NOT_RUN` 外部驗收界線見 [P09 CLI evidence](docs/evidence/P09-cli-smoke.md)。完整 P09-T010 仍保持未結案。
+
 Uploaded the exact DEVELOPMENT package `SnowRealm-Skill-Factory-P09-personal-use-e404a55.zip` (SHA-256 `7538d1a2facb72e42f649b5f2f1cdf9da8a44a8ddc512e58988e0edd59f530eb`) into a new regular signed-in chat and a new Temporary chat. The no-memory novice path completed an interactive personal-use trial and disclosed persistence/notification limits. The memory-enabled personal-use path did not adopt remembered facts, asked one question per turn, kept research and production disabled, and stopped before production approval. It did contain one low-severity summary inference (natural-language recording was expanded into “no notes/table/manual classification needed”) without confirmation; this is recorded as a wording defect and is not a full pass. Full turn-by-turn notes: [P09-T010 browser retest](docs/evidence/P09-T010-browser-retest.md).
 
 P09-T010 remains open; this test does not cover mobile/tablet, human review across advertised locales or full novice handoff. Existing task IDs/count remain unchanged (107/115, P09 4/12). The exact package's Core regression CI is [run 48230501763](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48230501763), SUCCESS.

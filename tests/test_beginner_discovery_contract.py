@@ -68,6 +68,16 @@ class BeginnerDiscoveryContractTests(unittest.TestCase):
         self.assertEqual(direct['step'], 'REVIEW_MODULE_SCOPE')
         self.assertFalse(direct['discovery_interview']['required'])
 
+        expanded = native_turn(
+            language='zh-TW',
+            message='只研究小說創作類 Skill 的全球市場，不要做商品開發；請直接開始市場研究。',
+        )
+        self.assertEqual(expanded['route']['module'], 'market-research')
+        self.assertEqual(expanded['step'], 'REVIEW_MODULE_SCOPE')
+        self.assertFalse(expanded['discovery_interview']['required'])
+        self.assertTrue(expanded['discovery_interview']['research_allowed'])
+        self.assertFalse(expanded['route']['production_authorized'])
+
     def test_confirmed_answers_are_not_labeled_skipped_or_reasked(self):
         result = native_turn(language='zh-TW', message='我想做 Skill，但我不知道做什麼好',
                              profile={'skills': {'status': 'SELF_REPORTED', 'text': 'writing'},
