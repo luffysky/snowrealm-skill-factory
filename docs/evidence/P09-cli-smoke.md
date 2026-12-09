@@ -28,3 +28,19 @@ The market-first CLI also exposed a profile-state defect: omitted answers were f
 - `git diff --check` — passed.
 
 This is CLI route acceptance only. A command-line process does not constitute a live model's multi-turn adaptive interview, actual host integration, mobile UI, language human review, live market research, or production authorization. Those remain governed by the applicable P09 tasks and are not marked PASS here.
+
+## P09 task coverage from this pass
+
+| Task | Evidence from this pass | Current boundary |
+|---|---|---|
+| P09-T001 | Current main Core, locked-runtime and native-development workflows succeeded; prior clean-install evidence covers six OS/Python combinations | Accepted engineering/install scope; no physical-device claim |
+| P09-T002 | Locked runtime and native CLI build CI succeeded again on this revision | Accepted defined CLI/clean-runtime scope; physical UX belongs elsewhere |
+| P09-T003 | CLI native-turn, doctor, localized language selection, host text fallback, and the full regression suite passed | Functional interface contract only; no subjective novice/usability claim |
+| P09-T004 | Local text-only host path reports tools unavailable and all external operations `NOT_RUN`; no-idea enters discovery interview with research disabled | Actual offline model account test NOT_RUN; do not simulate it |
+| P09-T005 | No live Codex/Claude/WorkBuddy installation or account operation in this pass | NOT_RUN pending actual provider accounts/clients |
+| P09-T006 | Community entitlement observed; negative/fixture license boundaries run in regression | Production issuer, legitimate paid license, rights evidence and five real buyer editions NOT_RUN |
+| P09-T007/T008 | `discovery-start` reports `BLOCKED_LIVE_RESEARCH`; no Factory product job or product write created | BLOCKED pending live research capability, eligible license, and separately approved scope |
+| P09-T009 | No matched real model trial or independent reviewer used | NOT_RUN |
+| P09-T010 | Two live browser memory-mode subcases and this CLI route acceptance pass | Parent remains open for actual device, locale, skip/back, full human handoff and persona coverage |
+| P09-T011 | Latest Core regression, locked-runtime and native-build Actions all succeeded; local suite 635 passed / 5 skipped | Engineering/security regression only; no production-key/legal/real-account claim |
+| P09-T012 | No final v1.0.0 package assembled or Owner release decision taken | NOT_RUN; must remain an explicit Owner decision |
