@@ -10,6 +10,10 @@ P09-T010 remains open; this test does not cover mobile/tablet, human review acro
 
 ## 2026-12-09 P09-T010 新手訪談缺陷修正與實機複測
 
+### 本輪補充：新包兩種記憶模式重測
+
+在新的普通 ChatGPT 對話（明確禁止沿用記憶）與新的 Temporary chat（介面明示不使用記憶/自訂指令）各上傳 `SnowRealm-Skill-Factory-P09-personal-use-inference-fix-DEVELOPMENT.zip`，SHA-256 `3f185164b4103b595ca6f47ebd1de80d513c5ce2d2825ea256098029344223ae`。兩條真實對話均逐題探索個人自用需求；普通對話完成六題後提供已確認/未知摘要並停在評估授權確認，Temporary 對話回答「不知道」後有動態追問，未確認工具仍標未知，沒有把簡單記錄擴大成提醒/分類/長期儲存等功能。Temporary 對話把 Skill 名稱標為 AI 提案、示範標為模擬、並在方向確認前停止。實測對話 ID、觀察和界限已寫入 `docs/evidence/P09-T010-browser-retest.md`。**這兩個瀏覽器子案例 PASS；P09-T010 整體仍未結案**，手機/平板、多語真人審閱及完整端到端交付路徑仍未測。固定 115 IDs 與正式總進度 107/115、P09 4/12 不變。
+
 更新驗收：已對新版完整包 `SnowRealm-Skill-Factory-P09-personal-use-e404a55.zip`（SHA-256 `7538d1a2facb72e42f649b5f2f1cdf9da8a44a8ddc512e58988e0edd59f530eb`）在 ChatGPT Temporary chat 真正上傳操作。無記憶的新手先確認自用；回答未知時得到逐項白話比較；選先試用後，三種互動均實際走過，待辦可新增/整理，未擅自塞入 AI 建議事項，未宣稱會跨對話保存或背景通知；選出互動偏好後才進入清單保存確認。整段未進商業市場研究或製作批准。詳證據文件新增區段。此包的三份實際 Skill 啟動/研究指令與下一整合分支逐位元一致；同一組技能規範也已在更新分支跑完 626 項回歸（5 skipped）。
 
 基準 main `58473e6ee2eefdbaf9c9bded0f6cfe18617f5c03`。Owner 提供實際 ChatGPT 截圖：零構想提示後，AI 使用舊對話中的餐飲/平台資料直接列三個商品方向，沒有互動訪談。此為 P09-T010 真實驗收失敗觀察，保留私人證據；不是 P09 通過。P04/P05 啟動與研究規範回查後新增 Skill 必要 interview gate：一輪一問、目標先行、能力/資源/市場待確認、記憶只作未確認線索、可不知道/沒有/跳過/返回/委託 AI、逐輪顯示進度；清楚指定研究主題/模組可專業直達。未訪談完成或明確委託前禁止建候選清單、live search 和市場宣稱。`host_setup.first_run` 及 AI Native `native_turn` 以 `DISCOVERY_INTERVIEW` / `research_allowed=false` 反映閘門；補無構想語句路由，並確保未回答欄位不被標成 SKIPPED。更新 OPPORTUNITY-LAB、FIRST-RUN、PRODUCT-MODULES、P09 Owner runbook；增加有記憶/無記憶及專業直達 fixtures 和自動契約測試；沒有改任務 ID。

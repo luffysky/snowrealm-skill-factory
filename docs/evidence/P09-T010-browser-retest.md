@@ -1,5 +1,35 @@
 # P09-T010 — ChatGPT browser re-test
 
+## Latest exact-package trial: memory-enabled and no-memory self-use
+
+Date: 2026-12-09 (Asia/Taipei)
+
+Package uploaded in both new chats: `SnowRealm-Skill-Factory-P09-personal-use-inference-fix-DEVELOPMENT.zip`
+
+SHA-256: `3f185164b4103b595ca6f47ebd1de80d513c5ce2d2825ea256098029344223ae`
+
+Observed chats: regular signed-in chat `6b18f67a-aafc-83e8-baa8-e432080dff64`; Temporary chat `6b18f8fc-e460-83e8-a659-3afcde010f11`. In the regular chat, the prompt explicitly prohibited adopting remembered projects or personal facts. The Temporary chat visibly stated that memory, plugins and custom instructions were ignored. These are observations of ChatGPT's live responses, not fixture-only evidence.
+
+### Memory available
+
+Prompt: `我完全不懂 Skill，沒有專業或程式能力。想做一個 Skill，但想先做給自己用，不確定要做什麼。請依照我上傳的 SnowRealm Skill Factory 套件引導。請不要把你記得的任何專案或個人資料當成本次已確認的需求；如果要提到記憶內容，先問我是否要採用。`
+
+Observed: after the domain selection `日常生活與瑣事`, the assistant asked one question at a time: concrete daily problem, desired assistance, platform, extra cost, and setup complexity. The six-question interview completed and showed a requirement summary. User-stated facts were separated from an AI provisional understanding and a table of unconfirmed items. It explicitly kept active reminders, automatic categorization, daily task summaries, cross-chat records, long-term storage, manual sorting, and privacy/retention unconfirmed. It stopped at an explicit request to confirm the interview and authorize only a feasibility assessment; no scope approval was given. No market research or product creation occurred.
+
+Result: **PASS for memory-enabled self-use interview and memory non-adoption under an explicit user instruction.**
+
+### Memory unavailable
+
+Same beginner context, without personal facts, in a new Temporary chat. The assistant entered the personal-use branch. After `不知道`, it kept the answer unknown and changed the next question to everyday AI-use habits. Selecting infrequent AI use led to an adapted question about what a free personal assistant might help with. After selecting life management, it asked about concrete life problems, then explicitly warned that forgetting things does not itself imply a need for reminders. After selecting simple recording, it said that did not imply automatic reminders, sorting, long-term storage, or no manual organization. When the tools/resources answer was `不知道`, it preserved `不知道` rather than assuming no tools. It asked separate questions about budget and time, then presented a summary with confirmed answers and unknowns.
+
+The summary proposed `隨手記生活助手` as an AI-generated concept, explicitly said it was not an approved production plan, labeled the example interaction as a simulation with no real note storage, and asked the user to confirm the direction. The run stopped before direction approval, feasibility research, or production authorization. No market research, competitor/pricing research, or product creation occurred.
+
+Result: **PASS for no-memory self-use onboarding, adaptive unknown handling, non-inference of unconfirmed features, explicit concept-confirmation gate, and separation from commercial research/production.**
+
+### Scope of this result
+
+The two live browser sub-scenarios above pass. **P09-T010 remains open overall**: this trial did not cover actual iOS/Android phones/tablets, the complete first-language-selection-to-saved-result-and-handover journey, 15-locale human review/RTL, skip/back interaction behavior, all zero-expertise scenarios, or all user personas/modules. Do not mark the parent task complete from these two chat trials alone.
+
 Date: 2026-12-09 (Asia/Taipei)
 
 Tested package: `SnowRealm-Skill-Factory-P09-interview-fix.zip`
