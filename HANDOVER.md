@@ -1,3 +1,15 @@
+## 2026-12-10 P09 一輪可執行工程驗收
+
+接手基準以已推送 `main` `40963e064ce8adabbf73fdc535a19eadc9309ac8` 為準。工作區另有較舊的 `p09-personal-use` 分支，與此 main 分歧且移除了多份更新證據/功能；未用該分支覆蓋 main。
+
+完成本輪可在目前環境獨立完成的工程驗收：完整本機 regression `PYTHONPATH=src python -m unittest discover -s tests` 為 636 passed、5 skipped；commit archive public-tree audit 243 files、zero findings；compileall PASS；實際 CLI 菜鳥無構想路徑進 `DISCOVERY_INTERVIEW/GOAL`、研究/製作權限 false；完整指定研究方向直接路由至 `market-research`、製作權限及 auto-execute false；離線 `discovery-start` 回報 `BLOCKED_LIVE_RESEARCH` 並保留 8 個未回答欄位。精確 commit 的五項 Actions 均 SUCCESS：Core `48270420963`（含 Chromium browser regression）、locked install `48270421108`（Ubuntu Python 3.10–3.13、Windows/macOS 3.12 六組）、native development build `48270421068`（Win/macOS/Linux）、Gemini QA `48270421139`、Codex QA `48270421225`。
+
+另由現有 builder 重建 Community/Creator/Professional 三個 early edition archives。ZIP CRC 均 PASS，manifest 均是 `status=DEVELOPMENT`、`release_authorized=false`、無正式 issuer fingerprint：Community 300,975 bytes / SHA-256 `956b76cf7747e2e723894dab67cdf81b432500b1f50a7c7fceb106638aa28c05`；Creator 300,949 bytes / `e85877e5e8d6093c0af75c993b18466244903b537e9255e493506d1e30c0ed2c`；Professional 300,997 bytes / `64eb83ce36783e21ae925a6fae4fa2453d26b8d8ea2a02754dd42db4f5de1d7e`。可下載工程測試合集為 `SnowRealm-Early-Editions-v0.2-DEVELOPMENT.zip`，SHA-256 `e2cca9a10ebf5f047d58b694101340e3a4881dd0f853f03b74b885aa45fa4d0a`；它明確不是買家包或商城上架包。驗收細節：[P09 2026-12-10 round evidence](docs/evidence/P09-20261210-round.md)。
+
+本機 `tests/browser_smoke.py` 因 workspace 缺 `/usr/lib/chromium/chromium` 無法啟動；沒有把它報成本機 PASS。對應 commit 的 GitHub Core CI 瀏覽器步驟已成功。GitHub CLI 未登入，因此沒有用 CLI 發布或查核；GitHub Connector 已讀到上述精確 commit Actions 結果。
+
+P09 仍 **4/12**，總工程進度 **107/115（93.04%）**，不因本輪重跑自動提高。T004/T005 需真實 Owner/AI provider 帳號與低能力宿主；T006 需 Owner 私有生產簽署金鑰、合法授權與權利證據；T007/T008 需可用 Creator entitlement、經批准的商品範圍與 Factory 完整商品工作區；T009 需真實配對模型試驗和獨立合格 reviewer；T010 需完整新手交付、真人多語審閱及手機/平板；T012 需正式 v1.0.0 五版、完整驗收與 Owner 最終發行批准。原 115 個 ID 未改。定價建議只供 Community 免費、Creator US$19/NT$590 一次性、Professional US$49/NT$1,490 一次性方向討論；尚未核准，也不改變當前 ZIP 的 DEVELOPMENT 狀態。Studio/Enterprise 仍不應販售。
+
 ## 2026-12-09 P09-T010 follow-up wording fix
 
 Memory-enabled novice browser trial exposed an inferred convenience being recorded as a confirmed requirement. Main was updated at `be8a172ceeba0be34eede6872f1017e413a4d010`: OPPORTUNITY-LAB and FIRST-RUN now keep user-stated facts, AI inferences and unknowns distinct and require confirmation for design-affecting inference; a contract assertion guards this. Core regression [48232586936](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48232586936) SUCCESS. New 19-entry DEVELOPMENT upload candidate SHA-256 `eb417e57aefe259ad6b07c4b3bc13310b58cc12c02b66b7694990e18e36e334f`. Re-upload/retest of that new ZIP in live ChatGPT is NOT_RUN because the remote browser did not expose an operable local-file chooser. Do not mark the fix's model behavior as passed. P09-T010 remains open.
