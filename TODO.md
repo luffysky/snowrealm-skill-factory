@@ -16,7 +16,7 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 
 ## 最新工程進度總覽（每輪依固定 ID 重新計算）
 
-**107/115（93.04%）**。P08 10/10，P09 4/12；固定 115 個 Task ID 不變。最新整輪驗收證據：[P09 2026-12-10 closeout](docs/evidence/P09-20261210-round.md)。精確 `main` commit `40963e0` 的 Core regression [48270420963](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270420963)、locked runtime 六組 [48270421108](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421108)、三平台 native CLI [48270421068](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421068)、Gemini discovery QA [48270421139](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421139)、Codex discovery QA [48270421225](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421225) 均成功。本機完整 regression 636 passed / 5 skipped；公開樹掃描、compileall、菜鳥/專業 CLI 路徑及離線研究降級通過。Community/Creator/Professional 三版當前建置均為 `v0.2 DEVELOPMENT`，不得販售或稱為正式包。真實 AI host/私人帳號、正式金鑰、合法商用權利、獨立評審、真實商品、手機與多語真人驗收及最終發行批准仍留 P09。歷史 P08/P09 證據：[P08 lifecycle](docs/evidence/P08-lifecycle-closeout.md)、[P09 engineering acceptance](docs/evidence/P09-engineering-acceptance.md)。
+**104/115（90.43%）**。P08 10/10，P09 1/12；依本日套件化補充重新開啟 T001/T002/T011，原 107/115 為歷史證據範圍；固定 115 個 Task ID 不變。最新整輪驗收證據：[P09 2026-12-10 closeout](docs/evidence/P09-20261210-round.md)。精確 `main` commit `40963e0` 的 Core regression [48270420963](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270420963)、locked runtime 六組 [48270421108](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421108)、三平台 native CLI [48270421068](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421068)、Gemini discovery QA [48270421139](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421139)、Codex discovery QA [48270421225](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421225) 均成功。本機完整 regression 636 passed / 5 skipped；公開樹掃描、compileall、菜鳥/專業 CLI 路徑及離線研究降級通過。Community/Creator/Professional 三版當前建置均為 `v0.2 DEVELOPMENT`，不得販售或稱為正式包。真實 AI host/私人帳號、正式金鑰、合法商用權利、獨立評審、真實商品、手機與多語真人驗收及最終發行批准仍留 P09。歷史 P08/P09 證據：[P08 lifecycle](docs/evidence/P08-lifecycle-closeout.md)、[P09 engineering acceptance](docs/evidence/P09-engineering-acceptance.md)。
 
 ## 2026-12-10 P09 一輪工程驗收
 
@@ -43,7 +43,7 @@ Market Intelligence Pro 的首次公開來源掃描保存在 [P09 market scan](d
 | P06 | 商品生產 | 11/11 | 100.00% |
 | P07 | 品質實驗室 | 12/12 | 100.00% |
 | P08 | 商業交付 | 10/10 | 100.00% |
-| P09 | 正式商用驗收 | 4/12 | 33.33% |
+| P09 | 正式商用驗收 | 1/12 | 8.33% |
 
 不設定每輪完成項目數。每次接手後持續完成所有可自主執行的相依工作，再依真實外部阻塞停留；保留固定 ID 與原驗收標準，不把未執行工作或 Owner 專屬驗收改標 PASS。每次更新全部 Phase 完成率、受影響 Phase 的逐項 ID、測試證據、HANDOVER。外部阻塞記錄後繼續獨立項；Owner 專屬操作集中 P09。
 
@@ -289,8 +289,8 @@ Added a rule that AI-inferred conveniences stay hypotheses until confirmed, plus
 
 ## P09 | Production Acceptance
 
-- [x] P09-T001 完整程式同步及乾淨環境安裝
-- [x] P09-T002 Windows、macOS、Linux 驗收；六組 locked CLI install smoke 全通過，GitHub Actions 驗證 macOS（Owner 無 Mac）；實體/GUI/新手體驗不在本項 PASS 聲明範圍，native executable build/CLI smoke 三平台均通過
+- [ ] P09-T001 完整程式同步及乾淨環境安裝
+- [ ] P09-T002 Windows、macOS、Linux 驗收；六組 locked CLI install smoke 全通過，GitHub Actions 驗證 macOS（Owner 無 Mac）；實體/GUI/新手體驗不在本項 PASS 聲明範圍，native executable build/CLI smoke 三平台均通過
 - [x] P09-T003 GUI、CLI、AI Native、設定檔一致性
 - [ ] P09-T004 無 GitHub 及低能力宿主完整可行路徑
 - [ ] P09-T005 真實 GPT/Codex、Claude、WorkBuddy 交接
@@ -299,7 +299,7 @@ Added a rule that AI-inferred conveniences stay hypotheses until confirmed, plus
 - [ ] P09-T008 生成商品專屬待辦、證據及接續驗收
 - [ ] P09-T009 首款商品真實 A/B、競品對照及獨立審查
 - [ ] P09-T010 非工程師從無構想到交付的易用性測試；各語言非工程師及手機驗收；零專長八類情境、五類使用者及獨立模組驗收
-- [x] P09-T011 安全、授權、安裝及發行完整回歸
+- [ ] P09-T011 安全、授權、安裝及發行完整回歸
 - [ ] P09-T012 完整 v1.0.0 發行包及人工批准；完成手機及 i18n 發行驗收
 
 ### P09 集中 Owner／外部環境驗收清單（附屬於原有 12 個 ID，不另計項目數）
@@ -343,3 +343,23 @@ Added a rule that AI-inferred conveniences stay hypotheses until confirmed, plus
 Community 的單一 Skill 核心授權已放開，所有 DEVELOPMENT edition build 均帶離線貼上文字→ZIP 封裝器。Creator 的批量功能、Professional 的 benchmark/adaptation 是目前已整合的下一層差異。Studio/Enterprise policy hooks 尚無已交付產品功能，不可宣稱已完成或以此定價販售。驗證記錄：[P09 Community free-core evidence](docs/evidence/P09-community-free-core.md)。全套 636 tests PASS（5 skips），離線封裝 smoke PASS。Community DEVELOPMENT 測試包 SHA-256 `956b76cf7747e2e723894dab67cdf81b432500b1f50a7c7fceb106638aa28c05`，release_authorized=false。
 
 新包在真實 ChatGPT Free 帳號上的新手操作、Free 網搜額度、語言/行動裝置使用仍 NOT_RUN；這次工程回歸不關閉任何既有 P09 Task ID。定價假設在 [PRICING-RESEARCH.md](docs/PRICING-RESEARCH.md)：Community $0、Creator US$19/NT$590 一次性、Professional US$49/NT$1,490 一次性；Studio/Enterprise 暫不上市，提案價需待功能交付和買家付費測試。價格未經 Owner 核准。
+
+
+## 2026-12-10 Owner 補充：依賴套件化、AI CLI 整合與 Registry 發行
+
+本節為 P09 原 ID 的新增驗收子項，不新增固定 Task ID。以下均為待辦，不代表已實作、已上架或已取得命名空間。保留 Python 共用核心、現有 MCP 與 ZIP/GUI/AI Native 路徑；不重寫核心、不新增網站或金流。Community 必須可免費完成單一 Skill 製作與 ZIP 交付，不強制 GitHub、Python 手動配置、n8n 或額外付費 API。宿主本身的費用與能力限制須如實揭露。
+
+| 子項（非獨立 Task ID） | 對應原 ID | 優先級 | 待辦及驗收 |
+|---|---|---|---|
+| PKG-01 | P09-T001/T002/T011 | P0 | 審查現有 wheel/native build/MCP；補 Python 3.14 鎖定依賴與 Windows/macOS/Linux CI；保留既有支援版本；乾淨環境安裝、pip check、回歸。 |
+| PKG-02 | P09-T004/T005/T011 | P0 | npm wrapper 與跨平台原生執行檔橋接；候選名稱 @snowrealm/skill-factory（待查可用性）；驗收 npx 直接啟動、npm 全域/專案安裝、srf bin、無 Python/GitHub 的乾淨環境、離線與不支援平台明確降級；不得靜默下載未驗證程式。 |
+| PKG-03 | P09-T005/T010 | P0 | srf setup/doctor、宿主偵測、經使用者同意註冊 Codex/Claude Skill 與 MCP；任意資料夾自然語言觸發；保留原設定、備份、冪等、解除註冊；真實宿主驗收，不以讀 repo 文件替代。 |
+| PKG-04 | P09-T005/T008 | P0 | 複用 MCP stdio、明確工具 schema、權限閘門、共用工作區及 SAHP；Codex→Claude→Codex 續作、並行鎖、版本遷移、隱私隔離；禁止未授權研究/製作/發布。 |
+| PKG-05 | P09-T006/T011 | P0 | 共用公開安裝入口與 Community 預設；Creator/Professional 正式簽章授權、功能隔離、升級不丟資料、更新/回滾/解除安裝；不得公開私鑰或受限付費資產；評估公開本機程式可被修改的風險；Studio/Enterprise 暫不上架。 |
+| PKG-06 | P09-T011/T012 | P0 | npm pack/wheel/native artifact 檔案 allowlist、第三方權利、SBOM、雜湊/簽章、依賴鎖定、來源與下載驗證、惡意包/路徑/權限負向測試；CI 矩陣及乾淨安裝實測。 |
+| PKG-07 | P09-T012 | P0 | npm Registry、PyPI、GitHub Releases 發行準備；確認名稱、帳號/組織、2FA、可信發布/OIDC 可行性、版本/tag、README、安裝與更新文件；先本地或測試環境驗收；正式發布須 Owner 明確批准及原有全部發行閘門通過。 |
+| PKG-08 | P09-T005 | P1 | Gemini CLI、WorkBuddy 及其他宿主能力矩陣、適配、真實安裝/交接與降級；既有必要宿主驗收不得因優先級降低而取消。 |
+| PKG-09 | P09-T012 | P1 | MCP Registry 登錄規格、命名空間所有權、metadata、安裝示例及可發現性；正式登錄須批准。 |
+| PKG-10 | P09-T008/T012 | P2 | 後續商品多格式交付：依商品技術需求生成 npm/PyPI/MCP/ZIP manifest、發布資料、安裝測試及安全/權利檢查；不自動上架；評估 Professional 進階功能定位，未核准前不改現行授權；非首發必要擴充，不阻塞原有商品 ZIP 驗收。 |
+
+工程順序 PKG-01→02→03→04→05→06→07；可並行的宿主適配先做，PKG-08 原有必驗範圍仍須在正式發布前通過，PKG-09/10 可後續迭代。每輪更新 HANDOVER、實際 commit、測試命令、證據及阻塞。Owner 只負責必要帳號、名稱所有權、正式金鑰與最終發布批准；不要求 Owner 手動完成可自動化工程。既有 PASS 僅適用原證據範圍；P09-T001/T002/T011 因新增套件安裝、安全及平台驗收重新開啟，待新範圍證據通過再勾選；P09-T003 原介面一致性 PASS 保留。原有 P09 其餘未完成項與發行閘門不變。重新開啟後目前固定 ID 進度 104/115（90.43%），P09 1/12（8.33%），P00–P08 不變。
