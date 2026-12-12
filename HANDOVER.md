@@ -1,3 +1,11 @@
+## 2026-12-12 Owner 核准：套件化工程歸位（最新接管基準）
+
+TODO 更新 commit `3f5198e3e5903234fe7f0941327cb2e0b2d61e7a`，承接 PKG-01–10 規格 commit `8995431fa5a95e273063bb2fd7fb676ffa4dde9c`。固定 115 IDs，97/115（84.35%），P09 1/12；P01 13/14、P03 11/13、P04 9/11、P08 8/10，其餘 P00/P02/P05/P06/P07 原範圍 100%。重開 P01-T002、P03-T001/T002、P04-T002/T003、P08-T006/T008；P09-T001/T002/T011 已重開，T003 原範圍 PASS。歷史 107/115 或 104/115 不代表當前進度。其餘補充範圍待工程審查，不把原 PASS 當新增功能 PASS。
+
+下一輪先盤點現有 wheel/native/MCP/host kit/CI/公開樹與授權，依 TODO 的 P00–P08 映射完成 PKG-01→02→03→04→05→06→07；原 P09 所有驗收保留並行。已讀 pyproject.toml（Python >=3.10，現有發行名 snowrealm-skill-fac-cli，srf/snowrealm-skill-fac entrypoints）、core_cli.py（--workspace 必填）、host_setup.py（negotiate/first_run）、EDITION-DELIVERY/SAHP/DELIVERY。未完整逐檔審查。Python 3.14、npm/npx 無 Python 安裝、全域宿主註冊、共用工作區與 Registry 發布均須新增範圍驗證；候選名稱 @snowrealm/skill-factory 未確認可用。優先複用現有核心與安全閘門，不另寫一套核心。Community 完整單 Skill/ZIP 不強制 GitHub/n8n/API；Creator/Professional 優先上市，Studio/Enterprise 延後，原五版隔離測試保留。PKG-08 原必驗宿主不可取消；PKG-09/10 可後續迭代。無新網站或金流。正式發布須 Owner 批准及原閘門通過。
+
+本輪僅文件規格與有限原始碼審查，無程式變更、無新測試、無正式發布。舊測試證據保留其精確版本與範圍。每輪更新 TODO/HANDOVER、commit、實際測試及阻塞；不能將新增範圍標 PASS 直到驗證。
+
 ## 2026-12-10 P09 一輪可執行工程驗收
 
 接手基準以已推送 `main` `40963e064ce8adabbf73fdc535a19eadc9309ac8` 為準。工作區另有較舊的 `p09-personal-use` 分支，與此 main 分歧且移除了多份更新證據/功能；未用該分支覆蓋 main。
