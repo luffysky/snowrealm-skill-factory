@@ -28,7 +28,13 @@ with tempfile.TemporaryDirectory(prefix='srf-lock-qa-') as tmp:
                 '-r',ROOT/'packaging/requirements-runtime.lock',
                 '-r',ROOT/'packaging/requirements-build-backend.lock'],root)
     print(result.stdout)
-    result=run([p,'-m','pip','install','--no-deps','--no-build-isolation',ROOT],root)
+    wheel_dir=root/'wheels';wheel_dir.mkdir()
+    result=run([p,'-m','pip','wheel','--no-deps','--no-build-isolation',
+                '--wheel-dir',wheel_dir,ROOT],root)
+    print(result.stdout)
+    wheels=list(wheel_dir.glob('*.whl'))
+    assert len(wheels)==1, 'expected exactly one Factory wheel'
+    result=run([p,'-m','pip','install','--no-index','--no-deps',wheels[0]],root)
     print(result.stdout)
     print(run([p,'-m','pip','check'],root).stdout.strip())
     def cli(name,*args):
