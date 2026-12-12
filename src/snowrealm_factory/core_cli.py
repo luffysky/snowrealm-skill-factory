@@ -1,7 +1,7 @@
 """Local owner CLI for the shared planning and lifecycle core."""
 import argparse
 import json
-import os
+import os as _workspace_os
 import sqlite3
 import sys
 import uuid
@@ -200,7 +200,7 @@ def main(argv=None, *, confirm=None):
     try:
         a=_parser().parse_args(argv)
         if a.workspace is None:
-            configured=os.environ.get('SRF_WORKSPACE')
+            configured=_workspace_os.environ.get('SRF_WORKSPACE')
             if not configured or not Path(configured).is_absolute():
                 raise _ArgumentError('explicit workspace or absolute SRF_WORKSPACE required')
             a.workspace=Path(configured)
