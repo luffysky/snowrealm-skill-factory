@@ -1,3 +1,7 @@
+## 2026-12-12 最新：P01 scoped PASS、P03 workspace
+
+Wheel CI 48988964765 九組 SUCCESS，Core 48988964776 SUCCESS；native/npm CI 48989042219 三組 SUCCESS，Core 48989042117 SUCCESS。P01-T002 核心套件、runtime/backend lock、wheel、native bridge 基礎工程結案；P01 14/14、98/115（85.22%），P09 1/12。正式多平台 npm 分發、build-only lock、簽章、直接 PATH/npx、更新發布仍待 P03/P07/P08/P09；PKG-01/02 整體未結案。TODO 2038a1b18ba4aff7b6be17a2c2d1de683f9321c6 已核對 115 唯一 ID。b5b6ecd16aa4f6ab3d0488aa1b79675ee302195b 新增 SRF_WORKSPACE 絕對路徑 fallback、明確 --workspace 優先、無設定/相對值拒絕及跨目錄測試；CI 待驗，不宣稱真實跨 AI 接續。下一輪查 CI、補全域 PATH/npx 本地 tarball 驗收與宿主註冊；不得自動發布。原 P09 全部驗收保留。
+
 ## 2026-12-12 PKG-01/02：Python 3.14 PASS、wheel/npm bridge 已提交
 
 5e09d0926105344da218e2161338c57b7b0b3722 的 locked runtime 48965247842 九組全部 SUCCESS（含 Linux/Windows/macOS 3.14）；Core 48965247864 SUCCESS。鎖檔未改。f8d8eecf190be15900196e7d0a0de3c31432a74d 改 clean install smoke 為明確建 wheel、--no-index --no-deps 安裝 wheel，CI 48988964765 待驗。f9b41a6054469fcd550c0a771114b959aaf3e0f6 新增 packaging/build_npm_bridge.py 與 native workflow npm smoke：private development 單 OS/CPU tarball，Node >=20，無下載/安裝腳本，SHA-256、shell=false、CLI args/exit code；測專案 npm exec、全域安裝後 launcher、篡改拒絕。CI 48989042219 待驗，尚未證明 Registry npx、直接全域 PATH、完整多架構或正式簽章。候選名稱未確認，禁止發布。TODO 同步 ac77298e2a75e4edfeb9e3f279aecd9799b5d090。97/115（84.35%），無新增固定 ID/Phase 完成；P01/P03/P04/P08/P09 未結案。下一輪先查新 CI、修復，完成平台分發與工作區/宿主註冊。原 P09 全部驗收保留。
