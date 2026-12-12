@@ -1,3 +1,7 @@
+## 2026-12-12 PKG-01：Python 3.14 矩陣啟動
+
+已盤點 packaging/generate_runtime_lock.py、requirements-runtime.lock、requirements-build.txt、build_native.py、tests/locked_install_smoke.py 及 locked-runtime workflow。既有鎖檔採明確版本、wheel SHA-256、禁止 sdist；原生建置為 PyInstaller 6.16.0 development binary，不等於正式發布。既有 smoke 建立乾淨 venv、hash-locked 安裝、pip check、兩 CLI aliases、Community 預設與跨介面測試。commit 5e09d0926105344da218e2161338c57b7b0b3722 新增 Ubuntu/Windows/macOS Python 3.14 三組，保留原六組。未更改鎖檔或假設相容；待實際 CI 結果後診斷 wheel/ABI/依賴問題。此輪尚無測試 PASS、未關閉 ID，97/115（84.35%）。下一步查 CI，再完成 wheel/native/host kit/公開樹及授權盤點與 npm bridge。無正式發布。
+
 ## 2026-12-12 Owner 核准：套件化工程歸位（最新接管基準）
 
 TODO 更新 commit `3f5198e3e5903234fe7f0941327cb2e0b2d61e7a`，承接 PKG-01–10 規格 commit `8995431fa5a95e273063bb2fd7fb676ffa4dde9c`。固定 115 IDs，97/115（84.35%），P09 1/12；P01 13/14、P03 11/13、P04 9/11、P08 8/10，其餘 P00/P02/P05/P06/P07 原範圍 100%。重開 P01-T002、P03-T001/T002、P04-T002/T003、P08-T006/T008；P09-T001/T002/T011 已重開，T003 原範圍 PASS。歷史 107/115 或 104/115 不代表當前進度。其餘補充範圍待工程審查，不把原 PASS 當新增功能 PASS。
