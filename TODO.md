@@ -16,7 +16,7 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 
 ## 最新工程進度總覽（每輪依固定 ID 重新計算）
 
-**97/115（84.35%）**。P08 8/10，P09 1/12；2026-12-12 套件工程回歸原 Phase，另重開七項；依本日套件化補充重新開啟 T001/T002/T011，原 107/115 為歷史證據範圍；固定 115 個 Task ID 不變。最新整輪驗收證據：[P09 2026-12-10 closeout](docs/evidence/P09-20261210-round.md)。精確 `main` commit `40963e0` 的 Core regression [48270420963](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270420963)、locked runtime 六組 [48270421108](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421108)、三平台 native CLI [48270421068](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421068)、Gemini discovery QA [48270421139](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421139)、Codex discovery QA [48270421225](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421225) 均成功。本機完整 regression 636 passed / 5 skipped；公開樹掃描、compileall、菜鳥/專業 CLI 路徑及離線研究降級通過。Community/Creator/Professional 三版當前建置均為 `v0.2 DEVELOPMENT`，不得販售或稱為正式包。真實 AI host/私人帳號、正式金鑰、合法商用權利、獨立評審、真實商品、手機與多語真人驗收及最終發行批准仍留 P09。歷史 P08/P09 證據：[P08 lifecycle](docs/evidence/P08-lifecycle-closeout.md)、[P09 engineering acceptance](docs/evidence/P09-engineering-acceptance.md)。
+**98/115（85.22%）**。P08 8/10，P09 1/12；2026-12-12 套件工程回歸原 Phase，另重開七項；依本日套件化補充重新開啟 T001/T002/T011，原 107/115 為歷史證據範圍；固定 115 個 Task ID 不變。最新整輪驗收證據：[P09 2026-12-10 closeout](docs/evidence/P09-20261210-round.md)。精確 `main` commit `40963e0` 的 Core regression [48270420963](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270420963)、locked runtime 六組 [48270421108](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421108)、三平台 native CLI [48270421068](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421068)、Gemini discovery QA [48270421139](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421139)、Codex discovery QA [48270421225](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421225) 均成功。本機完整 regression 636 passed / 5 skipped；公開樹掃描、compileall、菜鳥/專業 CLI 路徑及離線研究降級通過。Community/Creator/Professional 三版當前建置均為 `v0.2 DEVELOPMENT`，不得販售或稱為正式包。真實 AI host/私人帳號、正式金鑰、合法商用權利、獨立評審、真實商品、手機與多語真人驗收及最終發行批准仍留 P09。歷史 P08/P09 證據：[P08 lifecycle](docs/evidence/P08-lifecycle-closeout.md)、[P09 engineering acceptance](docs/evidence/P09-engineering-acceptance.md)。
 
 ## 2026-12-10 P09 一輪工程驗收
 
@@ -35,7 +35,7 @@ Market Intelligence Pro 的首次公開來源掃描保存在 [P09 market scan](d
 | Phase | 工程 | 已完成／總數 | 完成率 |
 |---|---|---:|---:|
 | P00 | 通用啟動 | 10/10 | 100.00% |
-| P01 | 共用核心 | 13/14 | 92.86% |
+| P01 | 共用核心 | 14/14 | 100.00% |
 | P02 | 跨 AI 交接 | 11/11 | 100.00% |
 | P03 | 多介面 | 11/13 | 84.62% |
 | P04 | 宿主適配 | 9/11 | 81.82% |
@@ -95,7 +95,7 @@ P01 closeout: [full regression and six-environment installation matrix](docs/evi
 ## P01 | Shared Runtime Core
 
 - [x] P01-T001 同步既有本地原型並審查公開範圍
-- [ ] P01-T002 Python 套件、安裝入口及依賴鎖定
+- [x] P01-T002 Python 套件、安裝入口及依賴鎖定
 - [x] P01-T003 任務、商品、狀態、能力、證據 Schema
 - [x] P01-T004 共用服務及任務模式路由（含 REFERENCE_INTAKE）
 - [x] P01-T005 狀態機、暫停、恢復、取消、阻塞
@@ -395,3 +395,11 @@ Community 的單一 Skill 核心授權已放開，所有 DEVELOPMENT edition bui
 - [ ] PKG-02 子項：private development npm bridge 已實作並提交 f9b41a6054469fcd550c0a771114b959aaf3e0f6；每 OS/CPU 單獨候選 tarball，Node >=20，無下載/安裝腳本、SHA-256 核對、shell=false、原 CLI args/exit code；[native/npm CI 48989042219](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48989042219) 待結果。測試專案 npm exec、全域安裝後 launcher、篡改拒絕；尚未驗收直接全域 PATH/npx Registry、自動工作區、完整多架構、正式簽章及 Registry 發布。雜湊不等於來源簽章。
 - [ ] PKG-01/02 剩餘：確認上述 CI，修復失敗，完善平台分發與安裝入口；正式 Task 尚未關閉，97/115（84.35%），沒有新增完成 Phase。所有原 P09 驗收不變。
 
+
+
+### 2026-12-12 PKG-01/02 驗收與 P03 工作區
+
+- [x] Wheel 明確建置與離線安裝：f8d8eecf190be15900196e7d0a0de3c31432a74d，locked runtime 48988964765 九組 SUCCESS，Core 48988964776 SUCCESS。
+- [x] 私人單平台 npm bridge 工程 smoke：f9b41a6054469fcd550c0a771114b959aaf3e0f6，native/npm 48989042219 三組 SUCCESS，Core 48989042117 SUCCESS。涵蓋專案 npm exec、全域安裝後 launcher、篡改拒絕；非正式 Registry 或直接 PATH/npx 驗收。
+- [x] P01-T002 原核心套件、安裝入口、runtime/backend hash lock、wheel 與 native bridge 基礎工程驗收完成。P01 14/14，總 98/115（85.22%）。正式多平台 npm 分發、原生 build-only 依賴鎖、來源簽章、全域 PATH/npx、更新與發布仍是 P03/P07/P08/P09 對應補充範圍，不能視為已驗收；PKG-01/02 整體未結案。
+- [ ] P03-T002/P02-T011/PKG-04：b5b6ecd16aa4f6ab3d0488aa1b79675ee302195b 新增明確 SRF_WORKSPACE 絕對路徑 fallback；--workspace 優先，未設定或相對環境值拒絕，不從任意 cwd 自動建立工作區。新增跨目錄 init/status、override 與負向測試，CI 待結果。未完成宿主註冊、MCP 或真實跨 AI 交接。
