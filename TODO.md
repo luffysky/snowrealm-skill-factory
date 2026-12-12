@@ -401,5 +401,5 @@ Community 的單一 Skill 核心授權已放開，所有 DEVELOPMENT edition bui
 
 - [x] Wheel 明確建置與離線安裝：f8d8eecf190be15900196e7d0a0de3c31432a74d，locked runtime 48988964765 九組 SUCCESS，Core 48988964776 SUCCESS。
 - [x] 私人單平台 npm bridge 工程 smoke：f9b41a6054469fcd550c0a771114b959aaf3e0f6，native/npm 48989042219 三組 SUCCESS，Core 48989042117 SUCCESS。涵蓋專案 npm exec、全域安裝後 launcher、篡改拒絕；非正式 Registry 或直接 PATH/npx 驗收。
-- [x] P01-T002 原核心套件、安裝入口、runtime/backend hash lock、wheel 與 native bridge 基礎工程驗收完成。P01 14/14，總 98/115（85.22%）。正式多平台 npm 分發、原生 build-only 依賴鎖、來源簽章、全域 PATH/npx、更新與發布仍是 P03/P07/P08/P09 對應補充範圍，不能視為已驗收；PKG-01/02 整體未結案。
+- [x] 核心套件子項（P01-T002）：原核心套件、安裝入口、runtime/backend hash lock、wheel 與 native bridge 基礎工程驗收完成。P01 14/14，總 98/115（85.22%）。正式多平台 npm 分發、原生 build-only 依賴鎖、來源簽章、全域 PATH/npx、更新與發布仍是 P03/P07/P08/P09 對應補充範圍，不能視為已驗收；PKG-01/02 整體未結案。
 - [ ] P03-T002/P02-T011/PKG-04：b5b6ecd16aa4f6ab3d0488aa1b79675ee302195b 新增明確 SRF_WORKSPACE 絕對路徑 fallback；--workspace 優先，未設定或相對環境值拒絕，不從任意 cwd 自動建立工作區。新增跨目錄 init/status、override 與負向測試，CI 待結果。未完成宿主註冊、MCP 或真實跨 AI 交接。
