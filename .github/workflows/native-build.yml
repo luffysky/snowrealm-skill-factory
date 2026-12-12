@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/native-build.yml'
       - 'packaging/build_native.py'
+      - 'packaging/build_npm_bridge.py'
       - 'packaging/requirements-build.txt'
       - 'pyproject.toml'
       - 'src/snowrealm_factory/**'
@@ -38,6 +39,36 @@ jobs:
               assert call('init', 'native-smoke')['status'] == 'QUEUED'
               result = call('doctor')
               print(json.dumps(result))
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Stage private npm bridge
+        shell: python
+        run: |
+          import os, subprocess, sys
+          binary = 'native-output/dist/srf.exe' if os.name == 'nt' else 'native-output/dist/srf'
+          subprocess.run([sys.executable, 'packaging/build_npm_bridge.py', '--binary', binary, '--output', 'npm-stage'], check=True)
+      - name: Pack and install development tarball without registry access
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir npm-tarballs npm-consumer
+          npm pack ./npm-stage --pack-destination npm-tarballs --ignore-scripts --offline
+          tarball="$(find "$PWD/npm-tarballs" -name '*.tgz' -print -quit)"
+          cd npm-consumer
+          npm init -y
+          npm install "$tarball" --offline --ignore-scripts --no-audit --no-fund
+          npm exec --offline -- srf --workspace "$PWD/workspace" entitlements > result.json
+          node -e "if(require('./result.json').edition !== 'community') process.exit(1)"
+          npm exec --offline -- snowrealm-skill-factory --workspace "$PWD/workspace" init npm-smoke
+          npm exec --offline -- srf --workspace "$PWD/workspace" status npm-smoke > status.json
+          node -e "if(require('./status.json').result.status !== 'QUEUED') process.exit(1)"
+          npm install -g "$tarball" --prefix "$PWD/global" --offline --ignore-scripts --no-audit --no-fund
+          node -e "const p=require('node:path'); const root=process.platform==='win32'?'global/node_modules':'global/lib/node_modules'; const r=require('node:child_process').spawnSync(process.execPath,[p.resolve(root,'@snowrealm/skill-factory/launcher.cjs'),'--workspace',p.resolve('workspace'),'entitlements'],{encoding:'utf8'}); if(r.status!==0||JSON.parse(r.stdout).edition!=='community')process.exit(1)"
+          node -e "const fs=require('node:fs');const p=require('node:path');const root='node_modules/@snowrealm/skill-factory';const key=process.platform+'-'+process.arch;fs.appendFileSync(p.join(root,'native',key,process.platform==='win32'?'srf.exe':'srf'),'tamper');"
+          if npm exec --offline -- srf --workspace "$PWD/workspace" entitlements; then
+            echo 'tampered executable unexpectedly accepted'; exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: srf-development-${{ matrix.os }}
