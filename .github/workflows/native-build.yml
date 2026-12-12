@@ -63,7 +63,12 @@ jobs:
           npm exec --offline -- snowrealm-skill-factory --workspace "$PWD/workspace" init npm-smoke
           npm exec --offline -- srf --workspace "$PWD/workspace" status npm-smoke > status.json
           node -e "if(require('./status.json').result.status !== 'QUEUED') process.exit(1)"
+          npx --offline --yes --package "$tarball" srf --workspace "$PWD/workspace" entitlements > npx-result.json
+          node -e "if(require('./npx-result.json').edition !== 'community') process.exit(1)"
           npm install -g "$tarball" --prefix "$PWD/global" --offline --ignore-scripts --no-audit --no-fund
+          if [[ "$RUNNER_OS" == Windows ]]; then export PATH="$PWD/global:$PATH"; else export PATH="$PWD/global/bin:$PATH"; fi
+          srf --workspace "$PWD/workspace" entitlements > global-result.json
+          node -e "if(require('./global-result.json').edition !== 'community') process.exit(1)"
           node -e "const p=require('node:path'); const root=process.platform==='win32'?'global/node_modules':'global/lib/node_modules'; const r=require('node:child_process').spawnSync(process.execPath,[p.resolve(root,'@snowrealm/skill-factory/launcher.cjs'),'--workspace',p.resolve('workspace'),'entitlements'],{encoding:'utf8'}); if(r.status!==0||JSON.parse(r.stdout).edition!=='community')process.exit(1)"
           node -e "const fs=require('node:fs');const p=require('node:path');const root='node_modules/@snowrealm/skill-factory';const key=process.platform+'-'+process.arch;fs.appendFileSync(p.join(root,'native',key,process.platform==='win32'?'srf.exe':'srf'),'tamper');"
           if npm exec --offline -- srf --workspace "$PWD/workspace" entitlements; then
