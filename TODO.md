@@ -386,3 +386,12 @@ Community 的單一 Skill 核心授權已放開，所有 DEVELOPMENT edition bui
 基於明確新增交付範圍，重開 P01-T002、P03-T001/T002、P04-T002/T003、P08-T006/T008 七項；其餘受影響項保留原範圍 PASS、補充工程待驗，後續原始碼審查如證實需改動則重開並更新進度。P09-T001/T002/T011 維持重開，T003 原範圍 PASS；原有 P09-T004–T010/T012 不取消。當前 97/115（84.35%），P09 1/12。36 個受影響項的規格映射不等於 36 個失效任務。正式首發 Community/Creator/Professional；Studio/Enterprise 延後，原五版隔離政策測試仍保留，不得將未交付功能宣稱可售。不得新增網站、金流或強制 n8n/API。
 
 下一輪：先盤點 wheel/native/MCP/host kit/CI/公開樹及授權政策，再完成 PKG-01→02→03→04→05→06→07；可並行原 P09 研究、商品、真人驗收準備。每輪更新 TODO/HANDOVER/證據；本次無程式修改、無新測試結果、無 Registry 發布。
+
+
+### 2026-12-12 PKG-01/02 工程進度與驗收
+
+- [x] PKG-01 子項：Python 3.14 Linux/Windows/macOS 與原六組 hash-locked 安裝矩陣 9/9 SUCCESS；精確 commit 5e09d0926105344da218e2161338c57b7b0b3722，[locked runtime 48965247842](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48965247842)、[Core 48965247864](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48965247864) SUCCESS。未更改鎖檔。
+- [ ] PKG-01 子項：改為明確建 wheel、離線安裝 wheel、既有 smoke；commit f8d8eecf190be15900196e7d0a0de3c31432a74d，[CI 48988964765](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48988964765) 待結果。
+- [ ] PKG-02 子項：private development npm bridge 已實作並提交 f9b41a6054469fcd550c0a771114b959aaf3e0f6；每 OS/CPU 單獨候選 tarball，Node >=20，無下載/安裝腳本、SHA-256 核對、shell=false、原 CLI args/exit code；[native/npm CI 48989042219](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48989042219) 待結果。測試專案 npm exec、全域安裝後 launcher、篡改拒絕；尚未驗收直接全域 PATH/npx Registry、自動工作區、完整多架構、正式簽章及 Registry 發布。雜湊不等於來源簽章。
+- [ ] PKG-01/02 剩餘：確認上述 CI，修復失敗，完善平台分發與安裝入口；正式 Task 尚未關閉，97/115（84.35%），沒有新增完成 Phase。所有原 P09 驗收不變。
+
