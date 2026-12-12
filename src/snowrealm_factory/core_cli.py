@@ -1,6 +1,7 @@
 """Local owner CLI for the shared planning and lifecycle core."""
 import argparse
 import json
+import os
 import sqlite3
 import sys
 import uuid
@@ -52,7 +53,7 @@ ALIASES = {'discover':'research-brief','create':'init','handover':'handover-text
 
 def _parser():
     p=_JSONParser(prog='srf')
-    p.add_argument('--workspace',type=Path,required=True)
+    p.add_argument('--workspace',type=Path,help='Explicit workspace; otherwise use absolute SRF_WORKSPACE')
     p.add_argument('--license',type=Path)
     from .locales import LANGUAGES
     p.add_argument('--human-language',choices=tuple(LANGUAGES),help='Localized human summary on stderr; stdout remains JSON')
@@ -198,6 +199,11 @@ def _parser():
 def main(argv=None, *, confirm=None):
     try:
         a=_parser().parse_args(argv)
+        if a.workspace is None:
+            configured=os.environ.get('SRF_WORKSPACE')
+            if not configured or not Path(configured).is_absolute():
+                raise _ArgumentError('explicit workspace or absolute SRF_WORKSPACE required')
+            a.workspace=Path(configured)
     except _ArgumentError:
         print(json.dumps({'ok':False,'error':{'code':'INVALID_OR_CONFLICT'}}))
         return 2
