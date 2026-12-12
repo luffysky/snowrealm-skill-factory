@@ -1,3 +1,7 @@
+
+## 2026-12-13 Owner：維持原完整交付，集中收尾
+
+不採用將原約定功能延至 v1.1/v1.2 的提案；保留固定 115 IDs、原 P09 全部驗收及已核准 PKG 範圍與既有優先級。凍結額外需求。98/115（85.22%），P01 scoped 14/14，剩 17。workspace commit b5b6ecd 的 Core 48989408457 因 F823 local os shadowing 失敗，public tree PASS、native 48989408421 SUCCESS；修正 4d4863cd27e8b5bba2ce41035f95c9af6b4c46b4 待重測。bc61610bca614eed5c5284c5136a465a9714c60e 增加離線本地 tarball npx 與全域 PATH 測試，待 CI；非 Registry 驗收。下一步 P03/P04/P08/P09，優先完成可自行執行工程，集中列出真人、帳號、權利、金鑰、獨立審查與發布批准阻塞。無新增 Task PASS，無正式發布。
 ## 2026-12-12 最新：P01 scoped PASS、P03 workspace
 
 Wheel CI 48988964765 九組 SUCCESS，Core 48988964776 SUCCESS；native/npm CI 48989042219 三組 SUCCESS，Core 48989042117 SUCCESS。P01-T002 核心套件、runtime/backend lock、wheel、native bridge 基礎工程結案；P01 14/14、98/115（85.22%），P09 1/12。正式多平台 npm 分發、build-only lock、簽章、直接 PATH/npx、更新發布仍待 P03/P07/P08/P09；PKG-01/02 整體未結案。TODO 2038a1b18ba4aff7b6be17a2c2d1de683f9321c6 已核對 115 唯一 ID。b5b6ecd16aa4f6ab3d0488aa1b79675ee302195b 新增 SRF_WORKSPACE 絕對路徑 fallback、明確 --workspace 優先、無設定/相對值拒絕及跨目錄測試；CI 待驗，不宣稱真實跨 AI 接續。下一輪查 CI、補全域 PATH/npx 本地 tarball 驗收與宿主註冊；不得自動發布。原 P09 全部驗收保留。
