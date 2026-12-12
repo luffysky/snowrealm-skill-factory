@@ -1,3 +1,7 @@
+## 2026-12-12 PKG-01/02：Python 3.14 PASS、wheel/npm bridge 已提交
+
+5e09d0926105344da218e2161338c57b7b0b3722 的 locked runtime 48965247842 九組全部 SUCCESS（含 Linux/Windows/macOS 3.14）；Core 48965247864 SUCCESS。鎖檔未改。f8d8eecf190be15900196e7d0a0de3c31432a74d 改 clean install smoke 為明確建 wheel、--no-index --no-deps 安裝 wheel，CI 48988964765 待驗。f9b41a6054469fcd550c0a771114b959aaf3e0f6 新增 packaging/build_npm_bridge.py 與 native workflow npm smoke：private development 單 OS/CPU tarball，Node >=20，無下載/安裝腳本，SHA-256、shell=false、CLI args/exit code；測專案 npm exec、全域安裝後 launcher、篡改拒絕。CI 48989042219 待驗，尚未證明 Registry npx、直接全域 PATH、完整多架構或正式簽章。候選名稱未確認，禁止發布。TODO 同步 ac77298e2a75e4edfeb9e3f279aecd9799b5d090。97/115（84.35%），無新增固定 ID/Phase 完成；P01/P03/P04/P08/P09 未結案。下一輪先查新 CI、修復，完成平台分發與工作區/宿主註冊。原 P09 全部驗收保留。
+
 ## 2026-12-12 PKG-01：Python 3.14 矩陣啟動
 
 已盤點 packaging/generate_runtime_lock.py、requirements-runtime.lock、requirements-build.txt、build_native.py、tests/locked_install_smoke.py 及 locked-runtime workflow。既有鎖檔採明確版本、wheel SHA-256、禁止 sdist；原生建置為 PyInstaller 6.16.0 development binary，不等於正式發布。既有 smoke 建立乾淨 venv、hash-locked 安裝、pip check、兩 CLI aliases、Community 預設與跨介面測試。commit 5e09d0926105344da218e2161338c57b7b0b3722 新增 Ubuntu/Windows/macOS Python 3.14 三組，保留原六組。未更改鎖檔或假設相容；待實際 CI 結果後診斷 wheel/ABI/依賴問題。此輪尚無測試 PASS、未關閉 ID，97/115（84.35%）。下一步查 CI，再完成 wheel/native/host kit/公開樹及授權盤點與 npm bridge。無正式發布。
