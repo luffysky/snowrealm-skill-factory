@@ -16,7 +16,7 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 
 ## 最新工程進度總覽（每輪依固定 ID 重新計算）
 
-**104/115（90.43%）**。P08 10/10，P09 1/12；依本日套件化補充重新開啟 T001/T002/T011，原 107/115 為歷史證據範圍；固定 115 個 Task ID 不變。最新整輪驗收證據：[P09 2026-12-10 closeout](docs/evidence/P09-20261210-round.md)。精確 `main` commit `40963e0` 的 Core regression [48270420963](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270420963)、locked runtime 六組 [48270421108](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421108)、三平台 native CLI [48270421068](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421068)、Gemini discovery QA [48270421139](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421139)、Codex discovery QA [48270421225](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421225) 均成功。本機完整 regression 636 passed / 5 skipped；公開樹掃描、compileall、菜鳥/專業 CLI 路徑及離線研究降級通過。Community/Creator/Professional 三版當前建置均為 `v0.2 DEVELOPMENT`，不得販售或稱為正式包。真實 AI host/私人帳號、正式金鑰、合法商用權利、獨立評審、真實商品、手機與多語真人驗收及最終發行批准仍留 P09。歷史 P08/P09 證據：[P08 lifecycle](docs/evidence/P08-lifecycle-closeout.md)、[P09 engineering acceptance](docs/evidence/P09-engineering-acceptance.md)。
+**97/115（84.35%）**。P08 8/10，P09 1/12；2026-12-12 套件工程回歸原 Phase，另重開七項；依本日套件化補充重新開啟 T001/T002/T011，原 107/115 為歷史證據範圍；固定 115 個 Task ID 不變。最新整輪驗收證據：[P09 2026-12-10 closeout](docs/evidence/P09-20261210-round.md)。精確 `main` commit `40963e0` 的 Core regression [48270420963](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270420963)、locked runtime 六組 [48270421108](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421108)、三平台 native CLI [48270421068](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421068)、Gemini discovery QA [48270421139](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421139)、Codex discovery QA [48270421225](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421225) 均成功。本機完整 regression 636 passed / 5 skipped；公開樹掃描、compileall、菜鳥/專業 CLI 路徑及離線研究降級通過。Community/Creator/Professional 三版當前建置均為 `v0.2 DEVELOPMENT`，不得販售或稱為正式包。真實 AI host/私人帳號、正式金鑰、合法商用權利、獨立評審、真實商品、手機與多語真人驗收及最終發行批准仍留 P09。歷史 P08/P09 證據：[P08 lifecycle](docs/evidence/P08-lifecycle-closeout.md)、[P09 engineering acceptance](docs/evidence/P09-engineering-acceptance.md)。
 
 ## 2026-12-10 P09 一輪工程驗收
 
@@ -35,14 +35,14 @@ Market Intelligence Pro 的首次公開來源掃描保存在 [P09 market scan](d
 | Phase | 工程 | 已完成／總數 | 完成率 |
 |---|---|---:|---:|
 | P00 | 通用啟動 | 10/10 | 100.00% |
-| P01 | 共用核心 | 14/14 | 100.00% |
+| P01 | 共用核心 | 13/14 | 92.86% |
 | P02 | 跨 AI 交接 | 11/11 | 100.00% |
-| P03 | 多介面 | 13/13 | 100.00% |
-| P04 | 宿主適配 | 11/11 | 100.00% |
+| P03 | 多介面 | 11/13 | 84.62% |
+| P04 | 宿主適配 | 9/11 | 81.82% |
 | P05 | 商機探索 | 11/11 | 100.00% |
 | P06 | 商品生產 | 11/11 | 100.00% |
 | P07 | 品質實驗室 | 12/12 | 100.00% |
-| P08 | 商業交付 | 10/10 | 100.00% |
+| P08 | 商業交付 | 8/10 | 80.00% |
 | P09 | 正式商用驗收 | 1/12 | 8.33% |
 
 不設定每輪完成項目數。每次接手後持續完成所有可自主執行的相依工作，再依真實外部阻塞停留；保留固定 ID 與原驗收標準，不把未執行工作或 Owner 專屬驗收改標 PASS。每次更新全部 Phase 完成率、受影響 Phase 的逐項 ID、測試證據、HANDOVER。外部阻塞記錄後繼續獨立項；Owner 專屬操作集中 P09。
@@ -95,7 +95,7 @@ P01 closeout: [full regression and six-environment installation matrix](docs/evi
 ## P01 | Shared Runtime Core
 
 - [x] P01-T001 同步既有本地原型並審查公開範圍
-- [x] P01-T002 Python 套件、安裝入口及依賴鎖定
+- [ ] P01-T002 Python 套件、安裝入口及依賴鎖定
 - [x] P01-T003 任務、商品、狀態、能力、證據 Schema
 - [x] P01-T004 共用服務及任務模式路由（含 REFERENCE_INTAKE）
 - [x] P01-T005 狀態機、暫停、恢復、取消、阻塞
@@ -137,8 +137,8 @@ P03 second interface batch: [Native forms, independent sessions, bounded JSON/YA
 
 ## P03 | Multi-Interface
 
-- [x] P03-T001 CLI 套件及 srf／snowrealm-skill-fac 入口
-- [x] P03-T002 setup、doctor、env、config、init、list、status、next
+- [ ] P03-T001 CLI 套件及 srf／snowrealm-skill-fac 入口
+- [ ] P03-T002 setup、doctor、env、config、init、list、status、next
 - [x] P03-T003 discover、create、pause、resume、checkpoint、handover、export、import
 - [x] P03-T004 validate、test、audit、adapt、build、release、report
 - [x] P03-T005 本地 GUI 工作台、環境設定、任務總覽；選用 HTML 的手機 responsive 工程測試；Owner 設備操作集中 P09-T003/T010
@@ -162,8 +162,8 @@ P04 second host batch: [engineering and real Codex discovery evidence](docs/evid
 P04 third and final engineering batch supersedes the prior first/second batch open items: [P03-P04-closeout](docs/evidence/P03-P04-closeout.md), [HOST-ACCEPTANCE](docs/HOST-ACCEPTANCE.md). T004/T005 accepted for documented standard package/editor/file adaptation, not provider upload success. WorkBuddy official OpenClaw compatibility route and standard named-folder package, ChatGPT official editor plus actual file-kit run. T011 actual available-host engineering: Codex 0.174.0 explicit skill injection, synthetic loopback response transport, actual read-only command and result, denied write; Gemini 0.71.0 actual discovery, ChatGPT actual file-mode script. All 15 per-host reproduction paths and limitations recorded; other native provider accounts not accessible/tested. Real authenticated model inference, provider scanning/upload/enable, actual device tests are NOT_RUN in P09-T004/T005/T010. No full provider compatibility claim. 544 Python, 16 Chromium, six installed environments for preceding program candidate, 197-file gate zero findings. No new Phase or ID.
 
 - [x] P04-T001 共用 Skill 規格及能力需求
-- [x] P04-T002 Codex 適配
-- [x] P04-T003 Claude Code／Claude 適配
+- [ ] P04-T002 Codex 適配
+- [ ] P04-T003 Claude Code／Claude 適配
 - [x] P04-T004 WorkBuddy 適配
 - [x] P04-T005 ChatGPT 原生及檔案模式
 - [x] P04-T006 Cursor、Gemini CLI、OpenCode、CodeBuddy 適配
@@ -269,9 +269,9 @@ P09 engineering acceptance (f663 capture): [historical evidence](docs/evidence/P
 - [x] P08-T003 商品示範及實測報告
 - [x] P08-T004 商城要求、上架資料及新手操作教學；獨立販售平台研究，不自動上架
 - [x] P08-T005 客戶交付包與商城資料分離
-- [x] P08-T006 ZIP、雜湊、版本及可重現打包
+- [ ] P08-T006 ZIP、雜湊、版本及可重現打包
 - [x] P08-T007 各付費版本資源與授權發行隔離工程驗收；正式 Owner 金鑰及實際商業授權操作集中 P09-T006
-- [x] P08-T008 本地及選用 GitHub 發行
+- [ ] P08-T008 本地及選用 GitHub 發行
 - [x] P08-T009 商品目錄、更新、回饋及生命週期管理
 - [x] P08-T010 正式發行閘門及人工批准機制工程驗收；真實 Owner 發行批准集中 P09-T012（宣傳與定價後置）
 
@@ -363,3 +363,26 @@ Community 的單一 Skill 核心授權已放開，所有 DEVELOPMENT edition bui
 | PKG-10 | P09-T008/T012 | P2 | 後續商品多格式交付：依商品技術需求生成 npm/PyPI/MCP/ZIP manifest、發布資料、安裝測試及安全/權利檢查；不自動上架；評估 Professional 進階功能定位，未核准前不改現行授權；非首發必要擴充，不阻塞原有商品 ZIP 驗收。 |
 
 工程順序 PKG-01→02→03→04→05→06→07；可並行的宿主適配先做，PKG-08 原有必驗範圍仍須在正式發布前通過，PKG-09/10 可後續迭代。每輪更新 HANDOVER、實際 commit、測試命令、證據及阻塞。Owner 只負責必要帳號、名稱所有權、正式金鑰與最終發布批准；不要求 Owner 手動完成可自動化工程。既有 PASS 僅適用原證據範圍；P09-T001/T002/T011 因新增套件安裝、安全及平台驗收重新開啟，待新範圍證據通過再勾選；P09-T003 原介面一致性 PASS 保留。原有 P09 其餘未完成項與發行閘門不變。重新開啟後目前固定 ID 進度 104/115（90.43%），P09 1/12（8.33%），P00–P08 不變。
+
+
+## 2026-12-12 Owner 核准：P00–P08 套件化工程歸位
+
+本節更新 PKG 計畫工程責任，不取消原 P09 驗收。固定 115 IDs；下列為附屬範圍，非新增計數。原 PASS 證據保留。P0 首發必需、P1 宿主擴充（既有必要宿主仍須驗收）、P2 後續商品格式非首發阻塞。工程先完成可自行執行項，P09 集中真實外部/Owner 及最終整合驗收。
+
+| Phase | 原 Task ID | 補充工程與對應 PKG |
+|---|---|---|
+| P00 | T005/T006 | PKG-01/02/03：Node/npm/npx/PATH/CPU/Python 3.14、宿主版本與 Skill/MCP 能力探測；無工具降級。 |
+| P01 | T002/T006/T009/T011/T014 | PKG-01/02/04/05/06：wheel、npm bridge、原生執行檔、鎖定依賴；工作區隔離、Community 預設及簽章授權、所有入口共用權限閘門、CI。公開包不可帶私鑰或受限付費資產。 |
+| P02 | T001/T009/T011 | PKG-04/05：SAHP 版本相容、遷移、備份回滾、跨宿主共用工作區與鎖；不得轉移未確認權限。 |
+| P03 | T001/T002/T008/T012 | PKG-02/03/04/05：npm/npx/pipx/CLI 入口、setup/doctor/hosts list/add/remove/update/uninstall、自然語言觸發及 CLI/MCP/GUI 共用狀態；指令名稱為待定介面，更新遵循套件管理器且不得靜默覆蓋。 |
+| P04 | T002/T003/T004/T006/T007/T009/T010/T011 | PKG-03/04/08：Codex/Claude 優先全域註冊、MCP/Skill 依實際宿主支援選用；WorkBuddy/Gemini 等能力矩陣、適配及降級；同源生成、設定備份、同意、冪等、移除、實際安裝/觸發/交接。 |
+| P05 | 無 | 市場研究與 ProfitGuard 不因分發方式改寫；保留原驗收。 |
+| P06 | T004/T010 | PKG-10（P2）：商品格式/依賴選擇、獨立安裝及跨宿主；npm/PyPI/MCP 等為後續擴充，原 ZIP 首發驗收不變。 |
+| P07 | T001/T002/T006/T007/T012 | PKG-06：manifest、SBOM、依賴與來源、安裝/更新/移除、OS/CPU/Node/Python 矩陣、供應鏈安全與權限繞過負向測試。 |
+| P08 | T001/T002/T004/T006/T007/T008/T009 | PKG-05/06/07/09：安裝文件、權利、npm/PyPI/GitHub Releases 發布準備、可重現打包與完整性、付費隔離、可信發布、更新/回滾；MCP Registry 可後續登錄。正式公開發布須 Owner 批准。 |
+
+本輪有限原始碼審查：pyproject.toml 已有 Python >=3.10、setuptools、srf/snowrealm-skill-fac 入口；現有 Python 發行名稱為 snowrealm-skill-fac-cli，不假定候選 PyPI/npm 名稱已取得。core_cli.py 現有全域 --workspace 必填，須設計安全預設/明確選擇及保留相容；host_setup.py 已有 negotiate/first_run，不等於全域宿主安裝器。EDITION-DELIVERY、SAHP、DELIVERY 既有規格應複用。未完整逐檔稽核。
+
+基於明確新增交付範圍，重開 P01-T002、P03-T001/T002、P04-T002/T003、P08-T006/T008 七項；其餘受影響項保留原範圍 PASS、補充工程待驗，後續原始碼審查如證實需改動則重開並更新進度。P09-T001/T002/T011 維持重開，T003 原範圍 PASS；原有 P09-T004–T010/T012 不取消。當前 97/115（84.35%），P09 1/12。36 個受影響項的規格映射不等於 36 個失效任務。正式首發 Community/Creator/Professional；Studio/Enterprise 延後，原五版隔離政策測試仍保留，不得將未交付功能宣稱可售。不得新增網站、金流或強制 n8n/API。
+
+下一輪：先盤點 wheel/native/MCP/host kit/CI/公開樹及授權政策，再完成 PKG-01→02→03→04→05→06→07；可並行原 P09 研究、商品、真人驗收準備。每輪更新 TODO/HANDOVER/證據；本次無程式修改、無新測試結果、無 Registry 發布。
