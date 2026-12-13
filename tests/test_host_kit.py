@@ -109,3 +109,23 @@ class HostKitTests(unittest.TestCase):
                         self.assertIsNone(archive.testzip())
                         self.assertEqual(archive.read('SKILL.md'), (ROOT/'SKILL.md').read_bytes())
                         self.assertEqual('src/snowrealm_factory/core_cli.py' in archive.namelist(), mode=='files')
+
+
+class UserScopePlacementTests(unittest.TestCase):
+    def test_create_only_and_consent(self):
+        for host,folder in [('codex','.agents'),('claude-code','.claude')]:
+            with tempfile.TemporaryDirectory() as tmp:
+                home=Path(tmp)
+                with self.assertRaises(PermissionError):
+                    kit.install_project(host,home,confirm=lambda _:False,user_scope=True)
+                self.assertFalse((home/folder).exists())
+                result=kit.install_project(host,home,confirm=lambda p:p['scope']=='user',user_scope=True)
+                target=home/folder/'skills'/kit.NAME
+                self.assertTrue((target/'SKILL.md').is_file())
+                self.assertEqual(result['host_acceptance'],'NOT_RUN')
+                with self.assertRaises(FileExistsError):
+                    kit.install_project(host,home,confirm=lambda _:True,user_scope=True)
+    def test_unsupported_scope(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(ValueError):
+                kit.install_project('gemini-cli',Path(tmp),confirm=lambda _:True,user_scope=True)
