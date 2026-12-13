@@ -1,4 +1,8 @@
 
+## 2026-12-13 P03/P04 接續
+
+99/115（86.09%），P03 12/13，P04 9/11；P03-T001 scoped PASS（49017518796/49017518798/49017542665/49017542640）。d5286a9 新增 source host kit install-user candidate：Codex ~/.agents/skills、Claude Code ~/.claude/skills，明確 home、互動同意、create-only、拒絕覆寫；5ac864a 新增隔離測試。待 CI、現行宿主文件與實際 discovery 驗證；不是 npm 內建安裝器，未完成 remove/update/MCP。P03-T002/P04-T002/T003 保持開啟。原 P09 不變，無正式發布。
+
 ## 2026-12-13 Owner：維持原完整交付，集中收尾
 
 不採用將原約定功能延至 v1.1/v1.2 的提案；保留固定 115 IDs、原 P09 全部驗收及已核准 PKG 範圍與既有優先級。凍結額外需求。98/115（85.22%），P01 scoped 14/14，剩 17。workspace commit b5b6ecd 的 Core 48989408457 因 F823 local os shadowing 失敗，public tree PASS、native 48989408421 SUCCESS；修正 4d4863cd27e8b5bba2ce41035f95c9af6b4c46b4 待重測。bc61610bca614eed5c5284c5136a465a9714c60e 增加離線本地 tarball npx 與全域 PATH 測試，待 CI；非 Registry 驗收。下一步 P03/P04/P08/P09，優先完成可自行執行工程，集中列出真人、帳號、權利、金鑰、獨立審查與發布批准阻塞。無新增 Task PASS，無正式發布。
