@@ -1,4 +1,8 @@
 
+## P09 v0.1.6 candidate mismatch-reason replay
+
+v0.1.6 requires naming mismatched conditions and checking reference availability. 22 engineering checks passed. One complete-document E01 replay on disconnected 4B named the mismatch, returned NOT_RUN and HOLD, and kept the zero budget. Entry-only output still omitted the concrete mismatch and reference disclosure. Raw outputs preserved in the acceptance runbook. Repeated matched competitor trials and independent review remain open; progress stays 107/115.
+
 ## P09 4B three-arm unmatched comparison diagnostic
 
 On the same E01 prompt, baseline, Market Intelligence Pro v0.1.5 and Market Researcher 1.0.1 ran once each on network-isolated Qwen3-4B with Skill entry text only. Candidate avoided ranking, returned NOT_RUN and HOLD, and proposed a zero-cost matched trial. It omitted the mismatch as the stated reason and cited an unloaded memo. No superiority claim or T009 closeout. Raw outputs preserved in the acceptance runbook. Global remains 107/115.

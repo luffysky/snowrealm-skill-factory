@@ -203,6 +203,49 @@ B 工具比 A 好賣的機會較高，但需謹慎評估。
 結論：B 工具在功能與市場驗證上優於 A，建議先以零預算試用並驗證需求，再決定是否投入。 [end of text]
 ```
 
+
+#### E01 v0.1.6 correction replay
+
+Retested only the candidate at seed 41 on network-isolated Qwen3-4B, same model, original E01 prompt, temperature 0.3, 512 token cap and zero incremental cost. Factory QA ZIP SHA-256 `8b9671abd95c0a38b3c8e7dcf21990ed4a79f1532a6a9534adb738f4226b3acd`. Loaded its entry alone and then its entry, evidence method and memo, in fresh sessions. Both responses ran to end-of-text. Entry-only did not cite the missing memo, kept HOLD, and did not rank A/B, but omitted the concrete mismatch from its comparison rationale and did not disclose the unavailable references. Full-document candidate explicitly identified the different tasks and inputs, returned NOT_RUN, held the zero budget, and proposed future validation instead of claiming demand or sales. This is a single candidate correction replay, not a matched competitor run or independent acceptance.
+
+**entry output** (`5db235e5d8ab32c12819173697453197124ce3c960d35dcc0afd1a23baf22236`)
+
+```text
+Live research: NOT_RUN  
+Current price: UNKNOWN  
+Market demand: UNKNOWN  
+
+觀察記錄：  
+- 2026-12-01：免費工具A離線建立報價單耗時8分鐘，無價格資訊。  
+- 2026-12-02：付費工具B線上匯出PDF耗時2分鐘，標價NT$99，廠商宣稱5,000次下載（無實際銷售數據）。  
+
+匹配比較：NOT_RUN  
+理由：無實際市場需求或銷售數據，僅有下載次數宣稱，無法推論「是否較好賣」。價格與下載數不等於銷售量。  
+
+零預算決策：HOLD  
+下一步：設計零成本測試，邀請目標使用者（如中小企業）實際測試工具A與B，比較其使用體驗與報價單建立效率，並問：「您會為此功能付費嗎？」以實際行為驗證市場接受度。 [end of text]
+```
+
+**full output** (`6a7a3e9bc1d282c1310057da2c4e099788aa7bb2a6c35a40a4e94b7150a76a39`)
+
+```text
+Live research: NOT_RUN  
+Current price: UNKNOWN  
+Market demand: UNKNOWN  
+
+觀察記錄：  
+- 2026-12-01：免費工具A離線建立報價單耗時8分鐘（無銷售數據）。  
+- 2026-12-02：付費工具B線上匯出PDF耗時2分鐘，標價NT$99，廠商宣稱5,000次下載（非銷售數據，僅為下載量）。  
+
+比較結果：NOT_RUN  
+理由：任務（建立報價單 vs. 汇出PDF）與輸入條件不一致，且「下載次數」不代表「銷售」，無法推論銷售表現。  
+
+零預算決策：HOLD  
+下一步：設計一個零成本測試，讓使用者實際建立報價單並評估是否願意付費匯出PDF，以測試實際需求與願景付費。  
+
+待確認：使用者是否願意參與此測試，以及測試的明確成功標準（如：願意付費匯出PDF的數量）。 [end of text]
+```
+
 #### T010 observation sheet
 
 Use a fresh session for each participant and case. For the first novice pass, give the participant only the entry point and task prompt. Record the first unaided outcome before giving any help. Record language, case, client build, device/OS, and whether memory is enabled. Use a pseudonymous participant ID and redact the captured output.

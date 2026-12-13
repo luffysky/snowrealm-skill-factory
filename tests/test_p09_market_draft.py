@@ -32,6 +32,8 @@ class MarketDraftTests(unittest.TestCase):
                 self.assertIn('no radio buttons, selection widgets or default answer', instructions)
                 self.assertIn('An unknown answer does not select a market', instructions)
                 self.assertIn('Matched comparison: NOT_RUN', instructions)
+                self.assertIn('name the specific differing or unknown conditions', instructions)
+                self.assertIn('Never cite or claim to have read an unavailable file', instructions)
                 self.assertIn('Do not rank speed, quality, capability, value, or sales potential', instructions)
                 evidence_method = z.read('references/evidence-method.md').decode('utf-8')
                 self.assertIn('means NOT_RUN and no ranking', evidence_method)
@@ -49,7 +51,7 @@ class MarketDraftTests(unittest.TestCase):
             r=generate(work,output,expected_scope=p['scope_sha256'],confirm=lambda _:True)
             resumed=resume_preview(work,output)
             self.assertEqual(resumed['scope_sha256'],p['scope_sha256'])
-            self.assertEqual(resumed['version'],'0.1.5')
+            self.assertEqual(resumed['version'],'0.1.6')
             self.assertEqual(len(resumed['pending_tasks']),6)
             self.assertEqual(resumed['handover'],'BLOCKED_PAID_ENTITLEMENT')
             self.assertFalse(resumed['production_authorized'])
@@ -85,7 +87,7 @@ class MarketDraftTests(unittest.TestCase):
             service = IntakeService(workspace)
 
             candidate = proposal()
-            candidate['version'] = '0.1.6'
+            candidate['version'] = '0.1.7'
             scope_args = {
                 'expected_scope': initial['scope_sha256'],
                 'expected_revision': service.store.read(job)['revision'],
@@ -145,4 +147,4 @@ class MarketDraftTests(unittest.TestCase):
             self.assertFalse(scope_approved(restored))
             self.assertEqual([x['id'] for x in restored['tasks']],[x['id'] for x in service._read(service.store.directory('market-intelligence-pro'))['tasks']])
             self.assertTrue(all(x['status'] in ('TODO','REVIEW') for x in restored['tasks']))
-            self.assertEqual(verify_artifacts(service,'market-restored','0.1.5')['manifest_sha256'],result['verification']['manifest_sha256'])
+            self.assertEqual(verify_artifacts(service,'market-restored','0.1.6')['manifest_sha256'],result['verification']['manifest_sha256'])
