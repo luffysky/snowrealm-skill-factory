@@ -19,7 +19,7 @@ This runbook contains only checks that require a real owner account, owner-held 
 
 ### P09-T002 — operating systems and devices
 
-**CLI and clean-runtime acceptance is complete** using the six actual GitHub-hosted jobs recorded in [P09-T002 evidence](evidence/P09-cross-platform-acceptance.md). No Owner action is needed to close this task. The evidence covers Ubuntu 24.04 with Python 3.10–3.13, Windows with Python 3.12, and macOS with Python 3.12.
+**CLI and clean-runtime acceptance is complete** using the nine actual GitHub-hosted jobs recorded in [P09-T001/T002 evidence](evidence/P09-T001-T002-delivery-closeout.md). No Owner action is needed to close this task. Evidence covers Ubuntu Python 3.10–3.14, Windows and macOS 3.12 and 3.14, including delivered ZIP offline wheel installation and uninstall/reinstall recovery.
 
 The separate native executable build and CLI smoke now also pass on Ubuntu, Windows and macOS in [run 48144098839](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48144098839), including macOS job `147753250414`. This validates the bundled CLI build, not GUI/device usability. Owner-specific novice/mobile interaction remains P09-T010.
 

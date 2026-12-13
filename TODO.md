@@ -16,7 +16,7 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 
 ## 最新工程進度總覽（每輪依固定 ID 重新計算）
 
-**104/115（90.43%）**。P08 10/10，P09 1/12；2026-12-12 套件工程回歸原 Phase，另重開七項；依本日套件化補充重新開啟 T001/T002/T011，原 107/115 為歷史證據範圍；固定 115 個 Task ID 不變。最新整輪驗收證據：[P09 2026-12-10 closeout](docs/evidence/P09-20261210-round.md)。精確 `main` commit `40963e0` 的 Core regression [48270420963](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270420963)、locked runtime 六組 [48270421108](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421108)、三平台 native CLI [48270421068](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421068)、Gemini discovery QA [48270421139](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421139)、Codex discovery QA [48270421225](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421225) 均成功。本機完整 regression 636 passed / 5 skipped；公開樹掃描、compileall、菜鳥/專業 CLI 路徑及離線研究降級通過。Community/Creator/Professional 三版當前建置均為 `v0.2 DEVELOPMENT`，不得販售或稱為正式包。真實 AI host/私人帳號、正式金鑰、合法商用權利、獨立評審、真實商品、手機與多語真人驗收及最終發行批准仍留 P09。歷史 P08/P09 證據：[P08 lifecycle](docs/evidence/P08-lifecycle-closeout.md)、[P09 engineering acceptance](docs/evidence/P09-engineering-acceptance.md)。
+**106/115（92.17%）**。P08 10/10，P09 3/12；2026-12-12 套件工程回歸原 Phase，另重開七項；依本日套件化補充重新開啟 T001/T002/T011，原 107/115 為歷史證據範圍；固定 115 個 Task ID 不變。最新整輪驗收證據：[P09 2026-12-10 closeout](docs/evidence/P09-20261210-round.md)。精確 `main` commit `40963e0` 的 Core regression [48270420963](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270420963)、locked runtime 六組 [48270421108](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421108)、三平台 native CLI [48270421068](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421068)、Gemini discovery QA [48270421139](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421139)、Codex discovery QA [48270421225](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421225) 均成功。本機完整 regression 636 passed / 5 skipped；公開樹掃描、compileall、菜鳥/專業 CLI 路徑及離線研究降級通過。Community/Creator/Professional 三版當前建置均為 `v0.2 DEVELOPMENT`，不得販售或稱為正式包。真實 AI host/私人帳號、正式金鑰、合法商用權利、獨立評審、真實商品、手機與多語真人驗收及最終發行批准仍留 P09。歷史 P08/P09 證據：[P08 lifecycle](docs/evidence/P08-lifecycle-closeout.md)、[P09 engineering acceptance](docs/evidence/P09-engineering-acceptance.md)。
 
 ## 2026-12-10 P09 一輪工程驗收
 
@@ -43,7 +43,7 @@ Market Intelligence Pro 的首次公開來源掃描保存在 [P09 market scan](d
 | P06 | 商品生產 | 11/11 | 100.00% |
 | P07 | 品質實驗室 | 12/12 | 100.00% |
 | P08 | 商業交付 | 10/10 | 100.00% |
-| P09 | 正式商用驗收 | 1/12 | 8.33% |
+| P09 | 正式商用驗收 | 3/12 | 25.00% |
 
 不設定每輪完成項目數。每次接手後持續完成所有可自主執行的相依工作，再依真實外部阻塞停留；保留固定 ID 與原驗收標準，不把未執行工作或 Owner 專屬驗收改標 PASS。每次更新全部 Phase 完成率、受影響 Phase 的逐項 ID、測試證據、HANDOVER。外部阻塞記錄後繼續獨立項；Owner 專屬操作集中 P09。
 
@@ -289,8 +289,8 @@ Added a rule that AI-inferred conveniences stay hypotheses until confirmed, plus
 
 ## P09 | Production Acceptance
 
-- [ ] P09-T001 完整程式同步及乾淨環境安裝
-- [ ] P09-T002 Windows、macOS、Linux 驗收；六組 locked CLI install smoke 全通過，GitHub Actions 驗證 macOS（Owner 無 Mac）；實體/GUI/新手體驗不在本項 PASS 聲明範圍，native executable build/CLI smoke 三平台均通過
+- [x] P09-T001 完整程式同步及乾淨環境安裝
+- [x] P09-T002 Windows、macOS、Linux 驗收；九組 locked CLI 與交付 ZIP 離線安裝及復原全通過，GitHub Actions 驗證 macOS（Owner 無 Mac）；實體/GUI/新手體驗不在本項 PASS 聲明範圍，native executable build/CLI smoke 三平台均通過
 - [x] P09-T003 GUI、CLI、AI Native、設定檔一致性
 - [ ] P09-T004 無 GitHub 及低能力宿主完整可行路徑
 - [ ] P09-T005 真實 GPT/Codex、Claude、WorkBuddy 交接
@@ -495,3 +495,7 @@ Exact 4e092c2 core 49090599789 SUCCESS; prior 31cb2b80 core 49090406047 SUCCESS.
 ## P09 matrix execution recovery
 
 2ca9e1f core 49090948999 and all nine locked install jobs 49090948976 SUCCESS. Separate delivery workflow 49090946855 again failed before job creation, no test result; exact service validation cause unavailable. Removed only the nonstarting duplicate workflow and invoked the complete delivered-install smoke from the existing known-good locked-install Python entry, inside its isolated installed interpreter. Existing workflow definition unchanged, no tests removed. New CI required. Synthetic five-edition tests are not production license issuance; real low-capability host acceptance remains open. 104/115 unchanged.
+
+## P09 batch 1 installation closeout
+
+T001/T002 PASS: exact cc1a65b core 49092159515 and locked runtime 49092159554 all nine jobs SUCCESS including mandatory delivered ZIP offline wheel recovery. [Closeout](docs/evidence/P09-T001-T002-delivery-closeout.md). 106/115（92.17%）, P09 3/12. T004/T006 retain real host and owner-controlled production issuer gates; no simulated PASS substitution. P00–P08 unchanged.

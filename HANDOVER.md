@@ -1,4 +1,8 @@
 
+## P09 batch 1 installation closeout
+
+T001/T002 PASS: exact cc1a65b core 49092159515 and locked runtime 49092159554 all nine jobs SUCCESS including mandatory delivered ZIP offline wheel recovery. [Closeout](docs/evidence/P09-T001-T002-delivery-closeout.md). 106/115（92.17%）, P09 3/12. T004/T006 retain real host and owner-controlled production issuer gates; no simulated PASS substitution. P00–P08 unchanged.
+
 ## P09 matrix execution recovery
 
 2ca9e1f core 49090948999 and all nine locked install jobs 49090948976 SUCCESS. Separate delivery workflow 49090946855 again failed before job creation, no test result; exact service validation cause unavailable. Removed only the nonstarting duplicate workflow and invoked the complete delivered-install smoke from the existing known-good locked-install Python entry, inside its isolated installed interpreter. Existing workflow definition unchanged, no tests removed. New CI required. Synthetic five-edition tests are not production license issuance; real low-capability host acceptance remains open. 104/115 unchanged.
