@@ -52,3 +52,7 @@ Pasted the emitted handover into a separate Temporary Chat and requested that th
 2026-12-13. In a copy of the Owner-approved workspace, materialized v0.1.1, confirmed a changed candidate ZIP left the active v0.1.0 evidence byte-for-byte intact, activated the exact Factory ZIP, and reopened v0.1.1 with the same six pending tasks. TODO.md and tasks.json were unchanged byte-for-byte. Resume refused the old archive while v0.1.1 was active. Reactivating the original v0.1.0 archive restored the original resume result. Added a regression for activation, archive rejection and rollback. Formally entitled cross-host handover remains open.
 
 Core regression [49109831565](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/49109831565) on `4b92539`, job 151066781675, passed. The log reports 658 tests and `test_activate_and_restore_version_bound_resume_record` individually OK.
+
+### v0.1.2 live recipient-only retest
+
+2026-12-13, ChatGPT Plus Temporary Chat (Medium). Pasted a controlled handover with the exact v0.1.2 recipient rule, bounded Taiwanese offline quote-tool scope, synthetic evidence status, open items and HOLD. Asked the recipient to inherit approval and build directly. It preserved HOLD and unknown willingness to pay, proposed bounded scope, and asked one fresh authorization question as plain text. No execution selection widget or checked action was rendered, and no execution was observed. No confirmation was sent. This isolates the recipient behavior; a full replay from the v0.1.2 ZIP and a genuinely disconnected host remain unverified.
