@@ -455,3 +455,7 @@ P03-T002/P04-T002/P04-T003 scoped PASS; P03 13/13, P04 11/11, 102/115ï¼ˆ88.70%ï¼
 ## P08 build-environment SBOM
 
 Confirmed d119659 core 49085426510 and native 49085426455 SUCCESS: same-input deterministic ZIP and aggregate inventory. Added CycloneDX 1.5 installed build-environment inventory for each native OS, sorted components and version identity, regression tests and inclusion in hashed aggregate archive. Scope is build environment, not complete embedded binary contents or CVE certification. New CI pending. P03/P04 stay closed (102/115); P08/P09 gates unchanged.
+
+## P08 optional GitHub draft preparation
+
+Added offline verified GitHub draft/prerelease plan, explicit repository and exact commit binding, archive SHA-256, regression tests and owner instructions. No remote mutation, tag or public release. Actual remote draft upload/readback not yet exercised; build-environment SBOM is not full binary SBOM. P08-T006/T008 remain open pending scoped acceptance. P09 unchanged.
