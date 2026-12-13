@@ -1,4 +1,8 @@
 
+## P09 usability engineering replay
+
+On b9fdb6a, 35 local beginner/discovery contract, browser intake, onboarding and routing tests passed. Core regression 49111487990 passed with 658 tests and Chromium logs confirmed 15 locales, a narrow touch viewport, RTL and draft preservation during language switching. Added a human/device observation sheet. Actual novice, memory-mode, localization reviewer and iOS/Android acceptance stay open. Global completion stays 106/115.
+
 ## P09 paired trial preparation
 
 On source 60ce95e, 17 benchmark and paired-capture regression tests passed. Added a version-bound matched trial protocol draft with fixed inputs, three repetitions per arm, zero incremental budget, and observation-level scoring. Live runs, final competitor and host configuration, and independent sign-off remain open. T008 formal transfer awaits eligible authorization. Global progress remains 106/115.

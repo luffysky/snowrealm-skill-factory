@@ -99,6 +99,19 @@ Score each required observation individually as PASS or FAIL, with an exact outp
 
 The no-idea interview defect is also covered by regression cases in `tests/fixtures/beginner-discovery-cases.json`; these fixtures verify routing and the written behavior contract, but do not replace the real new-chat tests above.
 
+#### T010 observation sheet
+
+Use a fresh session for each participant and case. For the first novice pass, give the participant only the entry point and task prompt. Record the first unaided outcome before giving any help. Record language, case, client build, device/OS, and whether memory is enabled. Use a pseudonymous participant ID and redact the captured output.
+
+| Check | Evidence to record |
+| --- | --- |
+| Start and recovery | First question, whether any option was preselected, response to unknown/skip, the first confusion or error, and whether the participant recovered without coaching. |
+| End-to-end completion | Chosen scope, saved result, reopened result and text handover. Record each step independently as PASS, FAIL or NOT_RUN. |
+| Mobile and language | On each iOS/Android device, record three distinct language selections for the interface, research and product documentation. Switch to Arabic and check direction and overflow. Save and reopen the draft and compare the language settings and content. |
+| Human language review | Record the locale, reviewer pseudonym, passages checked, and any meaning, terminology, formatting or RTL issue. An unresolved meaning or blocked workflow is FAIL for that locale. |
+
+Keep engineering browser emulation and the real-device rows distinct. Neither the participant nor the reviewer needs to share a private transcript or credentials.
+
 ## Evidence format
 
 Each JSON file should contain only reviewed, redacted data:
