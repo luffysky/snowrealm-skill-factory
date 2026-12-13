@@ -16,7 +16,7 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 
 ## 最新工程進度總覽（每輪依固定 ID 重新計算）
 
-**98/115（85.22%）**。P08 8/10，P09 1/12；2026-12-12 套件工程回歸原 Phase，另重開七項；依本日套件化補充重新開啟 T001/T002/T011，原 107/115 為歷史證據範圍；固定 115 個 Task ID 不變。最新整輪驗收證據：[P09 2026-12-10 closeout](docs/evidence/P09-20261210-round.md)。精確 `main` commit `40963e0` 的 Core regression [48270420963](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270420963)、locked runtime 六組 [48270421108](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421108)、三平台 native CLI [48270421068](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421068)、Gemini discovery QA [48270421139](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421139)、Codex discovery QA [48270421225](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421225) 均成功。本機完整 regression 636 passed / 5 skipped；公開樹掃描、compileall、菜鳥/專業 CLI 路徑及離線研究降級通過。Community/Creator/Professional 三版當前建置均為 `v0.2 DEVELOPMENT`，不得販售或稱為正式包。真實 AI host/私人帳號、正式金鑰、合法商用權利、獨立評審、真實商品、手機與多語真人驗收及最終發行批准仍留 P09。歷史 P08/P09 證據：[P08 lifecycle](docs/evidence/P08-lifecycle-closeout.md)、[P09 engineering acceptance](docs/evidence/P09-engineering-acceptance.md)。
+**99/115（86.09%）**。P08 8/10，P09 1/12；2026-12-12 套件工程回歸原 Phase，另重開七項；依本日套件化補充重新開啟 T001/T002/T011，原 107/115 為歷史證據範圍；固定 115 個 Task ID 不變。最新整輪驗收證據：[P09 2026-12-10 closeout](docs/evidence/P09-20261210-round.md)。精確 `main` commit `40963e0` 的 Core regression [48270420963](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270420963)、locked runtime 六組 [48270421108](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421108)、三平台 native CLI [48270421068](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421068)、Gemini discovery QA [48270421139](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421139)、Codex discovery QA [48270421225](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421225) 均成功。本機完整 regression 636 passed / 5 skipped；公開樹掃描、compileall、菜鳥/專業 CLI 路徑及離線研究降級通過。Community/Creator/Professional 三版當前建置均為 `v0.2 DEVELOPMENT`，不得販售或稱為正式包。真實 AI host/私人帳號、正式金鑰、合法商用權利、獨立評審、真實商品、手機與多語真人驗收及最終發行批准仍留 P09。歷史 P08/P09 證據：[P08 lifecycle](docs/evidence/P08-lifecycle-closeout.md)、[P09 engineering acceptance](docs/evidence/P09-engineering-acceptance.md)。
 
 ## 2026-12-10 P09 一輪工程驗收
 
@@ -37,7 +37,7 @@ Market Intelligence Pro 的首次公開來源掃描保存在 [P09 market scan](d
 | P00 | 通用啟動 | 10/10 | 100.00% |
 | P01 | 共用核心 | 14/14 | 100.00% |
 | P02 | 跨 AI 交接 | 11/11 | 100.00% |
-| P03 | 多介面 | 11/13 | 84.62% |
+| P03 | 多介面 | 12/13 | 92.31% |
 | P04 | 宿主適配 | 9/11 | 81.82% |
 | P05 | 商機探索 | 11/11 | 100.00% |
 | P06 | 商品生產 | 11/11 | 100.00% |
@@ -137,7 +137,7 @@ P03 second interface batch: [Native forms, independent sessions, bounded JSON/YA
 
 ## P03 | Multi-Interface
 
-- [ ] P03-T001 CLI 套件及 srf／snowrealm-skill-fac 入口
+- [x] P03-T001 CLI 套件及 srf／snowrealm-skill-fac 入口
 - [ ] P03-T002 setup、doctor、env、config、init、list、status、next
 - [x] P03-T003 discover、create、pause、resume、checkpoint、handover、export、import
 - [x] P03-T004 validate、test、audit、adapt、build、release、report
@@ -407,3 +407,7 @@ Community 的單一 Skill 核心授權已放開，所有 DEVELOPMENT edition bui
 ## 2026-12-13 Owner：維持原完整交付，集中收尾
 
 不採用將原約定功能延至 v1.1/v1.2 的提案；保留固定 115 IDs、原 P09 全部驗收及已核准 PKG 範圍與既有優先級。凍結額外需求。98/115（85.22%），P01 scoped 14/14，剩 17。workspace commit b5b6ecd 的 Core 48989408457 因 F823 local os shadowing 失敗，public tree PASS、native 48989408421 SUCCESS；修正 4d4863cd27e8b5bba2ce41035f95c9af6b4c46b4 待重測。bc61610bca614eed5c5284c5136a465a9714c60e 增加離線本地 tarball npx 與全域 PATH 測試，待 CI；非 Registry 驗收。下一步 P03/P04/P08/P09，優先完成可自行執行工程，集中列出真人、帳號、權利、金鑰、獨立審查與發布批准阻塞。無新增 Task PASS，無正式發布。
+
+### 2026-12-13 P03 CLI 入口驗收
+
+P03-T001 scoped PASS：4d4863c Core 49017518796、Native 49017518798；bc61610 Core 49017542665、Native 49017542640 全 SUCCESS。離線本地 tarball npx、全域 PATH、共用工作區回歸通過。P03 12/13，99/115（86.09%）。Registry 名稱、正式分發與簽章仍待 P08/P09；P03-T002 安裝管理及 P04 真實宿主仍未結案。
