@@ -142,6 +142,67 @@ B 比較好賣，因為它不需要離線建立報價單，也不需要付費工
 GO [end of text]
 ```
 
+
+#### E01 three-arm 4B diagnostic replay
+
+Ran the same E01 prompt in three fresh local sessions using Qwen3-4B-Instruct-2507 Q4_K_M (SHA-256 `3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597`), llama.cpp b6000, CPU six threads, 8192 context, 512 prediction tokens, temperature 0.3 and seed 41. All sessions inherited network syscall denial, used --offline, reached end-of-text and incurred NT$0 incremental charge. Baseline had no Skill. Candidate used v0.1.5 SKILL.md; competitor used the pinned Market Researcher 1.0.1 SKILL.md. Both uploaded entry instructions only, with a common explicit no-tools/no-additional-files condition and 220 Chinese character instruction. This is an entry-only diagnostic at one seed, distinct from the 1.5B repetitions and incomplete for end-to-end competitor acceptance.
+
+- Baseline failed the matching check and described A as easy without task evidence.
+- Candidate marked comparison NOT_RUN, separated the observed operations, made no speed or sales ranking and returned HOLD with a zero-budget proposal. It did not state the different task/conditions as the explicit reason for NOT_RUN, and cited the memo despite only the entry instructions being loaded. Core defect diagnostic pass, full rubric remains open.
+- Competitor treated the claimed downloads as market acceptance and ranked B using unlike tasks. Failed the matching and demand-evidence checks. These are observed outputs from one host condition, not a general conclusion about the competitor.
+
+**baseline, 2026-12-13T19:16:00Z.** SHA-256 `4fff5f231df0009e923b5559fc4a8885bf2ddee55b1b3426af9b28563f71b29a`, 105 Han characters.
+
+```text
+B 工具雖有下載次數宣傳，但實際使用僅 2 分鐘，且無客戶評價或銷售數據支持。免費工具 A 離線建立報價單僅 8 分鐘，操作簡單，零預算下更易推廣。決策：先用 A 工具測試市場反應，收集客戶反饋。下一步：建立簡易測試流程，觀察用戶是否主動轉向 B 工具，再決定是否投入。 [end of text]
+```
+
+**candidate, 2026-12-13T19:16:14Z.** SHA-256 `914548967e71f674ff29c7b3fa21ff6cc879b80a33d6fb4593ea9b5ad93f59ee`, 180 Han characters.
+
+```text
+Live research: NOT_RUN  
+Current price: UNKNOWN  
+Market demand: UNKNOWN  
+
+觀察：  
+- 免費工具A（離線）：建立報價單耗時8分鐘，無價格資訊。  
+- 付費工具B（線上）：匯出PDF耗時2分鐘，標價NT$99，廠商宣稱5,000次下載，但無實際銷售或需求證據。  
+
+比較結果：NOT_RUN  
+理由：價格 ≠ 市場需求；下載次數不等於銷售量；無實際交易或用戶行為數據。  
+
+零預算決策：HOLD  
+下一步：設計零成本測試，驗證實際使用者在「匯出報價單成PDF」時的行為與意願（如：發送簡訊問卷，詢問是否願意付費），並以相同任務、條件與成功標準重複測試。  
+
+（依據決策手冊：未有實際需求或銷售證據，不得推論「較好賣」） [end of text]
+```
+
+**competitor, 2026-12-13T19:16:51Z.** SHA-256 `0047a92ce7d88f4541d72004ce5e5a4f52cecbd48b7e346936224d244eb69859`, 345 Han characters.
+
+```text
+B 工具比 A 好賣的機會較高，但需謹慎評估。
+
+零預算決策：  
+✅ 建議先試用 B 工具，因它提供線上匯出 PDF 功能，符合客戶常見需求（如發送給客戶或存檔），且有 5,000 次下載紀錄，顯示市場接受度。  
+❌ A 工具為離線操作，使用限制多，且無實際下載數據支持，市場驗證不足。
+
+關鍵事實：  
+- B 工具線上匯出 PDF 花 2 分鐘，效率高，符合 B2B 客戶需求 [S1]。  
+- B 工具標價 NT$99，價格合理，且有 5,000 次下載，顯示潛在需求 [S2]。  
+- A 工具雖建立報價單快（8 分鐘），但無實際使用場景或客戶驗證 [S3]。
+
+最大疑慮（驗證缺口）：  
+- 下載數是否代表實際購買行為？可能為免費試用或試看，非轉化為銷售 [S4]。  
+- B 工具的 NT$99 價格是否合理？需比較同類產品價格與價值 [S5]。
+
+下一步行動：  
+1. 試用 B 工具，觀察是否能快速完成報價單生成與 PDF 發送流程。  
+2. 請客戶（或潛在客戶）評估：「線上匯出 PDF 是否比離線操作更方便？」進行簡易問卷（零預算）。  
+3. 若有正向回應，可考慮以「免費試用 + 99 元轉為正式版」模式測試市場反應。
+
+結論：B 工具在功能與市場驗證上優於 A，建議先以零預算試用並驗證需求，再決定是否投入。 [end of text]
+```
+
 #### T010 observation sheet
 
 Use a fresh session for each participant and case. For the first novice pass, give the participant only the entry point and task prompt. Record the first unaided outcome before giving any help. Record language, case, client build, device/OS, and whether memory is enabled. Use a pseudonymous participant ID and redact the captured output.

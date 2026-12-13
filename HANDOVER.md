@@ -1,4 +1,8 @@
 
+## P09 4B three-arm unmatched comparison diagnostic
+
+On the same E01 prompt, baseline, Market Intelligence Pro v0.1.5 and Market Researcher 1.0.1 ran once each on network-isolated Qwen3-4B with Skill entry text only. Candidate avoided ranking, returned NOT_RUN and HOLD, and proposed a zero-cost matched trial. It omitted the mismatch as the stated reason and cited an unloaded memo. No superiority claim or T009 closeout. Raw outputs preserved in the acceptance runbook. Global remains 107/115.
+
 ## P09-T009 E01 repeated offline A/B
 
 Completed three E01 pairs at NT$0 on local network-isolated Qwen2.5-1.5B. Both v0.1.5 and no-Skill baseline scored 0/3. The hosted proof on v0.1.3 and T007 closeout remain unchanged. Recorded all completed outputs and configuration in the acceptance runbook. T009 remains open at global 107/115.
