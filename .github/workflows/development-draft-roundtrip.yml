@@ -1,0 +1,93 @@
+name: Development draft release roundtrip
+on:
+  workflow_run:
+    workflows: ["Native development build"]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify-draft:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: development-draft-roundtrip
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: srf-development-release-inventory
+          path: verified-input
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Verify immutable development assets
+        env:
+          SOURCE_COMMIT: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os, sys, pathlib, hashlib
+          sys.path.insert(0,'packaging')
+          from release_assets import verify
+          p=pathlib.Path('verified-input/release-a.zip')
+          verify(p,os.environ['SOURCE_COMMIT'])
+          assert hashlib.sha256(p.read_bytes()).hexdigest()==pathlib.Path('verified-input/release-a.sha256').read_text().split()[0]
+          PY
+      - name: Create isolated draft, download and verify, remove draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_COMMIT: ${{ github.event.workflow_run.head_sha }}
+          SOURCE_RUN: ${{ github.event.workflow_run.id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="qa-draft-${SOURCE_RUN}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          archive=verified-input/release-a.zip
+          sha=$(sha256sum "$archive" | cut -d ' ' -f 1)
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Unexpected existing release; refuse overwrite'; exit 1
+          fi
+          # Draft only. The API does not create a tag until a draft is published.
+          release=$(gh api --method POST "repos/$GITHUB_REPOSITORY/releases" -f tag_name="$tag" -f target_commitish="$SOURCE_COMMIT" -f name="Development QA roundtrip $SOURCE_RUN" -f body="Temporary development QA only. Not authorized for distribution." -F draft=true -F prerelease=true)
+          rid=$(jq -er '.id' <<<"$release")
+          cleanup() {
+            current=$(gh api "repos/$GITHUB_REPOSITORY/releases/$rid")
+            if jq -e --arg tag "$tag" '.draft == true and .tag_name == $tag' <<<"$current" >/dev/null; then
+              gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/$rid"
+            else
+              echo 'Draft identity changed; refusing deletion'; return 1
+            fi
+          }
+          trap cleanup EXIT
+          jq -e --arg commit "$SOURCE_COMMIT" --arg tag "$tag" '.draft == true and .prerelease == true and .target_commitish == $commit and .tag_name == $tag' <<<"$release"
+          gh release upload "$tag" "$archive" --repo "$GITHUB_REPOSITORY"
+          current=$(gh api "repos/$GITHUB_REPOSITORY/releases/$rid")
+          aid=$(jq -er '.assets | if length == 1 and .[0].name == "release-a.zip" then .[0].id else error("unexpected asset inventory") end' <<<"$current")
+          mkdir downloaded
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$aid" > downloaded/release-a.zip
+          cmp "$archive" downloaded/release-a.zip
+          jq -e --arg tag "$tag" '.draft == true and .prerelease == true and .tag_name == $tag' <<<"$current"
+          cleanup
+          trap - EXIT
+          # Readback must show a missing release, not merely an arbitrary network error.
+          response=$(gh api -i "repos/$GITHUB_REPOSITORY/releases/$rid" 2>&1 || true)
+          grep -Eq '^HTTP/[0-9.]+ 404' <<<"$response"
+          jq -n --arg commit "$SOURCE_COMMIT" --arg sha "$sha" --arg run "$SOURCE_RUN" '{commit:$commit,archive_sha256:$sha,source_run:$run,draft_upload:"PASS",remote_readback:"PASS",draft_deleted:"PASS",published:false}' > draft-roundtrip.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: srf-draft-roundtrip-evidence
+          path: draft-roundtrip.json
+          if-no-files-found: error
+          retention-days: 30

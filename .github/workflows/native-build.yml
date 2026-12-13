@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/native-build.yml'
+      - '.github/workflows/development-draft-roundtrip.yml'
       - 'packaging/build_native.py'
       - 'packaging/build_npm_bridge.py'
       - 'packaging/release_assets.py'

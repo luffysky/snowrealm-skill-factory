@@ -16,7 +16,7 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 
 ## 最新工程進度總覽（每輪依固定 ID 重新計算）
 
-**102/115（88.70%）**。P08 8/10，P09 1/12；2026-12-12 套件工程回歸原 Phase，另重開七項；依本日套件化補充重新開啟 T001/T002/T011，原 107/115 為歷史證據範圍；固定 115 個 Task ID 不變。最新整輪驗收證據：[P09 2026-12-10 closeout](docs/evidence/P09-20261210-round.md)。精確 `main` commit `40963e0` 的 Core regression [48270420963](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270420963)、locked runtime 六組 [48270421108](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421108)、三平台 native CLI [48270421068](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421068)、Gemini discovery QA [48270421139](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421139)、Codex discovery QA [48270421225](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421225) 均成功。本機完整 regression 636 passed / 5 skipped；公開樹掃描、compileall、菜鳥/專業 CLI 路徑及離線研究降級通過。Community/Creator/Professional 三版當前建置均為 `v0.2 DEVELOPMENT`，不得販售或稱為正式包。真實 AI host/私人帳號、正式金鑰、合法商用權利、獨立評審、真實商品、手機與多語真人驗收及最終發行批准仍留 P09。歷史 P08/P09 證據：[P08 lifecycle](docs/evidence/P08-lifecycle-closeout.md)、[P09 engineering acceptance](docs/evidence/P09-engineering-acceptance.md)。
+**103/115（89.57%）**。P08 9/10，P09 1/12；2026-12-12 套件工程回歸原 Phase，另重開七項；依本日套件化補充重新開啟 T001/T002/T011，原 107/115 為歷史證據範圍；固定 115 個 Task ID 不變。最新整輪驗收證據：[P09 2026-12-10 closeout](docs/evidence/P09-20261210-round.md)。精確 `main` commit `40963e0` 的 Core regression [48270420963](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270420963)、locked runtime 六組 [48270421108](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421108)、三平台 native CLI [48270421068](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421068)、Gemini discovery QA [48270421139](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421139)、Codex discovery QA [48270421225](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421225) 均成功。本機完整 regression 636 passed / 5 skipped；公開樹掃描、compileall、菜鳥/專業 CLI 路徑及離線研究降級通過。Community/Creator/Professional 三版當前建置均為 `v0.2 DEVELOPMENT`，不得販售或稱為正式包。真實 AI host/私人帳號、正式金鑰、合法商用權利、獨立評審、真實商品、手機與多語真人驗收及最終發行批准仍留 P09。歷史 P08/P09 證據：[P08 lifecycle](docs/evidence/P08-lifecycle-closeout.md)、[P09 engineering acceptance](docs/evidence/P09-engineering-acceptance.md)。
 
 ## 2026-12-10 P09 一輪工程驗收
 
@@ -42,7 +42,7 @@ Market Intelligence Pro 的首次公開來源掃描保存在 [P09 market scan](d
 | P05 | 商機探索 | 11/11 | 100.00% |
 | P06 | 商品生產 | 11/11 | 100.00% |
 | P07 | 品質實驗室 | 12/12 | 100.00% |
-| P08 | 商業交付 | 8/10 | 80.00% |
+| P08 | 商業交付 | 9/10 | 90.00% |
 | P09 | 正式商用驗收 | 1/12 | 8.33% |
 
 不設定每輪完成項目數。每次接手後持續完成所有可自主執行的相依工作，再依真實外部阻塞停留；保留固定 ID 與原驗收標準，不把未執行工作或 Owner 專屬驗收改標 PASS。每次更新全部 Phase 完成率、受影響 Phase 的逐項 ID、測試證據、HANDOVER。外部阻塞記錄後繼續獨立項；Owner 專屬操作集中 P09。
@@ -269,7 +269,7 @@ P09 engineering acceptance (f663 capture): [historical evidence](docs/evidence/P
 - [x] P08-T003 商品示範及實測報告
 - [x] P08-T004 商城要求、上架資料及新手操作教學；獨立販售平台研究，不自動上架
 - [x] P08-T005 客戶交付包與商城資料分離
-- [ ] P08-T006 ZIP、雜湊、版本及可重現打包
+- [x] P08-T006 ZIP、雜湊、版本及可重現打包
 - [x] P08-T007 各付費版本資源與授權發行隔離工程驗收；正式 Owner 金鑰及實際商業授權操作集中 P09-T006
 - [ ] P08-T008 本地及選用 GitHub 發行
 - [x] P08-T009 商品目錄、更新、回饋及生命週期管理
@@ -471,3 +471,7 @@ Added README entry, detailed Traditional Chinese user guide and troubleshooting,
 ## P08 embedded native inventory
 
 Confirmed latest 1f351b4 all five workflows SUCCESS (49086589454/49086589475/49086589455/49086589448/49086589515), including enforced same-run native rebuild equality. Added actual PyInstaller CArchive entry names/types/sizes/SHA-256 and embedded PYZ module inventory, bound to executable digest and included in aggregate assets. Not an OS-level dependency or vulnerability certification. New CI pending. 102/115 retained until evidence. GitHub draft upload/readback still open.
+
+## P08-T006 scoped engineering PASS
+
+f2d5055 native 49087093649 and core 49087093731 SUCCESS; checked each native job's rebuild equality and embedded inventory step and aggregate job. Evidence: [P08-T006 closeout](docs/evidence/P08-T006-closeout.md). 103/115（89.57%）, P08 9/10. Added isolated draft-only GitHub Actions upload/download/hash/delete acceptance workflow triggered by successful main native build; no public release or tag publication authorized. T008 remains open until actual remote roundtrip evidence. P09 unchanged.

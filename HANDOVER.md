@@ -1,4 +1,8 @@
 
+## P08-T006 scoped engineering PASS
+
+f2d5055 native 49087093649 and core 49087093731 SUCCESS; checked each native job's rebuild equality and embedded inventory step and aggregate job. Evidence: [P08-T006 closeout](docs/evidence/P08-T006-closeout.md). 103/115（89.57%）, P08 9/10. Added isolated draft-only GitHub Actions upload/download/hash/delete acceptance workflow triggered by successful main native build; no public release or tag publication authorized. T008 remains open until actual remote roundtrip evidence. P09 unchanged.
+
 ## P08 embedded native inventory
 
 Confirmed latest 1f351b4 all five workflows SUCCESS (49086589454/49086589475/49086589455/49086589448/49086589515), including enforced same-run native rebuild equality. Added actual PyInstaller CArchive entry names/types/sizes/SHA-256 and embedded PYZ module inventory, bound to executable digest and included in aggregate assets. Not an OS-level dependency or vulnerability certification. New CI pending. 102/115 retained until evidence. GitHub draft upload/readback still open.
