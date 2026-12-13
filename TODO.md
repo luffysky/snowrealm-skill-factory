@@ -16,7 +16,7 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 
 ## 最新工程進度總覽（每輪依固定 ID 重新計算）
 
-**106/115（92.17%）**。P08 10/10，P09 3/12；2026-12-12 套件工程回歸原 Phase，另重開七項；依本日套件化補充重新開啟 T001/T002/T011，原 107/115 為歷史證據範圍；固定 115 個 Task ID 不變。最新整輪驗收證據：[P09 2026-12-10 closeout](docs/evidence/P09-20261210-round.md)。精確 `main` commit `40963e0` 的 Core regression [48270420963](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270420963)、locked runtime 六組 [48270421108](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421108)、三平台 native CLI [48270421068](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421068)、Gemini discovery QA [48270421139](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421139)、Codex discovery QA [48270421225](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421225) 均成功。本機完整 regression 636 passed / 5 skipped；公開樹掃描、compileall、菜鳥/專業 CLI 路徑及離線研究降級通過。Community/Creator/Professional 三版當前建置均為 `v0.2 DEVELOPMENT`，不得販售或稱為正式包。真實 AI host/私人帳號、正式金鑰、合法商用權利、獨立評審、真實商品、手機與多語真人驗收及最終發行批准仍留 P09。歷史 P08/P09 證據：[P08 lifecycle](docs/evidence/P08-lifecycle-closeout.md)、[P09 engineering acceptance](docs/evidence/P09-engineering-acceptance.md)。
+**107/115（93.04%）**。P08 10/10，P09 4/12；2026-12-12 套件工程回歸原 Phase，另重開七項；依本日套件化補充重新開啟 T001/T002/T011，原 107/115 為歷史證據範圍；固定 115 個 Task ID 不變。最新整輪驗收證據：[P09 2026-12-10 closeout](docs/evidence/P09-20261210-round.md)。精確 `main` commit `40963e0` 的 Core regression [48270420963](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270420963)、locked runtime 六組 [48270421108](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421108)、三平台 native CLI [48270421068](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421068)、Gemini discovery QA [48270421139](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421139)、Codex discovery QA [48270421225](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421225) 均成功。本機完整 regression 636 passed / 5 skipped；公開樹掃描、compileall、菜鳥/專業 CLI 路徑及離線研究降級通過。Community/Creator/Professional 三版當前建置均為 `v0.2 DEVELOPMENT`，不得販售或稱為正式包。真實 AI host/私人帳號、正式金鑰、合法商用權利、獨立評審、真實商品、手機與多語真人驗收及最終發行批准仍留 P09。歷史 P08/P09 證據：[P08 lifecycle](docs/evidence/P08-lifecycle-closeout.md)、[P09 engineering acceptance](docs/evidence/P09-engineering-acceptance.md)。
 
 ## 2026-12-10 P09 一輪工程驗收
 
@@ -301,7 +301,7 @@ Added a rule that AI-inferred conveniences stay hypotheses until confirmed, plus
 - [ ] P09-T006 各版本合法授權、拒絕偽造及功能隔離
   - [x] 五版授權工程複驗：18 項回歸；驗收助手以臨時測試簽發者驗五份 ZIP、25 組版級上限及五次竄改拒絕。
   - [ ] Owner 持有的正式簽發者、正式授權及商用權利驗收。
-- [ ] P09-T007 Factory 生成 Market Intelligence Pro
+- [x] P09-T007 Factory 生成 Market Intelligence Pro（v0.1.3 實際宿主、ZIP 續接與斷網預設行為驗收通過）
 - [ ] P09-T008 生成商品專屬待辦、證據及接續驗收
 - [ ] P09-T009 首款商品真實 A/B、競品對照及獨立審查
   - [x] 基準評分與成對證據擷取工程回歸 17/17；已寫 v0.1.1 測試協定草稿。
@@ -537,19 +537,28 @@ Preview regression 49093877420 SUCCESS on 020437c. Added original agent-authored
 - [x] T007 engineering: Factory intake/review and exact scope preview.
 - [x] T007 engineering: Community approved test draft, five files, manifest and ZIP export.
 - [x] T007 Owner-approved scope and persistent development draft v0.1.0 produced through Factory. [Generation and resume evidence](docs/evidence/P09-T007-T008-engineering.md#owner-approved-development-draft).
-- [x] T007 novice intake smoke on v0.1.1 pasted instructions: plain-text examples, no default selection, unknown buyer preserved.\n- [x] T007 v0.1.1 CI replay and retained ZIP integrity verified (657 executed tests, Core regression 49106614514; artifact 16673505691).\n- [x] T007 specified-topic hosted intake and approved web research smoke: scope confirmation before search, dated evidence and unrun matched comparisons.\n- [x] T007 v0.1.1 ZIP imported in ChatGPT Plus Temporary Chat; manifest scope and referenced files recovered from attachment.\n- [x] T007 unmatched comparison: synthetic fixtures kept distinct, comparisons NOT_RUN, price/downloads not treated as sales, and memo returned HOLD.\n- [x] T007 v0.1.2 handover now carries plain-text fresh approval instructions and disallows preselected execution; Factory ZIP and five focused engineering tests verified.
-- [x] T007 v0.1.2 recipient-only live retest: handover scope and HOLD preserved; fresh approval requested in plain text without selected actions.\n- [x] T007 v0.1.2 end-to-end hosted ZIP-to-text handover: exact recipient rule copied from the template, evidence and HOLD retained, and no permission inherited.
+- [x] T007 novice intake smoke on v0.1.1 pasted instructions: plain-text examples, no default selection, unknown buyer preserved.
+- [x] T007 v0.1.1 CI replay and retained ZIP integrity verified (657 executed tests, Core regression 49106614514; artifact 16673505691).
+- [x] T007 specified-topic hosted intake and approved web research smoke: scope confirmation before search, dated evidence and unrun matched comparisons.
+- [x] T007 v0.1.1 ZIP imported in ChatGPT Plus Temporary Chat; manifest scope and referenced files recovered from attachment.
+- [x] T007 unmatched comparison: synthetic fixtures kept distinct, comparisons NOT_RUN, price/downloads not treated as sales, and memo returned HOLD.
+- [x] T007 v0.1.2 handover now carries plain-text fresh approval instructions and disallows preselected execution; Factory ZIP and five focused engineering tests verified.
+- [x] T007 v0.1.2 recipient-only live retest: handover scope and HOLD preserved; fresh approval requested in plain text without selected actions.
+- [x] T007 v0.1.2 end-to-end hosted ZIP-to-text handover: exact recipient rule copied from the template, evidence and HOLD retained, and no permission inherited.
 - [x] T007 genuinely offline inference with a compact response: v0.1.3 returned NOT_RUN, current price and demand UNKNOWN, distinct supplied records and HOLD.
-- [x] T007 v0.1.3 exact ZIP-to-text hosted replay passed; receiver asked for new plain-text authorization without default selections.\n- [ ] T007 offline default-format retest on the final candidate.\n- [ ] T007 real research/behavioral acceptance. See the [hosted behavior cases](docs/P09-OWNER-ACCEPTANCE.md#market-intelligence-pro-behavior-trial).
+- [x] T007 v0.1.3 exact ZIP-to-text hosted replay passed; receiver asked for new plain-text authorization without default selections.
+- [x] T007 offline default-format retest on v0.1.3 passed on network-isolated Qwen3-4B-Instruct-2507.
+- [x] T007 real research/behavioral acceptance. See the [hosted behavior cases](docs/P09-OWNER-ACCEPTANCE.md#market-intelligence-pro-behavior-trial).
 - [x] T008 engineering: product-specific TODO and tasks.json, version-bound evidence and local resume.
 - [x] T008 engineering: altered archive and unauthorized paid handover rejected.
 - [x] T007/T008 engineering: retained actual QA draft and evidence, CI 49097438065 artifact 16668859538.
 - [x] T008 engineering: signed Creator fixture snapshot export/import retained the artifact manifest and task IDs, with fresh scope approval required after restore. [Core regression 49097686698](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/49097686698) on `ea91753`.
 - [x] T007/T008 engineering: downloaded and independently checked all six files in [QA artifact 16668933027](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/49097686698/artifacts/16668933027), including the draft archive, manifest, tasks and resume state.
-- [x] T008 product-specific revision smoke: v0.1.1 materialized and exported beside v0.1.0 in a copy of the Owner-approved workspace; old version still reopened and duplicate versions were rejected.\n- [x] T008 v0.1.1 activation and v0.1.0 rollback passed in a copy of the Owner-approved workspace; six pending tasks retained and mismatched archive rejected.
+- [x] T008 product-specific revision smoke: v0.1.1 materialized and exported beside v0.1.0 in a copy of the Owner-approved workspace; old version still reopened and duplicate versions were rejected.
+- [x] T008 v0.1.1 activation and v0.1.0 rollback passed in a copy of the Owner-approved workspace; six pending tasks retained and mismatched archive rejected.
 - [ ] T008 formally entitled cross-host handover and restore.
 
-Evidence: [P09-T007/T008 scoped results](docs/evidence/P09-T007-T008-engineering.md), exact 7133f28. Global completion stays 106/115; T004/T006 deferred, not waived.
+Evidence: [P09-T007/T008 scoped results](docs/evidence/P09-T007-T008-engineering.md), including the v0.1.3 closeout. Global completion is 107/115; T004/T006 remain deferred.
 
 ## P09 retained QA draft evidence and entitled restore exercise
 

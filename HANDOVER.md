@@ -1,4 +1,8 @@
 
+## P09-T007 closed on Market Intelligence Pro v0.1.3
+
+The unchanged v0.1.3 draft passed the remaining default-format offline inference on network-isolated Qwen3-4B-Instruct-2507. Together with the prior owner approval, actual generated draft, hosted research and exact ZIP-to-text replay, this closes T007. P09 4/12, global 107/115. T004 low-capability Factory host tests, T008 commercial transfer, independent review and release gates stay open.
+
 ## P09 true offline Market trial
 
 Ran live local Qwen inference with network syscalls denied. v0.1.2 failed the evidence boundary. v0.1.3 fixed historical/current price and demand conflation; the compact response passed, while the default shape omitted status and a useful experiment. Scope remains the same. Complete the default-format and exact-version hosted replay before closing T007. Global completion remains 106/115.
