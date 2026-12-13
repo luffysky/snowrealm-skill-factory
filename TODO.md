@@ -415,3 +415,7 @@ P03-T001 scoped PASS：4d4863c Core 49017518796、Native 49017518798；bc61610 C
 ## 2026-12-13 P03/P04 接續
 
 99/115（86.09%），P03 12/13，P04 9/11；P03-T001 scoped PASS（49017518796/49017518798/49017542665/49017542640）。d5286a9 新增 source host kit install-user candidate：Codex ~/.agents/skills、Claude Code ~/.claude/skills，明確 home、互動同意、create-only、拒絕覆寫；5ac864a 新增隔離測試。待 CI、現行宿主文件與實際 discovery 驗證；不是 npm 內建安裝器，未完成 remove/update/MCP。P03-T002/P04-T002/T003 保持開啟。原 P09 不變，無正式發布。
+
+## 2026-12-13 P03/P04 installed CLI evidence
+
+cf4b58e: installed hosts list/add/update/remove and MCP advisory transport, all five workflows SUCCESS (49063255689, 49063255415, 49063255295, 49063255290, 49063255373). Added native executable lifecycle smoke in isolated home, npm PATH hosts list, native MCP stdio smoke and tarball artifact retention. New exact commit CI pending. Older payload update deliberately refuses modification until trusted migration implemented. No actual host discovery or account claim; original P09 retained. Progress 99/115 until remaining acceptance.
