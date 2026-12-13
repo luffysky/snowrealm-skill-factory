@@ -27,6 +27,10 @@ class MarketDraftTests(unittest.TestCase):
                 self.assertEqual(m['scope_sha256'],p['scope_sha256'])
                 self.assertEqual(len(m['files']),5)
                 self.assertEqual(m['status'],'UNTESTED')
+                instructions = z.read('SKILL.md').decode('utf-8')
+                self.assertIn('plain-text examples', instructions)
+                self.assertIn('no radio buttons, selection widgets or default answer', instructions)
+                self.assertIn('An unknown answer does not select a market', instructions)
             self.assertIn('S04-T006',r['checklist'])
 
     def test_persisted_product_ledger_and_resume(self):
@@ -36,7 +40,7 @@ class MarketDraftTests(unittest.TestCase):
             r=generate(work,output,expected_scope=p['scope_sha256'],confirm=lambda _:True)
             resumed=resume_preview(work,output)
             self.assertEqual(resumed['scope_sha256'],p['scope_sha256'])
-            self.assertEqual(resumed['version'],'0.1.0')
+            self.assertEqual(resumed['version'],'0.1.1')
             self.assertEqual(len(resumed['pending_tasks']),6)
             self.assertEqual(resumed['handover'],'BLOCKED_PAID_ENTITLEMENT')
             self.assertFalse(resumed['production_authorized'])
@@ -86,4 +90,4 @@ class MarketDraftTests(unittest.TestCase):
             self.assertFalse(scope_approved(restored))
             self.assertEqual([x['id'] for x in restored['tasks']],[x['id'] for x in service._read(service.store.directory('market-intelligence-pro'))['tasks']])
             self.assertTrue(all(x['status'] in ('TODO','REVIEW') for x in restored['tasks']))
-            self.assertEqual(verify_artifacts(service,'market-restored','0.1.0')['manifest_sha256'],result['verification']['manifest_sha256'])
+            self.assertEqual(verify_artifacts(service,'market-restored','0.1.1')['manifest_sha256'],result['verification']['manifest_sha256'])
