@@ -1,6 +1,7 @@
 """Build an unsigned development CLI on its native OS; never upload or release."""
 import argparse
 import importlib.util
+import os
 from pathlib import Path
 import platform
 import subprocess
@@ -31,7 +32,8 @@ def build(output):
     output = Path(output).resolve()
     args = command(output)
     output.mkdir(parents=True, exist_ok=False)
-    subprocess.run(args, cwd=ROOT, check=True)
+    env = dict(os.environ, PYTHONHASHSEED='0', SOURCE_DATE_EPOCH=os.environ.get('SOURCE_DATE_EPOCH','1700000000'))
+    subprocess.run(args, cwd=ROOT, check=True, env=env)
     binary = output / 'dist' / ('srf.exe' if platform.system() == 'Windows' else 'srf')
     if not binary.is_file():
         raise RuntimeError('expected executable missing')

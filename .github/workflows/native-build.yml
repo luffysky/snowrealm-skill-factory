@@ -28,6 +28,33 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install . -r packaging/requirements-build.txt
       - run: python packaging/build_native.py --output native-output
+      - name: Independent native rebuild and exact byte comparison
+        shell: python
+        run: |
+          import hashlib, json, os, pathlib, shutil, subprocess, sys, tempfile
+          name = 'srf.exe' if os.name == 'nt' else 'srf'
+          binary = pathlib.Path('native-output/dist') / name
+          first = hashlib.sha256(binary.read_bytes()).hexdigest()
+          # Fresh work/spec/dist directories; same checked-out source and dependency environment.
+          with tempfile.TemporaryDirectory() as tmp:
+              output = pathlib.Path(tmp) / 'second-build'
+              subprocess.run([sys.executable, 'packaging/build_native.py', '--output', str(output)], check=True)
+              second = hashlib.sha256((output/'dist'/name).read_bytes()).hexdigest()
+          report = {'first_sha256':first,'second_sha256':second,'identical':first==second,
+                    'scope':'same runner, independent PyInstaller invocations'}
+          pathlib.Path('native-rebuild.json').write_text(json.dumps(report,indent=2))
+          print(json.dumps(report))
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: srf-rebuild-evidence-${{ matrix.os }}
+          path: native-rebuild.json
+          if-no-files-found: warn
+      - name: Enforce native rebuild equality
+        shell: python
+        run: |
+          import json, pathlib
+          assert json.loads(pathlib.Path('native-rebuild.json').read_text())['identical'], 'native rebuild differs; inspect evidence before claiming reproducibility'
       - run: python packaging/build_sbom.py build-sbom.json
       - name: Smoke test bundled CLI
         shell: python

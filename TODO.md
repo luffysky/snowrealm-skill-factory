@@ -459,3 +459,7 @@ Confirmed d119659 core 49085426510 and native 49085426455 SUCCESS: same-input de
 ## P08 optional GitHub draft preparation
 
 Added offline verified GitHub draft/prerelease plan, explicit repository and exact commit binding, archive SHA-256, regression tests and owner instructions. No remote mutation, tag or public release. Actual remote draft upload/readback not yet exercised; build-environment SBOM is not full binary SBOM. P08-T006/T008 remain open pending scoped acceptance. P09 unchanged.
+
+## P08 independent native rebuild gate
+
+Added fresh second PyInstaller invocation on each OS, fixed hash seed and default SOURCE_DATE_EPOCH, SHA-256 comparison with retained evidence and fail-closed equality gate. Same runner/dependencies only; not independent-machine reproducibility. New CI pending; no PASS claimed. 102/115 unchanged.
