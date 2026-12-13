@@ -443,3 +443,7 @@ Shared workspace CI 49065730347 and 49065730371 SUCCESS. Added installed CLI mcp
 ## P08 multi-platform candidate
 
 E5faf57 core 49068917737 and native 49068917740 SUCCESS. Added same-run three-OS npm candidate aggregation with strict archive allowlist, platform/metadata/hash validation, no extraction, offline aggregate install smoke and private artifact. Pending exact new CI. Binary rebuild reproducibility, SBOM and approved release flow not yet certified. No registry publication.
+
+## P08 deterministic asset inventory
+
+493156c native 49070026665 and core 49070026689 SUCCESS. Added deterministic outer development ZIP with exact commit/version, asset SHA-256 and byte counts, strict filenames, no overwrite, readback verification, regression tests and same-input CI byte comparison. This verifies packaging of fixed inputs, not reproducibility of independently rebuilt native executables. SBOM and optional approved GitHub release integration remain open. No public release. New CI pending; fixed checklist count remains 99/115.

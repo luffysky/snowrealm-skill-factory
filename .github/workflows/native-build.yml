@@ -6,6 +6,7 @@ on:
       - '.github/workflows/native-build.yml'
       - 'packaging/build_native.py'
       - 'packaging/build_npm_bridge.py'
+      - 'packaging/release_assets.py'
       - 'packaging/requirements-build.txt'
       - 'pyproject.toml'
       - 'src/snowrealm_factory/**'
@@ -128,6 +129,22 @@ jobs:
           npm install ../aggregate-tarballs/*.tgz --offline --ignore-scripts --no-audit --no-fund
           npm exec --offline -- srf --workspace "$PWD/workspace" entitlements > result.json
           node -e "if(require('./result.json').edition!=='community')process.exit(1)"
+      - name: Generate deterministic development asset inventory
+        shell: bash
+        run: |
+          set -euo pipefail
+          python packaging/release_assets.py aggregate-tarballs release-a.zip --commit "$GITHUB_SHA"
+          python packaging/release_assets.py aggregate-tarballs release-b.zip --commit "$GITHUB_SHA"
+          cmp release-a.zip release-b.zip
+          sha256sum release-a.zip > release-a.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: srf-development-release-inventory
+          path: |
+            release-a.zip
+            release-a.sha256
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
           name: srf-multiplatform-development
