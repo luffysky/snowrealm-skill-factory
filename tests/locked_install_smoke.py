@@ -67,4 +67,7 @@ with tempfile.TemporaryDirectory(prefix='srf-lock-qa-') as tmp:
     assert diagnostic['search_complete'] is False
     runtime=run([p,'-m','unittest','discover','-s',ROOT/'tests','-p','test_python_runtime.py','-v'],root)
     print(runtime.stderr)
+    delivery=run([p,ROOT/'tests/p09_delivered_install_smoke.py'],root)
+    print(delivery.stdout)
+    assert 'DELIVERED_OFFLINE_WHEEL_RECOVERY_PASS' in delivery.stdout
     print('LOCKED_INSTALL_PASS '+sys.platform+' '+sys.version.split()[0])

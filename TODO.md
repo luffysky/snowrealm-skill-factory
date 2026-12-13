@@ -491,3 +491,7 @@ Exact source 31cb2b80: locked installation 49090406085 all nine jobs SUCCESS (Li
 ## P09 delivered installation workflow recovery
 
 Exact 4e092c2 core 49090599789 SUCCESS; prior 31cb2b80 core 49090406047 SUCCESS. Locked-runtime 49090598701 FAILED before any jobs were created; the service did not expose a specific validation annotation through the available read endpoints. Restored previously passing locked-runtime workflow verbatim and separated delivered ZIP acceptance into its own nine-job matrix. This isolates the new test without removing any previous test scope. New CI pending. T001/T002 remain open; 104/115 unchanged.
+
+## P09 matrix execution recovery
+
+2ca9e1f core 49090948999 and all nine locked install jobs 49090948976 SUCCESS. Separate delivery workflow 49090946855 again failed before job creation, no test result; exact service validation cause unavailable. Removed only the nonstarting duplicate workflow and invoked the complete delivered-install smoke from the existing known-good locked-install Python entry, inside its isolated installed interpreter. Existing workflow definition unchanged, no tests removed. New CI required. Synthetic five-edition tests are not production license issuance; real low-capability host acceptance remains open. 104/115 unchanged.
