@@ -8,6 +8,7 @@ on:
       - 'packaging/build_npm_bridge.py'
       - 'packaging/release_assets.py'
       - 'packaging/build_sbom.py'
+      - 'packaging/native_contents.py'
       - 'packaging/requirements-build.txt'
       - 'pyproject.toml'
       - 'src/snowrealm_factory/**'
@@ -56,6 +57,12 @@ jobs:
           import json, pathlib
           assert json.loads(pathlib.Path('native-rebuild.json').read_text())['identical'], 'native rebuild differs; inspect evidence before claiming reproducibility'
       - run: python packaging/build_sbom.py build-sbom.json
+      - name: Inspect actual embedded native archive
+        shell: python
+        run: |
+          import os, subprocess, sys
+          binary='native-output/dist/srf.exe' if os.name=='nt' else 'native-output/dist/srf'
+          subprocess.run([sys.executable,'packaging/native_contents.py',binary,'native-contents.json'],check=True)
       - name: Smoke test bundled CLI
         shell: python
         run: |
@@ -124,6 +131,7 @@ jobs:
             native-output/dist/
             npm-tarballs/*.tgz
             build-sbom.json
+            native-contents.json
           if-no-files-found: error
           retention-days: 7
 
@@ -166,6 +174,7 @@ jobs:
           for candidate in candidates/srf-development-*; do
             test -f "$candidate/build-sbom.json"
             cp "$candidate/build-sbom.json" "aggregate-tarballs/$(basename "$candidate")-sbom.json"
+            cp "$candidate/native-contents.json" "aggregate-tarballs/$(basename "$candidate")-native-contents.json"
           done
           python packaging/release_assets.py aggregate-tarballs release-a.zip --commit "$GITHUB_SHA"
           python packaging/release_assets.py aggregate-tarballs release-b.zip --commit "$GITHUB_SHA"

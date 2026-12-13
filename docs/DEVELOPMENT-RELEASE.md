@@ -9,3 +9,5 @@ python packaging/github_draft_plan.py candidate.zip --commit FULL_COMMIT_SHA --r
 ```
 
 The command prints a structured plan only. It verifies the archive against the commit and generates an explicit draft/prerelease command. It does not contact GitHub, sign anything or authorize publication. Review the artifact hash and exact target before using the plan. Never upload customer data or private paid assets. Actual draft creation, remote asset readback, commercial signing, release approval and public distribution are separate gates. The existing product-level local release security gates remain unchanged.
+
+Native contents inventory additionally records actual PyInstaller CArchive entry hashes and embedded PYZ module names, bound to the executable hash. It does not cover external OS dependencies or certify vulnerabilities.
