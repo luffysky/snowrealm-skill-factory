@@ -299,6 +299,8 @@ Added a rule that AI-inferred conveniences stay hypotheses until confirmed, plus
   - [x] Codex 隔離專案實際安裝與 app-server 發現，核對安裝前後及 SKILL.md 完整性。
   - [ ] 三宿主真實帳戶下的啟用、固定提示輸出及跨宿主移轉。
 - [ ] P09-T006 各版本合法授權、拒絕偽造及功能隔離
+  - [x] 五版授權工程複驗：18 項回歸；驗收助手以臨時測試簽發者驗五份 ZIP、25 組版級上限及五次竄改拒絕。
+  - [ ] Owner 持有的正式簽發者、正式授權及商用權利驗收。
 - [ ] P09-T007 Factory 生成 Market Intelligence Pro
 - [ ] P09-T008 生成商品專屬待辦、證據及接續驗收
 - [ ] P09-T009 首款商品真實 A/B、競品對照及獨立審查

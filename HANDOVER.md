@@ -1,4 +1,8 @@
 
+## P09 five-edition issuer acceptance replay
+
+On `221e9c42`, 18 issuer and edition regressions passed. The Owner-local acceptance helper passed with an isolated disposable QA issuer across five DEVELOPMENT ZIPs, 25 ceiling combinations and five tamper rejections. Official issuer custody, commercial rights and the remaining formal negative and update/export checks stay open. T006 and legitimately entitled T008 transfer are pending. Global completion stays 106/115.
+
 ## P09 Codex project installation replay
 
 On source `a77870e`, Codex CLI 0.172.0-alpha.2 discovered the installed Factory skill through actual app-server skills/list in an isolated Git project. The entry was absent before installation and matched the repository after installation (SHA-256 ab42be0a45be422cf841b5634fe2732c1d9b141e54bc7cf6501e57c4d901a242). Local transport replay stopped before execution at the loopback-only namespace preflight because ip -j link failed. No model inference or Owner-account activation was verified. Claude and WorkBuddy live sessions remain open. Global completion stays 106/115.
