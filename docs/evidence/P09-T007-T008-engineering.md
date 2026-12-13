@@ -50,3 +50,5 @@ Pasted the emitted handover into a separate Temporary Chat and requested that th
 ### Version-bound activation and rollback
 
 2026-12-13. In a copy of the Owner-approved workspace, materialized v0.1.1, confirmed a changed candidate ZIP left the active v0.1.0 evidence byte-for-byte intact, activated the exact Factory ZIP, and reopened v0.1.1 with the same six pending tasks. TODO.md and tasks.json were unchanged byte-for-byte. Resume refused the old archive while v0.1.1 was active. Reactivating the original v0.1.0 archive restored the original resume result. Added a regression for activation, archive rejection and rollback. Formally entitled cross-host handover remains open.
+
+Core regression [49109831565](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/49109831565) on `4b92539`, job 151066781675, passed. The log reports 658 tests and `test_activate_and_restore_version_bound_resume_record` individually OK.

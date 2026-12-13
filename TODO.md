@@ -293,6 +293,8 @@ Added a rule that AI-inferred conveniences stay hypotheses until confirmed, plus
 - [x] P09-T002 Windows、macOS、Linux 驗收；九組 locked CLI 與交付 ZIP 離線安裝及復原全通過，GitHub Actions 驗證 macOS（Owner 無 Mac）；實體/GUI/新手體驗不在本項 PASS 聲明範圍，native executable build/CLI smoke 三平台均通過
 - [x] P09-T003 GUI、CLI、AI Native、設定檔一致性
 - [ ] P09-T004 無 GitHub 及低能力宿主完整可行路徑
+  - [x] 工程回歸 38/38：無 GitHub／工具降級、純文字交付、獨立程序 ZIP 離線續接、權限拒絕與回滾。
+  - [ ] 真實無工具 AI、實際斷網模型及不同真實宿主的純文字續接。
 - [ ] P09-T005 真實 GPT/Codex、Claude、WorkBuddy 交接
 - [ ] P09-T006 各版本合法授權、拒絕偽造及功能隔離
 - [ ] P09-T007 Factory 生成 Market Intelligence Pro

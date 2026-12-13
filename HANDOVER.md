@@ -1,4 +1,8 @@
 
+## P09 low-capability engineering replay
+
+38 targeted onboarding, host setup, delivery and transfer tests passed locally. The real no-tools AI, disconnected model and second-host text handover still require a suitable host. Core regression [49109831565](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/49109831565) on `4b92539` passed with 658 tests including draft activation and rollback. P09 remains 3/12 and global completion 106/115.
+
 ## P09 Market product revision smoke
 
 Materialized and exported Market Intelligence Pro v0.1.1 in an isolated copy of the Owner-approved v0.1.0 workspace. Both versions verified, the old resume record still opened with six pending tasks, and changed proposal digests and duplicate writes were refused. The v0.1.1 archive matched the CI draft bytes. Continue with version-bound evidence and task ledger activation and legitimately entitled cross-host handover. Global completion remains 106/115.
