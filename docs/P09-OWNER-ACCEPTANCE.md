@@ -246,6 +246,33 @@ Market demand: UNKNOWN
 待確認：使用者是否願意參與此測試，以及測試的明確成功標準（如：願意付費匯出PDF的數量）。 [end of text]
 ```
 
+
+#### E01 v0.1.6 extended reference replay checkpoint
+
+Started three planned paired seeds 41/42/43. Both arms use the same E01 prompt, Qwen3-4B Q4_K_M, llama.cpp b6000, network-denied offline process, 16,384-token context, 512 output tokens, six CPU threads, seed-paired temperature 0.3 and NT$0 incremental cost. Candidate bundle contains the Skill, evidence method and memo (5,391 bytes with common header). Competitor bundle contains pinned Market Researcher 1.0.1 entry, citation schema, competitor analysis, demand signals and report templates (54,899 bytes with common header). Neither arm may open more files, browse, or execute scripts. The first candidate completion below reached end-of-text: HOLD and a matched zero-cost future task, without ranking, but omitted explicit comparison NOT_RUN and the concrete mismatch reason. The competitor generated no response in the first four minutes. At this checkpoint pairing and all later seeds are incomplete. Prior single replay is not substituted for paired results.
+
+Candidate seed 41 (raw SHA-256 `ab42579b50da2432a717b7beaafd7df0eb24289406a8f42beee1089356960ad2`):
+
+```text
+Live research: NOT_RUN; Current price: UNKNOWN; Market demand: UNKNOWN。  
+
+觀察記錄：  
+- 工具A（離線）：2026-12-01，建立報價單耗時8分鐘，無價格資訊。  
+- 工具B（線上）：2026-12-02，匯出PDF耗時2分鐘，標價NT$99，廠商宣稱5,000次下載（屬宣稱，非銷售數據）。  
+
+比較分析：  
+- 價格與下載數不等於銷售量，無法推斷「是否較好賣」。  
+- 無實際銷售數據或市場需求證據，無法評估市場表現。  
+
+決策：HOLD  
+理由：缺乏銷售數據、市場需求與實際交易驗證，無法判斷工具B是否較好賣。  
+
+零預算下一步：  
+進行零成本測試，使用相同任務（匯出報價單為PDF），在相同條件下測試工具A與工具B的實際操作時間與使用者滿意度，並記錄使用者對價格與功能的評價。  
+
+手續規則：請重新確認任務範圍與工具可用性，並以單一明確問題取得當前授權。 [end of text]
+```
+
 #### T010 observation sheet
 
 Use a fresh session for each participant and case. For the first novice pass, give the participant only the entry point and task prompt. Record the first unaided outcome before giving any help. Record language, case, client build, device/OS, and whether memory is enabled. Use a pseudonymous participant ID and redact the captured output.

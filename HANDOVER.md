@@ -1,4 +1,8 @@
 
+## P09 T009 extended-reference checkpoint
+
+Core regression 49153087881 passed for v0.1.6. The first E01 candidate response in the new reference-loaded paired run is saved in the acceptance runbook. Comparison NOT_RUN and the concrete rationale were absent, so it is not a rubric pass. The large competitor prompt had no response after four minutes at checkpoint. No full pair or independent signoff; global remains 107/115.
+
 ## P09 v0.1.6 candidate mismatch-reason replay
 
 v0.1.6 requires naming mismatched conditions and checking reference availability. 22 engineering checks passed. One complete-document E01 replay on disconnected 4B named the mismatch, returned NOT_RUN and HOLD, and kept the zero budget. Entry-only output still omitted the concrete mismatch and reference disclosure. Raw outputs preserved in the acceptance runbook. Repeated matched competitor trials and independent review remain open; progress stays 107/115.
