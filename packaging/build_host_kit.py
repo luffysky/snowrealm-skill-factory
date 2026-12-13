@@ -280,13 +280,42 @@ def install_project(host,project,*,confirm,root=ROOT,user_scope=False):
             'installation_status':'FILES_PLACED','trigger_status':'NOT_RUN','release_authorized':False}
 
 
+def user_status(host, home, *, root=ROOT):
+    """Inspect only the managed user skill directory; never follow symlinks."""
+    folders={'codex':'.agents','claude-code':'.claude'}
+    if host not in folders: raise ValueError('unsupported user scope')
+    path=Path(home)
+    for part in (folders[host],'skills',NAME):
+        if path.is_symlink() or not path.is_dir():
+            return {'host':host,'status':'CONFLICT' if path.exists() or path.is_symlink() else 'ABSENT'}
+        path=path/part
+    result={'host':host,'destination':str(path),'host_acceptance':'NOT_RUN'}
+    if path.is_symlink(): return {**result,'status':'CONFLICT'}
+    if not path.exists(): return {**result,'status':'ABSENT'}
+    if not path.is_dir(): return {**result,'status':'CONFLICT'}
+    expected=_native_payload(host,Path(root))
+    actual={}
+    for item in path.rglob('*'):
+        if item.is_symlink(): return {**result,'status':'CONFLICT'}
+        if item.is_file():
+            name=item.relative_to(path).as_posix()
+            if name not in expected or item.stat().st_size!=len(expected[name]):
+                return {**result,'status':'CONFLICT'}
+            actual[name]=item.read_bytes()
+        elif not item.is_dir(): return {**result,'status':'CONFLICT'}
+    return {**result,'status':'CURRENT' if actual==expected else 'CONFLICT'}
+
+
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('host', choices=sorted(HOSTS))
     p.add_argument('output', type=Path)
-    p.add_argument('--mode', choices=['files', 'text','native','install-project','install-user','stage-upload','portable-upload'], default='files')
+    p.add_argument('--mode', choices=['files', 'text','native','install-project','install-user','user-status','stage-upload','portable-upload'], default='files')
     args = p.parse_args()
-    if args.mode in ('install-project','install-user','stage-upload'):
+    if args.mode=='user-status':
+        if args.output.resolve()!=Path.home().resolve(): raise ValueError('select current user home')
+        result=user_status(args.host,args.output)
+    elif args.mode in ('install-project','install-user','stage-upload'):
         def consent(proposal):
             if not sys.stdin.isatty(): return False
             print(json.dumps(proposal,ensure_ascii=False,indent=2),file=sys.stderr)
