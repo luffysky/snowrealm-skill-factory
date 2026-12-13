@@ -1,4 +1,8 @@
 
+## P09 Market product revision smoke
+
+Materialized and exported Market Intelligence Pro v0.1.1 in an isolated copy of the Owner-approved v0.1.0 workspace. Both versions verified, the old resume record still opened with six pending tasks, and changed proposal digests and duplicate writes were refused. The v0.1.1 archive matched the CI draft bytes. Continue with version-bound evidence and task ledger activation and legitimately entitled cross-host handover. Global completion remains 106/115.
+
 ## P09 Market Intelligence Pro Owner-approved development draft
 
 The Owner approved the exact proposed scope on 2026-12-13. Factory generated the v0.1.0 development draft from that scope and verified a local reopen with all six product tasks pending. The draft and workspace checkpoint were delivered privately. Continue with hosted behavioral acceptance, a product-specific version update and legitimately entitled cross-host handover. Global completion remains 106/115.
