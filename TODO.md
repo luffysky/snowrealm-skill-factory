@@ -16,7 +16,7 @@ Core acceptance batch 3: [347 Python + 12 browser checks, wheel and manual host 
 
 ## 最新工程進度總覽（每輪依固定 ID 重新計算）
 
-**99/115（86.09%）**。P08 8/10，P09 1/12；2026-12-12 套件工程回歸原 Phase，另重開七項；依本日套件化補充重新開啟 T001/T002/T011，原 107/115 為歷史證據範圍；固定 115 個 Task ID 不變。最新整輪驗收證據：[P09 2026-12-10 closeout](docs/evidence/P09-20261210-round.md)。精確 `main` commit `40963e0` 的 Core regression [48270420963](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270420963)、locked runtime 六組 [48270421108](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421108)、三平台 native CLI [48270421068](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421068)、Gemini discovery QA [48270421139](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421139)、Codex discovery QA [48270421225](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421225) 均成功。本機完整 regression 636 passed / 5 skipped；公開樹掃描、compileall、菜鳥/專業 CLI 路徑及離線研究降級通過。Community/Creator/Professional 三版當前建置均為 `v0.2 DEVELOPMENT`，不得販售或稱為正式包。真實 AI host/私人帳號、正式金鑰、合法商用權利、獨立評審、真實商品、手機與多語真人驗收及最終發行批准仍留 P09。歷史 P08/P09 證據：[P08 lifecycle](docs/evidence/P08-lifecycle-closeout.md)、[P09 engineering acceptance](docs/evidence/P09-engineering-acceptance.md)。
+**102/115（88.70%）**。P08 8/10，P09 1/12；2026-12-12 套件工程回歸原 Phase，另重開七項；依本日套件化補充重新開啟 T001/T002/T011，原 107/115 為歷史證據範圍；固定 115 個 Task ID 不變。最新整輪驗收證據：[P09 2026-12-10 closeout](docs/evidence/P09-20261210-round.md)。精確 `main` commit `40963e0` 的 Core regression [48270420963](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270420963)、locked runtime 六組 [48270421108](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421108)、三平台 native CLI [48270421068](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421068)、Gemini discovery QA [48270421139](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421139)、Codex discovery QA [48270421225](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/48270421225) 均成功。本機完整 regression 636 passed / 5 skipped；公開樹掃描、compileall、菜鳥/專業 CLI 路徑及離線研究降級通過。Community/Creator/Professional 三版當前建置均為 `v0.2 DEVELOPMENT`，不得販售或稱為正式包。真實 AI host/私人帳號、正式金鑰、合法商用權利、獨立評審、真實商品、手機與多語真人驗收及最終發行批准仍留 P09。歷史 P08/P09 證據：[P08 lifecycle](docs/evidence/P08-lifecycle-closeout.md)、[P09 engineering acceptance](docs/evidence/P09-engineering-acceptance.md)。
 
 ## 2026-12-10 P09 一輪工程驗收
 
@@ -37,8 +37,8 @@ Market Intelligence Pro 的首次公開來源掃描保存在 [P09 market scan](d
 | P00 | 通用啟動 | 10/10 | 100.00% |
 | P01 | 共用核心 | 14/14 | 100.00% |
 | P02 | 跨 AI 交接 | 11/11 | 100.00% |
-| P03 | 多介面 | 12/13 | 92.31% |
-| P04 | 宿主適配 | 9/11 | 81.82% |
+| P03 | 多介面 | 13/13 | 100.00% |
+| P04 | 宿主適配 | 11/11 | 100.00% |
 | P05 | 商機探索 | 11/11 | 100.00% |
 | P06 | 商品生產 | 11/11 | 100.00% |
 | P07 | 品質實驗室 | 12/12 | 100.00% |
@@ -138,7 +138,7 @@ P03 second interface batch: [Native forms, independent sessions, bounded JSON/YA
 ## P03 | Multi-Interface
 
 - [x] P03-T001 CLI 套件及 srf／snowrealm-skill-fac 入口
-- [ ] P03-T002 setup、doctor、env、config、init、list、status、next
+- [x] P03-T002 setup、doctor、env、config、init、list、status、next
 - [x] P03-T003 discover、create、pause、resume、checkpoint、handover、export、import
 - [x] P03-T004 validate、test、audit、adapt、build、release、report
 - [x] P03-T005 本地 GUI 工作台、環境設定、任務總覽；選用 HTML 的手機 responsive 工程測試；Owner 設備操作集中 P09-T003/T010
@@ -162,8 +162,8 @@ P04 second host batch: [engineering and real Codex discovery evidence](docs/evid
 P04 third and final engineering batch supersedes the prior first/second batch open items: [P03-P04-closeout](docs/evidence/P03-P04-closeout.md), [HOST-ACCEPTANCE](docs/HOST-ACCEPTANCE.md). T004/T005 accepted for documented standard package/editor/file adaptation, not provider upload success. WorkBuddy official OpenClaw compatibility route and standard named-folder package, ChatGPT official editor plus actual file-kit run. T011 actual available-host engineering: Codex 0.174.0 explicit skill injection, synthetic loopback response transport, actual read-only command and result, denied write; Gemini 0.71.0 actual discovery, ChatGPT actual file-mode script. All 15 per-host reproduction paths and limitations recorded; other native provider accounts not accessible/tested. Real authenticated model inference, provider scanning/upload/enable, actual device tests are NOT_RUN in P09-T004/T005/T010. No full provider compatibility claim. 544 Python, 16 Chromium, six installed environments for preceding program candidate, 197-file gate zero findings. No new Phase or ID.
 
 - [x] P04-T001 共用 Skill 規格及能力需求
-- [ ] P04-T002 Codex 適配
-- [ ] P04-T003 Claude Code／Claude 適配
+- [x] P04-T002 Codex 適配
+- [x] P04-T003 Claude Code／Claude 適配
 - [x] P04-T004 WorkBuddy 適配
 - [x] P04-T005 ChatGPT 原生及檔案模式
 - [x] P04-T006 Cursor、Gemini CLI、OpenCode、CodeBuddy 適配
@@ -447,3 +447,7 @@ E5faf57 core 49068917737 and native 49068917740 SUCCESS. Added same-run three-OS
 ## P08 deterministic asset inventory
 
 493156c native 49070026665 and core 49070026689 SUCCESS. Added deterministic outer development ZIP with exact commit/version, asset SHA-256 and byte counts, strict filenames, no overwrite, readback verification, regression tests and same-input CI byte comparison. This verifies packaging of fixed inputs, not reproducibility of independently rebuilt native executables. SBOM and optional approved GitHub release integration remain open. No public release. New CI pending; fixed checklist count remains 99/115.
+
+## 2026-12-13 P03/P04 engineering closeout
+
+P03-T002/P04-T002/P04-T003 scoped PASS; P03 13/13, P04 11/11, 102/115（88.70%）. Evidence: [closeout](docs/evidence/P03-P04-engineering-closeout.md). Real host/account acceptance and original P09 gates retained. P08-T006/T008 remain open. No public release.

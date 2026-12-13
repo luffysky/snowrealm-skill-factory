@@ -1,4 +1,8 @@
 
+## 2026-12-13 P03/P04 engineering closeout
+
+P03-T002/P04-T002/P04-T003 scoped PASS; P03 13/13, P04 11/11, 102/115（88.70%）. Evidence: [closeout](docs/evidence/P03-P04-engineering-closeout.md). Real host/account acceptance and original P09 gates retained. P08-T006/T008 remain open. No public release.
+
 ## P08 deterministic asset inventory
 
 493156c native 49070026665 and core 49070026689 SUCCESS. Added deterministic outer development ZIP with exact commit/version, asset SHA-256 and byte counts, strict filenames, no overwrite, readback verification, regression tests and same-input CI byte comparison. This verifies packaging of fixed inputs, not reproducibility of independently rebuilt native executables. SBOM and optional approved GitHub release integration remain open. No public release. New CI pending; fixed checklist count remains 99/115.
