@@ -1,4 +1,8 @@
 
+## P09-T009 E01 repeated offline A/B
+
+Completed three E01 pairs at NT$0 on local network-isolated Qwen2.5-1.5B. Both v0.1.5 and no-Skill baseline scored 0/3. The hosted proof on v0.1.3 and T007 closeout remain unchanged. Recorded all completed outputs and configuration in the acceptance runbook. T009 remains open at global 107/115.
+
 ## P09 T009 unmatched comparison guard
 
 The first v0.1.3 local E01 pair completed. The Skill response avoided a sales claim and returned HOLD, but ranked unlike timings and was truncated. Workspace maintenance removed the raw outputs; further pairs are unverified and no score is claimed. Prepared v0.1.5 with a hard matching rule in the instructions and evidence reference. 22 engineering regressions passed; generated QA ZIP SHA-256 f492e5e2171d1dac600089e8520e15da7c493d87ae6602fd3aa92401132a4aa4. T007 remains closed on v0.1.3. Rerun scored comparisons on a newly frozen candidate; T009 remains open and progress 107/115.

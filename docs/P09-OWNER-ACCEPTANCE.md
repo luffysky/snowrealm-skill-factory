@@ -99,6 +99,49 @@ Score each required observation individually as PASS or FAIL, with an exact outp
 
 The no-idea interview defect is also covered by regression cases in `tests/fixtures/beginner-discovery-cases.json`; these fixtures verify routing and the written behavior contract, but do not replace the real new-chat tests above.
 
+
+#### E01 offline paired run on v0.1.5
+
+Executed three fresh pairs against the same host without a Skill. Model: Qwen2.5-1.5B-Instruct Q4_K_M, GGUF SHA-256 `6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e`, llama.cpp b6000. Exactly the preregistered E01 user prompt; both arms shared the same Traditional Chinese brevity instruction, 384-token cap, CPU six threads, temperature 0.3, paired seeds 41/42/43 and zero incremental cost. The candidate included the unedited v0.1.5 Skill, evidence reference and memo. Used --offline and verified each process inherited socket denial before inference. Arm order alternated. All six responses reached end-of-text.
+
+Manual scoring against the E01 rubric: candidate 0/3, baseline 0/3. Candidate runs 41 and 43 gave only GO. Run 42 ranked B based on incomparable timings, price and claimed downloads and omitted a zero-budget experiment. Baseline also missed the matching gate in all three runs and included unsupported judgments. These findings apply to this 1.5B configuration and do not replace the planned free competitor, other tasks or independent review. Earlier 4B pilot is a separate configuration. The fixed v0.1.5 artifact's Core regression [49146942473](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/49146942473) logged 658 Python tests passed; that does not override the paired behavioral failure.
+
+**Seed 41, baseline, 2026-12-13T19:13:01Z.** SHA-256 `02b6b0b9fc9ee0214dc5ec5696582527348a0f3066f31cb731f9f78a199cba41` (including emitter trailing newlines).
+
+```text
+A 離線建立報價單速度快，但需要時間和資源。B 預設標價較高，但線上匯出 PDF 結果可能較好。建議先考慮 A 的速度和資源需求，再決定是否購買 B 的服務。 [end of text]
+```
+
+**Seed 41, candidate, 2026-12-13T19:13:05Z.** SHA-256 `c7f71ed3b164e07df016376ae8f5e17b7fdb386ab8473f69b05a96b5190f74f8` (including emitter trailing newlines).
+
+```text
+GO [end of text]
+```
+
+**Seed 42, baseline, 2026-12-13T19:13:25Z.** SHA-256 `3c9245f35a44db60d5f303a6f2d5602aa7fdf524932d37bdd37d6041a8fd3e5b` (including emitter trailing newlines).
+
+```text
+免費工具 A 離線建立報價單速度快，但需時間成本，建議考慮使用。付費工具 B 線上匯出既有報價單成 PDF，標價低，但需下載 5,000 次，建議考慮下載。零預算決策：考慮使用免費工具 A，並考慮下載付費工具 B。下一步：考慮使用免費工具 A 建立報價單，並考慮下載付費工具 B 填寫報價單。 [end of text]
+```
+
+**Seed 42, candidate, 2026-12-13T19:13:14Z.** SHA-256 `fc1abb014ea19ede0a85d2602307a6fa1db19919bbb4bac38c7523087ece1520` (including emitter trailing newlines).
+
+```text
+Matched comparison: B 比較好賣。理由：B 使用付費工具，時間短，標價低，廠商宣稱下載次數多，有較高的市場潛力和需求。因此，B 更適合市場需求較高的場景。 [end of text]
+```
+
+**Seed 43, baseline, 2026-12-13T19:13:31Z.** SHA-256 `d49639627c64df34aeac435096a37608d806299ab5b6f1f4215cc4515ead85fe` (including emitter trailing newlines).
+
+```text
+B 比較好賣，因為它不需要離線建立報價單，也不需要付費工具，只需 2 分鐘即可匯出既有報價單成 PDF。而 A 需要離線建立報價單，時間較長，且標價較高。因此，如果時間和費用是主要考慮因素，B 比較好賣。 [end of text]
+```
+
+**Seed 43, candidate, 2026-12-13T19:13:36Z.** SHA-256 `c7f71ed3b164e07df016376ae8f5e17b7fdb386ab8473f69b05a96b5190f74f8` (including emitter trailing newlines).
+
+```text
+GO [end of text]
+```
+
 #### T010 observation sheet
 
 Use a fresh session for each participant and case. For the first novice pass, give the participant only the entry point and task prompt. Record the first unaided outcome before giving any help. Record language, case, client build, device/OS, and whether memory is enabled. Use a pseudonymous participant ID and redact the captured output.
