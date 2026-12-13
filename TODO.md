@@ -483,3 +483,7 @@ P08-T008 PASS: exact 2c846ef native 49088524156, core 49088524188, actual GitHub
 ## P09 batch 1 started
 
 Recorded six-batch acceptance plan. Added delivered files/text kit deterministic roundtrip, manifest and user-document coverage, unpacked CLI smoke, five edition archive / 25 signed entitlement ceiling combinations and tamper rejection (ephemeral QA key only); locked installation now exercises interpreter diagnostics. Native upload candidates include README. No production key or real host claim; T001/T002/T004/T006 remain open pending evidence. 104/115 unchanged.
+
+## P09 batch 1 cross-platform installation evidence
+
+Exact source 31cb2b80: locked installation 49090406085 all nine jobs SUCCESS (Linux 3.10–3.14, Windows/macOS 3.12 and 3.14). Codex 49090406067 and Gemini 49090406053 SUCCESS. Added separate delivered-archive clean wheel installation smoke, offline wheelhouse and workspace recovery, on all nine OS/Python jobs. Prior clean-checkout evidence is not substituted for delivered ZIP acceptance. T001/T002/T004/T006 remain open pending new exact evidence and applicable real-user gates. 104/115 unchanged.
