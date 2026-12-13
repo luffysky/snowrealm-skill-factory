@@ -519,3 +519,14 @@ Preview regression 49093877420 SUCCESS on 020437c. Added original agent-authored
 ## P09 product ledger and evidence continuation
 
 0b78f12 Core regression 49094132800 SUCCESS: actual Community draft production and scope refusal tests. Added persistent product tasks.json/TODO.md views of Factory planning, scope/version/manifest/archive/task hashes, read-only continuation verification, pending task recovery and tampered archive refusal. Paid handover explicitly remains BLOCKED_PAID_ENTITLEMENT without legitimate license. No behavioral or independent review PASS inferred. New CI pending; 106/115 unchanged.
+
+### P09-T007/T008 scoped acceptance checklist (not additional global Task IDs)
+
+- [x] T007 engineering: Factory intake/review and exact scope preview.
+- [x] T007 engineering: Community approved test draft, five files, manifest and ZIP export.
+- [ ] T007 actual owner-approved persistent product and real research/behavioral acceptance.
+- [x] T008 engineering: product-specific TODO and tasks.json, version-bound evidence and local resume.
+- [x] T008 engineering: altered archive and unauthorized paid handover rejected.
+- [ ] T008 actual product revision/update, entitled cross-host handover and restore.
+
+Evidence: [P09-T007/T008 scoped results](docs/evidence/P09-T007-T008-engineering.md), exact 7133f28. Global completion stays 106/115; T004/T006 deferred, not waived.

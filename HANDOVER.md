@@ -1,4 +1,8 @@
 
+## P09 batch 2 engineering evidence and retained candidate
+
+7133f28 core 49095954353 SUCCESS; job log verified 656 executed tests and all three named Market tests ok. Updated TODO with completed child checks immediately. Added candidate evidence retention path through existing test entry, preserving draft ZIP and ledger/evidence as explicitly QA-only CI artifacts; no owner approval or commercial release. T007/T008 full gates retained; 106/115 unchanged.
+
 ## P09 product ledger and evidence continuation
 
 0b78f12 Core regression 49094132800 SUCCESS: actual Community draft production and scope refusal tests. Added persistent product tasks.json/TODO.md views of Factory planning, scope/version/manifest/archive/task hashes, read-only continuation verification, pending task recovery and tampered archive refusal. Paid handover explicitly remains BLOCKED_PAID_ENTITLEMENT without legitimate license. No behavioral or independent review PASS inferred. New CI pending; 106/115 unchanged.

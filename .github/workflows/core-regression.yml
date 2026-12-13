@@ -30,7 +30,7 @@ jobs:
           python -m compileall -q src tests packaging owner-tools
           python -m ruff check --target-version py310 --select E9,F63,F7,F82 src tests packaging owner-tools
       - name: Python regression
-        run: xvfb-run -a env PYTHONPATH=src python -m unittest discover -s tests -v
+        run: xvfb-run -a env PYTHONPATH=src SRF_P09_CAPTURE_DIR="$RUNNER_TEMP/srf-market-qa" python -m unittest discover -s tests -v
       - name: Optional live public HTTPS fixture probe
         run: |
           timeout 25s python -m snowrealm_factory.core_cli --workspace "$RUNNER_TEMP/srf-network-probe" doctor --network > "$RUNNER_TEMP/srf-network.json"
@@ -48,6 +48,12 @@ jobs:
           sudo ln -sf "$(python -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')" /usr/bin/chromium
       - name: Browser regression
         run: python tests/browser_smoke.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: srf-market-qa-draft
+          path: ${{ runner.temp }}/srf-market-qa
+          if-no-files-found: error
+          retention-days: 7
       - name: Archive exact tested source
         if: always()
         run: git archive --format=zip --output=/tmp/srf-tested-source.zip HEAD
