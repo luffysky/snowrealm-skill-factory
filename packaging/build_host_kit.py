@@ -90,7 +90,7 @@ def _native_payload(host,root):
         raise ValueError('native format not documented; use files or text mode')
     # For uploaded skills ship instructions and resources, without Python
     # runtime. A user may separately choose the reviewed file kit.
-    names=['SKILL.md']+['docs/'+d+'.md' for d in DOCS]
+    names=['README.md','SKILL.md']+['docs/'+d+'.md' for d in DOCS]
     if host in PROJECT_DIRS:
         names+=['pyproject.toml','packaging/requirements-runtime.lock',
                 'packaging/requirements-build-backend.lock']+['src/snowrealm_factory/'+m+'.py' for m in MODULES]
@@ -170,7 +170,7 @@ def build_portable_upload(host,output,*,root=ROOT):
     output=output.resolve()
     if output.is_relative_to(root) or not output.name.endswith('-DEVELOPMENT.zip'):
         raise ValueError('external DEVELOPMENT zip required')
-    files={name:_read(root,name) for name in ['SKILL.md']+['docs/'+d+'.md' for d in DOCS]}
+    files={name:_read(root,name) for name in ['README.md','SKILL.md']+['docs/'+d+'.md' for d in DOCS]}
     entry=files['SKILL.md'].decode('utf-8')
     if not entry.startswith('---\nname: '+NAME+'\n') or len(files['SKILL.md'])>6144:
         raise ValueError('invalid shared skill entry')

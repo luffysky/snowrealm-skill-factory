@@ -479,3 +479,7 @@ f2d5055 native 49087093649 and core 49087093731 SUCCESS; checked each native job
 ## P08 full engineering closeout
 
 P08-T008 PASS: exact 2c846ef native 49088524156, core 49088524188, actual GitHub draft roundtrip 49088771705 all SUCCESS. Checked job steps and evidence artifact 16664454949; release list empty. [Closeout](docs/evidence/P08-T008-closeout.md). P08 10/10, total 104/115（90.43%）; P09 1/12, remaining 11 tasks. No public release. Continue P09 only; do not reopen completed scope without concrete regression evidence.
+
+## P09 batch 1 started
+
+Recorded six-batch acceptance plan. Added delivered files/text kit deterministic roundtrip, manifest and user-document coverage, unpacked CLI smoke, five edition archive / 25 signed entitlement ceiling combinations and tamper rejection (ephemeral QA key only); locked installation now exercises interpreter diagnostics. Native upload candidates include README. No production key or real host claim; T001/T002/T004/T006 remain open pending evidence. 104/115 unchanged.
