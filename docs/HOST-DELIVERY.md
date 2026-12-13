@@ -70,3 +70,5 @@ With the host executable and srf installed, select the same existing absolute wo
 
 ## Conflict-safe registration review
 Codex registration now reads JSON inventory before mutation and checks exact command/arguments and workspace; identical entries are idempotent, conflicting entries are preserved. Removal requires the same explicit workspace. Claude text output cannot establish exact ownership, so unknown/nonempty inventory refuses automatic mutation and manual provider configuration is required. Provider exit alone is not acceptance; post-mutation inventory is checked. Concurrent changes by external provider processes are not atomic. Real provider output compatibility remains to be verified in P09.
+
+Claude Code user-scope ownership now reads only the top-level MCP map in the documented .claude.json location (including CLAUDE_CONFIG_DIR). Exact stdio command/args and empty env are required; malformed/duplicate keys and unknown entries fail closed. Provider CLI remains the only writer. Project/local entries are not modified; effective discovery and policy precedence still require host acceptance. See https://code.claude.com/docs/en/mcp.

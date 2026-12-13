@@ -97,6 +97,49 @@ class InstalledHostTests(unittest.TestCase):
             def unknown(args,**kwargs):
                 return SimpleNamespace(returncode=0,stdout=b'unrecognized provider output')
             with self.assertRaises(ValueError):
-                register('claude-code','add',root,approved=True,find=find,runner=unknown)
+                register('codex','add',root,approved=True,find=find,runner=unknown)
             with self.assertRaises(ValueError): plan('codex','add','relative',find=find)
             with self.assertRaises(ValueError): plan('codex','list',find=lambda _:None)
+
+    def test_claude_user_scope_lifecycle(self):
+        from snowrealm_factory.mcp_registration import register, NAME as MCP_NAME
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as other:
+            home=Path(tmp); workspace=Path(other)
+            config=home/'.claude.json'
+            unrelated={'type':'stdio','command':'other','args':[]}
+            data={'mcpServers':{'unrelated':unrelated},'projects':{'example':{'mcpServers':{MCP_NAME:unrelated}}}}
+            config.write_text(json.dumps(data))
+            calls=[]
+            def find(name): return str(home/(name+'.exe'))
+            def runner(args,**kwargs):
+                calls.append(args)
+                current=json.loads(config.read_text())
+                if args[2]=='add':
+                    parts=args[args.index('--')+1:]
+                    current['mcpServers'][MCP_NAME]={'type':'stdio','command':parts[0],'args':parts[1:],'env':{}}
+                elif args[2]=='remove':
+                    del current['mcpServers'][MCP_NAME]
+                else: self.fail('unexpected mutation')
+                config.write_text(json.dumps(current))
+                return SimpleNamespace(returncode=0,stdout=b'')
+            def invoke(action,root=workspace,approved=True):
+                return register('claude-code',action,root,approved=approved,home=home,find=find,runner=runner)
+            with self.assertRaises(ValueError): invoke('add',approved=False)
+            self.assertEqual(calls,[])
+            self.assertTrue(invoke('add')['changed'])
+            self.assertFalse(invoke('add')['changed'])
+            self.assertFalse(invoke('remove',home)['ok'])
+            self.assertFalse(invoke('add',home)['ok'])
+            self.assertEqual(len(calls),1)
+            self.assertTrue(invoke('remove')['changed'])
+            self.assertFalse(invoke('remove')['changed'])
+            self.assertEqual(json.loads(config.read_text()),data)
+            data['mcpServers'][MCP_NAME]=unrelated
+            config.write_text(json.dumps(data))
+            self.assertFalse(invoke('add')['ok'])
+            self.assertFalse(invoke('remove')['ok'])
+            self.assertEqual(len(calls),2)
+            config.write_text('{"mcpServers":{},"mcpServers":{}}')
+            with self.assertRaises(ValueError): invoke('add')
+            self.assertEqual(len(calls),2)

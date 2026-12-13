@@ -1,7 +1,6 @@
 """Explicit provider CLI registration, without direct config rewriting."""
 import os
 import json
-import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -56,15 +55,42 @@ def _snapshot(host, result):
         if transport.get('env') or transport.get('env_vars') or transport.get('cwd'):
             return 'CONFLICT',None
         return 'PRESENT',[command,*args]
-    # Claude's human-readable inventory is not a stable ownership API.
-    # Only a recognized explicit empty result permits automatic addition.
-    if raw.strip() in ('No MCP servers configured.','No MCP servers configured'):
-        return 'ABSENT',None
-    if re.search(r'^'+re.escape(NAME)+r'\s*:',raw,re.M):
-        return 'CONFLICT',None
-    raise ValueError('unverified Claude inventory; use provider manual setup')
+    raise ValueError('unsupported inventory')
 
-def register(host,action,workspace=None,*,approved=False,runner=subprocess.run,find=shutil.which):
+def _unique(pairs):
+    result={}
+    for key,value in pairs:
+        if key in result: raise ValueError('duplicate config key')
+        result[key]=value
+    return result
+
+def _claude_snapshot(home=None):
+    """Read only user scope; never return credentials or rewrite provider files."""
+    override=os.environ.get('CLAUDE_CONFIG_DIR')
+    base=Path(home) if home is not None else Path(override) if override else Path.home()
+    if not base.is_absolute() or not base.is_dir() or base.is_symlink():
+        raise ValueError('unsafe Claude config directory')
+    path=base/'.claude.json'
+    if path.is_symlink(): raise ValueError('unsafe Claude config file')
+    if not path.exists(): return 'ABSENT',None
+    if not path.is_file() or path.stat().st_size>16777216:
+        raise ValueError('invalid Claude config file')
+    data=json.loads(path.read_text(encoding='utf-8'),object_pairs_hook=_unique)
+    if not isinstance(data,dict): raise ValueError('invalid Claude config')
+    servers=data.get('mcpServers',{})
+    if not isinstance(servers,dict): raise ValueError('invalid Claude MCP map')
+    if NAME not in servers: return 'ABSENT',None
+    entry=servers[NAME]
+    if not isinstance(entry,dict) or set(entry)-{'type','command','args','env'}:
+        return 'CONFLICT',None
+    if entry.get('type','stdio')!='stdio' or entry.get('env',{})!={}:
+        return 'CONFLICT',None
+    command=entry.get('command'); args=entry.get('args')
+    if not isinstance(command,str) or not isinstance(args,list) or not all(isinstance(x,str) for x in args):
+        return 'CONFLICT',None
+    return 'PRESENT',[command,*args]
+
+def register(host,action,workspace=None,*,approved=False,runner=subprocess.run,find=shutil.which,home=None):
     args=plan(host,action,workspace,find=find)
     if action!='list' and not approved:
         raise ValueError('explicit confirmation required')
@@ -75,8 +101,10 @@ def register(host,action,workspace=None,*,approved=False,runner=subprocess.run,f
     def report(status,ok=True,changed=False):
         return {'host':host,'action':action,'ok':ok,'status':status,'changed':changed,
                 'host_acceptance':'NOT_RUN'}
-    inventory=run(plan(host,'list',find=find))
-    state,existing=_snapshot(host,inventory)
+    def snapshot():
+        if host=='claude-code': return _claude_snapshot(home)
+        return _snapshot(host,run(plan(host,'list',find=find)))
+    state,existing=snapshot()
     if action=='list': return report(state)
     if action=='add':
         expected=args[args.index('--')+1:]
@@ -85,14 +113,13 @@ def register(host,action,workspace=None,*,approved=False,runner=subprocess.run,f
     else:
         if state=='ABSENT': return report('ABSENT')
         # Never remove a registration without a matching explicit workspace.
-        # Claude's text inventory cannot establish exact ownership.
         if workspace is None or state!='PRESENT': return report('CONFLICT',False)
         expected_plan=plan(host,'add',workspace,find=find)
         if existing!=expected_plan[expected_plan.index('--')+1:]:
             return report('CONFLICT',False)
     result=run(args)
     if result.returncode!=0: return report('PROVIDER_EXIT_FAILED',False)
-    after,observed=_snapshot(host,run(plan(host,'list',find=find)))
+    after,observed=snapshot()
     if action=='remove':
         return report('ABSENT' if after=='ABSENT' else 'UNVERIFIED',after=='ABSENT',True)
     if after=='PRESENT' and observed==expected: return report('CURRENT',True,True)
