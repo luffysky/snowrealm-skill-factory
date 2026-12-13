@@ -58,6 +58,52 @@ class MarketDraftTests(unittest.TestCase):
             output.write_bytes(b'changed')
             with self.assertRaises(ValueError):resume_preview(work,output)
 
+    def test_activate_and_restore_version_bound_resume_record(self):
+        from p09_market_preview import activate_draft
+        from p09_market_proposal import proposal
+        from snowrealm_factory.intake_service import IntakeService
+        from snowrealm_factory.product_artifacts import export_draft, prepare_artifacts, verify_artifacts
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            workspace = root / 'workspace'
+            old_zip = root / 'original-DRAFT.zip'
+            new_zip = root / 'candidate-DRAFT.zip'
+            job = 'market-intelligence-pro'
+            initial = preview(workspace)
+            generate(workspace, old_zip, expected_scope=initial['scope_sha256'], confirm=lambda _: True)
+            original = resume_preview(workspace, old_zip)
+            service = IntakeService(workspace)
+
+            candidate = proposal()
+            candidate['version'] = '0.1.2'
+            scope_args = {
+                'expected_scope': initial['scope_sha256'],
+                'expected_revision': service.store.read(job)['revision'],
+            }
+            proposed = prepare_artifacts(service, job, candidate, **scope_args)
+            prepare_artifacts(service, job, candidate, apply=True,
+                              expected_sha256=proposed['proposal_sha256'], **scope_args)
+            manifest = verify_artifacts(service, job, candidate['version'])['manifest_sha256']
+            export_draft(service, job, candidate['version'], new_zip, expected_sha256=manifest)
+
+            tampered = root / 'tampered-DRAFT.zip'
+            tampered.write_bytes(new_zip.read_bytes() + b'changed')
+            with self.assertRaisesRegex(ValueError, 'candidate archive differs'):
+                activate_draft(workspace, old_zip, tampered,
+                               version=candidate['version'], expected_manifest=manifest)
+            self.assertEqual(resume_preview(workspace, old_zip), original)
+            activate_draft(workspace, old_zip, new_zip,
+                           version=candidate['version'], expected_manifest=manifest)
+            self.assertEqual(resume_preview(workspace, new_zip),
+                             {**original, 'version': candidate['version']})
+            with self.assertRaises(ValueError):
+                resume_preview(workspace, old_zip)
+            old_manifest = verify_artifacts(service, job, original['version'])['manifest_sha256']
+            activate_draft(workspace, new_zip, old_zip,
+                           version=original['version'], expected_manifest=old_manifest)
+            self.assertEqual(resume_preview(workspace, old_zip), original)
+
     def test_entitled_snapshot_restore_of_market_product(self):
         import base64
         from unittest.mock import patch
