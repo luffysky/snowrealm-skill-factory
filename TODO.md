@@ -310,6 +310,8 @@ Added a rule that AI-inferred conveniences stay hypotheses until confirmed, plus
   - [x] 新手入口、瀏覽器規劃、導覽與模組等 35 項工程回歸；CI 實際 Chromium 驗窄觸控視窗、15 語系、RTL 與切換保留草稿。
   - [ ] 真人無提示使用、記憶對照、真實 iOS/Android 與各語系人工驗讀。
 - [ ] P09-T011 安全、授權、安裝及發行完整回歸
+  - [x] 99890e4 整合預驗：65 項本機分項測試通過；Core regression 49111726853 日誌核對 658 項與 Chromium 通過。
+  - [ ] 在凍結的最終候選版本重跑 locked-runtime、native 與正式候選套件、授權及發行閘門，綁定同一來源和產出物。
 - [ ] P09-T012 完整 v1.0.0 發行包及人工批准；完成手機及 i18n 發行驗收
 
 ### P09 集中 Owner／外部環境驗收清單（附屬於原有 12 個 ID，不另計項目數）

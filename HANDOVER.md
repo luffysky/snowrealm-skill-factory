@@ -1,4 +1,8 @@
 
+## P09 final integration preflight
+
+On 99890e4, 65 targeted release, packaging, public-tree, native CLI, license, transfer, Python runtime and Market draft tests passed. Core regression 49111726853 passed with 658 tests and Chromium. The locked runtime and native workflows are path-filtered and did not run on that documentation commit. Freeze the final candidate and repeat the required matrices and release gates against its exact source and artifacts. T011 remains open and global completion stays 106/115.
+
 ## P09 usability engineering replay
 
 On b9fdb6a, 35 local beginner/discovery contract, browser intake, onboarding and routing tests passed. Core regression 49111487990 passed with 658 tests and Chromium logs confirmed 15 locales, a narrow touch viewport, RTL and draft preservation during language switching. Added a human/device observation sheet. Actual novice, memory-mode, localization reviewer and iOS/Android acceptance stay open. Global completion stays 106/115.
