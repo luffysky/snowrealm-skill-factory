@@ -1,4 +1,8 @@
 
+## P09 T007 handover default fix
+
+Market draft v0.1.2 now carries plain-text fresh authorization rules into the copied handover and forbids selection widgets and preselected actions. Five focused tests passed, and the QA ZIP SHA-256 was abfce1edbcc0f30a262b0cbe0f7588004bf168733e140b2e339a54b70e4d5e08. Fresh recipient host and real offline acceptance remain open. Global completion stays 106/115.
+
 ## P09 final integration preflight
 
 On 99890e4, 65 targeted release, packaging, public-tree, native CLI, license, transfer, Python runtime and Market draft tests passed. Core regression 49111726853 passed with 658 tests and Chromium. The locked runtime and native workflows are path-filtered and did not run on that documentation commit. Freeze the final candidate and repeat the required matrices and release gates against its exact source and artifacts. T011 remains open and global completion stays 106/115.

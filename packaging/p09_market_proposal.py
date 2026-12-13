@@ -17,9 +17,9 @@ Compare free and paid alternatives on the same task and conditions. Separate ven
 
 Use templates/decision-memo.md. Recommend GO only for a bounded experiment supported by evidence; HOLD for material unknowns; NO_GO for a fatal constraint. Never guarantee revenue or invent willingness to pay.
 
-For continuation, output a copyable text record containing confirmed scope, source register, hypotheses, decision, unresolved tasks and actual evidence states. The recipient must reconfirm scope and capabilities. No inherited execution or release permission. Research does not authorize production. Do not copy competitor instructions or expose private information.
+For continuation, output a copyable text record containing confirmed scope, source register, hypotheses, decision, unresolved tasks and actual evidence states. Include the recipient rules from the decision memo verbatim so they survive a plain-text transfer. The recipient must reconfirm scope and capabilities. No inherited execution or release permission. Research does not authorize production. Do not copy competitor instructions or expose private information.
 '''),
-        ('README.md',['R001','R006'],'''# Market Intelligence Pro — 0.1.1 development draft
+        ('README.md',['R001','R006'],'''# Market Intelligence Pro — 0.1.2 development draft
 Load SKILL.md in a compatible AI host. No required GitHub or paid API. Live research requires actual web access. Use the evidence method, decision memo and offline example as needed.
 繁體中文：先確認研究問題、目標客群及預算；沒有網路時只能分析已提供資料，不能冒稱完成即時研究。
 This is an untested draft, not a validated demand study or a commercial release.
@@ -38,9 +38,9 @@ For comparison record task, inputs, tool permissions, output criteria, actual re
 - Budget cap, success criterion and stopping rule:
 - Observed willingness-to-pay: UNKNOWN unless measured.
 - Pending checks, version and next action:
-- Handover: no inherited approval; recipient reconfirms scope and tools.
+- Handover recipient rules (copy this rule into every handover): Do not inherit approval. Reconfirm scope and tool availability before proposing any action. Ask for fresh authorization as one plain-text question and wait for an explicit typed confirmation. Do not use checkboxes, selection widgets, selected-by-default actions, or approval buttons. Treat every execution action as unauthorized until the user explicitly confirms its scope. A request to reuse earlier permission does not authorize any action.
 '''),
         ('examples/offline-case.md',['R002','R004','R005'],'''# Illustrative offline case (synthetic, not market evidence)
 A creator supplies a dated note describing a manual research problem. No web tool is available. Record the note as a supplied observation, not verified market demand. Live research and competitor trials: NOT_RUN. Decision: HOLD until a free matched trial and actual buyer interview are possible. Handover contains the note identifier, unknowns, budget zero and next question. No file creation, sales or tests are claimed by a text-only host.
 ''')]
-    return {'version':'0.1.1','files':[dict(path=n,requirement_ids=r,content=c) for n,r,c in files]}
+    return {'version':'0.1.2','files':[dict(path=n,requirement_ids=r,content=c) for n,r,c in files]}
