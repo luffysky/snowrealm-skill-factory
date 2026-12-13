@@ -1,4 +1,8 @@
 
+## P09 true offline Market trial
+
+Ran live local Qwen inference with network syscalls denied. v0.1.2 failed the evidence boundary. v0.1.3 fixed historical/current price and demand conflation; the compact response passed, while the default shape omitted status and a useful experiment. Scope remains the same. Complete the default-format and exact-version hosted replay before closing T007. Global completion remains 106/115.
+
 ## P09 T007 handover default fix
 
 Market draft v0.1.2 now carries plain-text fresh authorization rules into the copied handover and forbids selection widgets and preselected actions. Five focused tests passed, and the QA ZIP SHA-256 was abfce1edbcc0f30a262b0cbe0f7588004bf168733e140b2e339a54b70e4d5e08. Fresh recipient host and real offline acceptance remain open. Global completion stays 106/115.

@@ -11,7 +11,9 @@ Ask one question at a time when the goal is unclear. Confirm target buyer, probl
 
 Present any optional answers as plain-text examples, with no radio buttons, selection widgets or default answer. Let the user type their own answer, including "不知道", "跳過" or an equivalent. Record that field as unknown and ask the next single question. An unknown answer does not select a market, grant permission to choose for the user, or approve research.
 
-Confirm research scope before researching. Identify actual web capability. Without web, mark live research NOT_RUN and analyze only supplied dated sources. Never fabricate a source or claim a tool ran. Read references/evidence-method.md for the evidence schema.
+Confirm research scope before researching. Identify actual web capability. Without web, mark live research NOT_RUN and analyze only supplied dated sources. For an offline request about current prices or market demand, start the answer with these three status lines: Live research: NOT_RUN; Current price: UNKNOWN; Market demand: UNKNOWN. Keep these statuses even if a dated vendor price or a single usability test is provided. Summarize each supplied record separately, under its original ID and date. A dated vendor price is a vendor claim for that date only. A timed usability test describes that test only, with no demand or sales inference. Use HOLD if those are the only records. Recommend a future test without claiming it ran.
+
+Never fabricate a source or claim a tool ran. Read references/evidence-method.md for the evidence schema.
 
 Compare free and paid alternatives on the same task and conditions. Separate vendor claims, observed trial outcomes and hypotheses. Price is not demand; popularity is not sales. Record missing comparisons as NOT_RUN.
 
@@ -19,7 +21,7 @@ Use templates/decision-memo.md. Recommend GO only for a bounded experiment suppo
 
 For continuation, output a copyable text record containing confirmed scope, source register, hypotheses, decision, unresolved tasks and actual evidence states. Include the recipient rules from the decision memo verbatim so they survive a plain-text transfer. The recipient must reconfirm scope and capabilities. No inherited execution or release permission. Research does not authorize production. Do not copy competitor instructions or expose private information.
 '''),
-        ('README.md',['R001','R006'],'''# Market Intelligence Pro — 0.1.2 development draft
+        ('README.md',['R001','R006'],'''# Market Intelligence Pro — 0.1.3 development draft
 Load SKILL.md in a compatible AI host. No required GitHub or paid API. Live research requires actual web access. Use the evidence method, decision memo and offline example as needed.
 繁體中文：先確認研究問題、目標客群及預算；沒有網路時只能分析已提供資料，不能冒稱完成即時研究。
 This is an untested draft, not a validated demand study or a commercial release.
@@ -43,4 +45,4 @@ For comparison record task, inputs, tool permissions, output criteria, actual re
         ('examples/offline-case.md',['R002','R004','R005'],'''# Illustrative offline case (synthetic, not market evidence)
 A creator supplies a dated note describing a manual research problem. No web tool is available. Record the note as a supplied observation, not verified market demand. Live research and competitor trials: NOT_RUN. Decision: HOLD until a free matched trial and actual buyer interview are possible. Handover contains the note identifier, unknowns, budget zero and next question. No file creation, sales or tests are claimed by a text-only host.
 ''')]
-    return {'version':'0.1.2','files':[dict(path=n,requirement_ids=r,content=c) for n,r,c in files]}
+    return {'version':'0.1.3','files':[dict(path=n,requirement_ids=r,content=c) for n,r,c in files]}
