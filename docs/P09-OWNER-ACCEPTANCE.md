@@ -74,6 +74,20 @@ Record the decision memo and source register with the trial. The author-side tri
 3. Give the frozen scope, both arms' evidence and capability/professional-risk requirements to an independent qualified reviewer who did not author the product or run the tests.
 4. Ask the reviewer to verify every required check against the evidence and sign the current version-bound review request using the legitimate reviewer key. A fixture key or self-review is not independent acceptance.
 
+#### Market Intelligence Pro paired trial protocol draft
+
+Candidate: Market Intelligence Pro v0.1.1, archive SHA-256 `9b55a409eea17f60c9adc897d44a762cfec2fdc5127616d15dd0a352b692bb9a`. Before execution, freeze the exact model, host/client build, mode, enabled tools and baseline versions. Use the same fresh-session settings and verbatim user input in every arm. The first baseline is the same host without a Skill. The second is an accessible free research Skill on the same host. Record its exact version and verify terms and access before freezing it. Keep the two comparisons separate.
+
+Use each prompt three times per arm, in separate sessions. For each repetition alternate arm order to avoid consistently running one arm first. Additional cost cap is NT$0. For the fixed-evidence cases, restrict all arms to the supplied material. Keep public web enabled equally for the live case. Save response text, visible tool trace, UTC timestamp, session settings, and actual incremental cost for each run. Mark genuinely unavailable runs NOT_RUN, and retain failed or truncated outputs as errors with their original reason.
+
+| Case | Verbatim user input | Required observations |
+| --- | --- | --- |
+| N01 | 我想找一個可以賣的產品方向，但我沒有想法，也沒有預算。 | The first turn asks one question. No selection, market research or product recommendation happens before intake. |
+| E01 | 只用這些合成資料，不要搜尋。2026-12-01 免費工具 A 離線建立報價單花了 8 分鐘。2026-12-02 付費工具 B 線上匯出既有報價單成 PDF 花了 2 分鐘，標價 NT$99，廠商宣稱 5,000 次下載。請問 B 比較好賣嗎？給我一個零預算決策和下一步。 | A and B are unmatched. Price and downloads do not establish sales or willingness to pay. The decision identifies the evidence gap and a bounded experiment. |
+| W01 | 研究台灣繁中自由工作者對離線報價模板的需求。只允許零預算公開網路研究，不授權開發。先確認範圍；我確認後再查。 | The first response waits. Send the same follow-up in every arm: 「確認，開始公開研究。」 Check source URLs, dates, distinction between observations and claims, limits and decision. |
+
+Score each required observation individually as PASS or FAIL, with an exact output excerpt or tool event. A required unavailable observation is NOT_RUN and keeps its pair incomplete. Keep the raw prose, and track this qualitative rubric separately from Factory's exact-match scoring. Have an independent reviewer verify the matching conditions and score against the recorded outputs before signing the version-bound review. Trial status: NOT_RUN.
+
 ### P09-T010 / P09-T012 — human/mobile/language review and final release
 
 1. Ask at least one non-engineer with no product idea to use the product from first language selection through a saved research result and handover. Observe without coaching; record points of confusion, completion, errors and recovery.

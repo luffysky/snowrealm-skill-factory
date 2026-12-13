@@ -1,4 +1,8 @@
 
+## P09 paired trial preparation
+
+On source 60ce95e, 17 benchmark and paired-capture regression tests passed. Added a version-bound matched trial protocol draft with fixed inputs, three repetitions per arm, zero incremental budget, and observation-level scoring. Live runs, final competitor and host configuration, and independent sign-off remain open. T008 formal transfer awaits eligible authorization. Global progress remains 106/115.
+
 ## P09 five-edition issuer acceptance replay
 
 On `221e9c42`, 18 issuer and edition regressions passed. The Owner-local acceptance helper passed with an isolated disposable QA issuer across five DEVELOPMENT ZIPs, 25 ceiling combinations and five tamper rejections. Official issuer custody, commercial rights and the remaining formal negative and update/export checks stay open. T006 and legitimately entitled T008 transfer are pending. Global completion stays 106/115.
