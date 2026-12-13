@@ -507,3 +507,7 @@ Added concise Traditional Chinese real-host test cards and owner-local issuer ac
 ## P09 batch 2 initiated; external gates deferred, not waived
 
 Owner directed skipping T004/T006 real external acceptance for now and continuing T007/T008. Reviewed current production gate and artifact code: Community can run approved single-Skill production (advance/scaffold/package), so historic market scan's blanket paid-production claim is stale; paid commercial report and handover must retain actual entitlement checks. Prior core 49092935824 failed public tree audit after new owner helper, now added exact path to reviewed allowlist, no broad exception. Preparing Community single-product route using dated partial source dossier; no commercial report, paid entitlement bypass or publication. 106/115 unchanged.
+
+## P09 batch 2 product scope preview
+
+6e5ed48 core 49093493543 and locked runtime 49093493551 SUCCESS. Added proposed Market Intelligence Pro scope and actual Community Factory intake/review/checklist preview entry with isolated regression. No scope approval or production is asserted. Historical market scan remains partial; T007/T008 remain open pending owner-approved scope and generated artifacts. T004/T006 deferred. 106/115 unchanged.
