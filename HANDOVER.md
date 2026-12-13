@@ -1,4 +1,8 @@
 
+## P09 T004/T006 owner execution preparation
+
+Added concise Traditional Chinese real-host test cards and owner-local issuer acceptance helper for five packaged ceilings, 25 actual signed combinations, tamper rejection and redacted evidence. The helper must run on a trusted owner machine with the real issuer; it does not replace remaining negative/update/rights checks or certify custody. No production secret created in CI/chat, no paid model call, no fabricated host transcript. T004/T006 NOT_RUN for actual external gates; 106/115 unchanged. New regression pending.
+
 ## P09 batch 1 installation closeout
 
 T001/T002 PASS: exact cc1a65b core 49092159515 and locked runtime 49092159554 all nine jobs SUCCESS including mandatory delivered ZIP offline wheel recovery. [Closeout](docs/evidence/P09-T001-T002-delivery-closeout.md). 106/115（92.17%）, P09 3/12. T004/T006 retain real host and owner-controlled production issuer gates; no simulated PASS substitution. P00–P08 unchanged.

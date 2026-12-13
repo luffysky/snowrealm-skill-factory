@@ -91,3 +91,5 @@ Each JSON file should contain only reviewed, redacted data:
 ```
 
 This is an intake shape, not a signed acceptance record. Owner and reviewer claims must be verified against actual artifacts, logs and identities before a task changes to PASS.
+
+See [first-batch owner execution cards](P09-FIRST-BATCH-OWNER.md) for local commands and real-host prompts. The helper reports OBSERVED only and never grants PASS.
