@@ -218,7 +218,7 @@ def build_native(host,output,*,root=ROOT):
             'archive_layout':'NAMED_FOLDER' if prefix else 'ROOT_SKILL_CANDIDATE','release_authorized':False}
 
 
-def install_project(host,project,*,confirm,root=ROOT):
+def install_project(host,project,*,confirm,root=ROOT,user_scope=False):
     """Explicit create-only installation into a selected local project.
 
     Generates from the trusted reviewed source, not an imported archive. This
@@ -229,7 +229,9 @@ def install_project(host,project,*,confirm,root=ROOT):
     if original.is_symlink() or not original.is_dir(): raise ValueError('select a real project directory')
     project=original.resolve();root=Path(root).resolve()
     if project==root or project.is_relative_to(root): raise ValueError('use a separate project')
-    parts=PROJECT_DIRS[host].split('/')+[NAME]
+    if user_scope and host not in ('codex','claude-code'):
+        raise ValueError('unsupported user scope')
+    parts=({'codex':'.agents/skills','claude-code':'.claude/skills'}[host] if user_scope else PROJECT_DIRS[host]).split('/')+[NAME]
     def checked():
         path=project
         if path.is_symlink() or not path.is_dir(): raise ValueError('project changed')
@@ -242,7 +244,7 @@ def install_project(host,project,*,confirm,root=ROOT):
     destination=checked()
     files=_native_payload(host,root)
     manifest_sha=hashlib.sha256(files['manifest.json']).hexdigest()
-    proposal={'host':host,'destination':str(destination),'manifest_sha256':manifest_sha,'create_only':True}
+    proposal={'host':host,'destination':str(destination),'manifest_sha256':manifest_sha,'create_only':True,'scope':'user' if user_scope else 'project'}
     if not callable(confirm) or confirm(dict(proposal)) is not True: raise PermissionError('installation confirmation required')
     if checked()!=destination or _native_payload(host,root)!=files: raise ValueError('installation source changed')
     parent=destination.parent
@@ -282,14 +284,18 @@ if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('host', choices=sorted(HOSTS))
     p.add_argument('output', type=Path)
-    p.add_argument('--mode', choices=['files', 'text','native','install-project','stage-upload','portable-upload'], default='files')
+    p.add_argument('--mode', choices=['files', 'text','native','install-project','install-user','stage-upload','portable-upload'], default='files')
     args = p.parse_args()
-    if args.mode in ('install-project','stage-upload'):
+    if args.mode in ('install-project','install-user','stage-upload'):
         def consent(proposal):
             if not sys.stdin.isatty(): return False
             print(json.dumps(proposal,ensure_ascii=False,indent=2),file=sys.stderr)
             return input('Type INSTALL to create the reviewed local skill folder: ')=='INSTALL'
-        result=(install_project if args.mode=='install-project' else stage_upload)(args.host,args.output,confirm=consent)
+        if args.mode=='install-user':
+            if args.output.resolve()!=Path.home().resolve(): raise ValueError('select current user home')
+            result=install_project(args.host,args.output,confirm=consent,user_scope=True)
+        else:
+            result=(install_project if args.mode=='install-project' else stage_upload)(args.host,args.output,confirm=consent)
     else:
         if args.mode=='portable-upload':result=build_portable_upload(args.host,args.output)
         else:result=build_native(args.host,args.output) if args.mode=='native' else build(args.host,args.output,mode=args.mode)
