@@ -1,4 +1,8 @@
 
+## User documentation and Python diagnosis
+
+Added README entry, detailed Traditional Chinese user guide and troubleshooting, bundled in host kits, plus bounded read-only PATH/current/known-location Python diagnostics in doctor/env and regression tests. No fixed end-user minor version; minimum Python 3.10, no automatic PATH edits; discovery is not full runtime certification. Native reports PYTHON_NOT_REQUIRED. New CI pending; P09-T001/T002/T004/T011 scope recorded without new task IDs. 102/115 unchanged.
+
 ## P08 independent native rebuild gate
 
 Added fresh second PyInstaller invocation on each OS, fixed hash seed and default SOURCE_DATE_EPOCH, SHA-256 comparison with retained evidence and fail-closed equality gate. Same runner/dependencies only; not independent-machine reproducibility. New CI pending; no PASS claimed. 102/115 unchanged.

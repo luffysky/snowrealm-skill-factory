@@ -78,3 +78,7 @@ See [INTERFACES.md](INTERFACES.md). Installed CLI native-turn --language CODE --
 ## Host delivery candidates and pure text
 
 See [HOST-DELIVERY.md](HOST-DELIVERY.md). Use host-profile HOST or host-matrix for documented delivery and explicit NOT_RUN capability status. For reviewed development source, packaging/build_host_kit.py supports manual files/text and six native candidates; project installation is explicit, create-only, and does not trigger the host. Check actual platform UI and eligibility. The pure text host-text route uses language selection and independent module menus without asserting tool execution. Optional offline HTML supports 15 main interface and product languages; actual RTL and touch emulation passed; desktop/full localization remains incomplete. No commercial release or automatic installation on your machine.
+
+## 使用者安裝與診斷
+
+See [USER-GUIDE](USER-GUIDE.md) and [TROUBLESHOOTING](TROUBLESHOOTING.md). Python 3.10+ compatible versions are selected by capability, not one fixed minor version. Native and npm native bridge do not require external Python. The bounded doctor diagnostic distinguishes missing PATH, missing dependencies, unsupported versions and execution failures; no automated PATH modification.

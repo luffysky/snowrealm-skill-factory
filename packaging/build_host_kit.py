@@ -15,11 +15,11 @@ from snowrealm_factory.host_profiles import profile, NAME, PROJECT_DIRS, UPLOADS
 from snowrealm_factory.security_scan import CREDENTIAL
 HOSTS = frozenset('chatgpt codex claude claude-code workbuddy cursor gemini-cli opencode codebuddy deepseek openclaw antigravity copilot cline other'.split())
 DOCS = ('DELIVERY', 'COMMERCIAL-DOSSIER', 'FIRST-RUN', 'MOBILE-I18N', 'OPPORTUNITY-LAB', 'PRODUCT-CONTRACT',
-        'PRODUCT-ENGINEERING', 'ENGINEERING-CONTRACT', 'PRODUCT-MODES', 'PRODUCT-MODULES', 'INTERFACES', 'HOST-DELIVERY', 'HOST-ACCEPTANCE', 'PRODUCT-LIFECYCLE', 'QUALITY-LAB', 'REFERENCE-INTAKE', 'SAHP', 'TOKEN-EFFICIENCY')
+        'USER-GUIDE', 'TROUBLESHOOTING', 'PRODUCT-ENGINEERING', 'ENGINEERING-CONTRACT', 'PRODUCT-MODES', 'PRODUCT-MODULES', 'INTERFACES', 'HOST-DELIVERY', 'HOST-ACCEPTANCE', 'PRODUCT-LIFECYCLE', 'QUALITY-LAB', 'REFERENCE-INTAKE', 'SAHP', 'TOKEN-EFFICIENCY')
 MODULES = ('__init__ acceptance audit_store benchmark bootstrap browser_intake catalog change_impact checkpoints commercial_delivery commercial_workflow '
            'contracts core_cli delivery discovery economics engineering github_handover gui host_adapter host_manager mcp_registration mcp_stdio host_profiles host_probes host_setup intake_service interaction '
            'job_state job_store licensing locales navigation onboarding operations opportunity paired_capture planning_gate '
-           'portable presentation product_artifacts product_blueprint product_locales production_modes production_gate protocol quality quality_score quality_workflow reference_intake '
+           'portable presentation product_artifacts product_blueprint product_locales production_modes production_gate protocol python_runtime quality quality_score quality_workflow reference_intake '
            'release research_store research_tools rights_review security_scan static_contract tasks test_capture text_handover workbench').split()
 
 
@@ -49,7 +49,7 @@ def build(host, output, *, root=ROOT, mode='files'):
     output=output.resolve()
     if output.is_relative_to(root) or not output.name.endswith('-DEVELOPMENT.zip'):
         raise ValueError('output must be external and labeled DEVELOPMENT')
-    names = ['SKILL.md'] + ['docs/' + d + '.md' for d in DOCS]
+    names = ['README.md', 'SKILL.md'] + ['docs/' + d + '.md' for d in DOCS]
     if mode == 'files':
         names += ['pyproject.toml', 'packaging/requirements-runtime-linux-py313.lock', 'packaging/requirements-runtime.lock', 'packaging/requirements-build-backend.lock'] + ['src/snowrealm_factory/' + m + '.py' for m in MODULES]
     names += ['tools/community-skill-packager.html']

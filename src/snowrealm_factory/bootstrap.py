@@ -59,7 +59,8 @@ def probe(workspace):
             pass
     if shutil.which('git'):
         caps['git'] = 'REPORTED'
-    return {'schema_version': 1, 'os': platform.system(),
+    from .python_runtime import diagnose
+    return {'python_diagnostic': diagnose(frozen=frozen), 'schema_version': 1, 'os': platform.system(),
             'python_version': platform.python_version(), 'capabilities': caps}
 
 def preferences(values=None):
