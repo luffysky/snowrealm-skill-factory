@@ -525,7 +525,7 @@ Preview regression 49093877420 SUCCESS on 020437c. Added original agent-authored
 - [x] T007 engineering: Factory intake/review and exact scope preview.
 - [x] T007 engineering: Community approved test draft, five files, manifest and ZIP export.
 - [x] T007 Owner-approved scope and persistent development draft v0.1.0 produced through Factory. [Generation and resume evidence](docs/evidence/P09-T007-T008-engineering.md#owner-approved-development-draft).
-- [x] T007 novice intake smoke on v0.1.1 pasted instructions: plain-text examples, no default selection, unknown buyer preserved.\n- [ ] T007 real research/behavioral acceptance. See the [hosted behavior cases](docs/P09-OWNER-ACCEPTANCE.md#market-intelligence-pro-behavior-trial).
+- [x] T007 novice intake smoke on v0.1.1 pasted instructions: plain-text examples, no default selection, unknown buyer preserved.\n- [x] T007 v0.1.1 CI replay and retained ZIP integrity verified (657 executed tests, Core regression 49106614514; artifact 16673505691).\n- [x] T007 specified-topic hosted intake and approved web research smoke: scope confirmation before search, dated evidence and unrun matched comparisons.\n- [ ] T007 real research/behavioral acceptance. See the [hosted behavior cases](docs/P09-OWNER-ACCEPTANCE.md#market-intelligence-pro-behavior-trial).
 - [x] T008 engineering: product-specific TODO and tasks.json, version-bound evidence and local resume.
 - [x] T008 engineering: altered archive and unauthorized paid handover rejected.
 - [x] T007/T008 engineering: retained actual QA draft and evidence, CI 49097438065 artifact 16668859538.
