@@ -66,3 +66,23 @@ class InstalledHostTests(unittest.TestCase):
             self.assertIn('error',dispatch(request))
             request['params']['arguments']['job']='../other-job'
             self.assertIn('error',dispatch(request,workspace=tmp))
+
+    def test_provider_registration(self):
+        from snowrealm_factory.mcp_registration import plan, register
+        from types import SimpleNamespace
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            def find(name): return str(root/(name+'.exe'))
+            calls=[]
+            def runner(args,**kwargs):
+                calls.append((args,kwargs))
+                return SimpleNamespace(returncode=0)
+            for host in ('codex','claude-code'):
+                with self.assertRaises(ValueError): register(host,'add',root,find=find,runner=runner)
+                self.assertTrue(register(host,'add',root,approved=True,find=find,runner=runner)['ok'])
+                self.assertEqual(calls[-1][0][-3:],['--workspace',str(root.resolve()),'mcp'])
+                self.assertTrue(register(host,'remove',approved=True,find=find,runner=runner)['ok'])
+                self.assertTrue(register(host,'list',find=find,runner=runner)['ok'])
+            self.assertEqual(len(calls),6)
+            with self.assertRaises(ValueError): plan('codex','add','relative',find=find)
+            with self.assertRaises(ValueError): plan('codex','list',find=lambda _:None)

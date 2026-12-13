@@ -88,6 +88,7 @@ def _parser():
     command('host-matrix')
     q=command('hosts'); q.add_argument('action',choices=['list','add','update','remove']); q.add_argument('host',nargs='?',choices=['codex','claude-code']); q.add_argument('--yes',action='store_true')
     command('mcp')
+    q=command('mcp-host'); q.add_argument('action',choices=['add','remove','list']); q.add_argument('host',choices=['codex','claude-code']); q.add_argument('--yes',action='store_true')
     q=command('host-text'); q.add_argument('--language'); q.add_argument('--hint'); q.add_argument('--message'); q.add_argument('--module',choices=tuple(MODULE_ROUTES)); q.add_argument('--interaction',choices=['guided','expert','auto'],default='guided')
     q=command('localized-summary'); q.add_argument('file',type=Path); q.add_argument('--language',required=True)
     q=command('localized-guide'); q.add_argument('--language',required=True)
@@ -204,6 +205,14 @@ def main(argv=None, *, confirm=None):
         if a.cmd=='mcp':
             from .mcp_stdio import serve
             return serve(a.workspace)
+        if a.cmd=='mcp-host':
+            from .mcp_registration import register
+            import subprocess
+            try:
+                result=register(a.host,a.action,a.workspace or _workspace_os.environ.get('SRF_WORKSPACE'),approved=a.yes)
+                print(json.dumps(result,ensure_ascii=False)); return 0 if result['ok'] else 1
+            except (ValueError,OSError,subprocess.SubprocessError):
+                print(json.dumps({'ok':False,'error':{'code':'INVALID_OR_CONFLICT'}})); return 2
         if a.cmd=='hosts':
             from .host_manager import manage
             try:

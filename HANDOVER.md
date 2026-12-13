@@ -1,4 +1,8 @@
 
+## Provider MCP registration integration
+
+Shared workspace CI 49065730347 and 49065730371 SUCCESS. Added installed CLI mcp-host add/remove/list with explicit approval, fixed server name, absolute workspace and provider CLI delegation, no direct configuration rewrite; candidate syntax and mock subprocess tests. Real provider discovery and config conflict handling remain P09; new CI pending. 99/115 until scoped acceptance.
+
 ## MCP shared workspace integration
 
 Previous migration CI 49064431205/49064431192 SUCCESS. Added read-only MCP job_status bound to explicit workspace and cross-workspace isolation tests, native smoke updated. New CI pending; no provider registration claim. 99/115 until remaining acceptance.
