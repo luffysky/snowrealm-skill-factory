@@ -487,3 +487,7 @@ Recorded six-batch acceptance plan. Added delivered files/text kit deterministic
 ## P09 batch 1 cross-platform installation evidence
 
 Exact source 31cb2b80: locked installation 49090406085 all nine jobs SUCCESS (Linux 3.10–3.14, Windows/macOS 3.12 and 3.14). Codex 49090406067 and Gemini 49090406053 SUCCESS. Added separate delivered-archive clean wheel installation smoke, offline wheelhouse and workspace recovery, on all nine OS/Python jobs. Prior clean-checkout evidence is not substituted for delivered ZIP acceptance. T001/T002/T004/T006 remain open pending new exact evidence and applicable real-user gates. 104/115 unchanged.
+
+## P09 delivered installation workflow recovery
+
+Exact 4e092c2 core 49090599789 SUCCESS; prior 31cb2b80 core 49090406047 SUCCESS. Locked-runtime 49090598701 FAILED before any jobs were created; the service did not expose a specific validation annotation through the available read endpoints. Restored previously passing locked-runtime workflow verbatim and separated delivered ZIP acceptance into its own nine-job matrix. This isolates the new test without removing any previous test scope. New CI pending. T001/T002 remain open; 104/115 unchanged.

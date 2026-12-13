@@ -1,0 +1,52 @@
+name: P09 delivered package acceptance
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'packaging/**'
+      - 'tests/p09_delivered_install_smoke.py'
+      - 'tests/test_p09_delivery_batch.py'
+      - 'docs/USER-GUIDE.md'
+      - 'docs/TROUBLESHOOTING.md'
+      - 'README.md'
+      - 'pyproject.toml'
+      - '.github/workflows/p09-delivered-install.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  delivered:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            python: '3.10'
+          - os: ubuntu-24.04
+            python: '3.11'
+          - os: ubuntu-24.04
+            python: '3.12'
+          - os: ubuntu-24.04
+            python: '3.13'
+          - os: ubuntu-24.04
+            python: '3.14'
+          - os: windows-latest
+            python: '3.12'
+          - os: windows-latest
+            python: '3.14'
+          - os: macos-latest
+            python: '3.12'
+          - os: macos-latest
+            python: '3.14'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Prepare package builder
+        run: python -m pip install --require-hashes --only-binary=:all: -r packaging/requirements-runtime.lock -r packaging/requirements-build-backend.lock
+      - name: Verify delivered ZIP installation and recovery
+        run: python tests/p09_delivered_install_smoke.py
