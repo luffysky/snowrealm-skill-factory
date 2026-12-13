@@ -86,6 +86,8 @@ def _parser():
     q=command('module-run'); q.add_argument('session'); q.add_argument('file',type=Path); q.add_argument('--revision',type=int,required=True)
     q=command('host-profile'); q.add_argument('host')
     command('host-matrix')
+    q=command('hosts'); q.add_argument('action',choices=['list','add','update','remove']); q.add_argument('host',nargs='?',choices=['codex','claude-code']); q.add_argument('--yes',action='store_true')
+    command('mcp')
     q=command('host-text'); q.add_argument('--language'); q.add_argument('--hint'); q.add_argument('--message'); q.add_argument('--module',choices=tuple(MODULE_ROUTES)); q.add_argument('--interaction',choices=['guided','expert','auto'],default='guided')
     q=command('localized-summary'); q.add_argument('file',type=Path); q.add_argument('--language',required=True)
     q=command('localized-guide'); q.add_argument('--language',required=True)
@@ -199,6 +201,16 @@ def _parser():
 def main(argv=None, *, confirm=None):
     try:
         a=_parser().parse_args(argv)
+        if a.cmd=='mcp':
+            from .mcp_stdio import serve
+            return serve()
+        if a.cmd=='hosts':
+            from .host_manager import manage
+            try:
+                result=manage(a.action,a.host,approved=a.yes)
+                print(json.dumps(result,ensure_ascii=False)); return 0
+            except (ValueError,OSError):
+                print(json.dumps({'ok':False,'error':{'code':'INVALID_OR_CONFLICT'}})); return 2
         if a.workspace is None:
             configured=_workspace_os.environ.get('SRF_WORKSPACE')
             if not configured or not Path(configured).is_absolute():
