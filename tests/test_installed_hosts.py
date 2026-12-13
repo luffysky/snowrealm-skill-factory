@@ -27,7 +27,7 @@ class InstalledHostTests(unittest.TestCase):
         def req(method,params=None):
             return dispatch({'jsonrpc':'2.0','id':1,'method':method,'params':params or {}})
         self.assertIn('serverInfo',req('initialize')['result'])
-        self.assertEqual(len(req('tools/list')['result']['tools']),3)
+        self.assertEqual(len(req('tools/list')['result']['tools']),4)
         self.assertIn('content',req('tools/call',{'name':'language_options'})['result'])
         self.assertIn('error',req('tools/call',{'name':'release'}))
         self.assertIsNone(dispatch({'jsonrpc':'2.0','method':'notifications/initialized'}))
@@ -53,3 +53,16 @@ class InstalledHostTests(unittest.TestCase):
                 self.assertEqual((Path(result['backup'])/'SKILL.md').read_bytes(),LEGACY_ENTRY.encode())
                 result=manage('remove',host,home=home,approved=True)
                 self.assertEqual((Path(result['backup'])/'SKILL.md').read_bytes(),ENTRY.encode())
+
+    def test_mcp_shared_workspace(self):
+        from snowrealm_factory.job_store import JobStore
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as other:
+            JobStore(tmp).create('shared-job')
+            JobStore(other).create('other-job')
+            request={'jsonrpc':'2.0','id':1,'method':'tools/call','params':{'name':'job_status','arguments':{'job':'shared-job'}}}
+            result=dispatch(request,workspace=tmp)
+            self.assertEqual(json.loads(result['result']['content'][0]['text'])['status'],'QUEUED')
+            self.assertIn('error',dispatch(request,workspace=other))
+            self.assertIn('error',dispatch(request))
+            request['params']['arguments']['job']='../other-job'
+            self.assertIn('error',dispatch(request,workspace=tmp))

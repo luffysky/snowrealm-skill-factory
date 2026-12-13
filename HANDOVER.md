@@ -1,4 +1,8 @@
 
+## MCP shared workspace integration
+
+Previous migration CI 49064431205/49064431192 SUCCESS. Added read-only MCP job_status bound to explicit workspace and cross-workspace isolation tests, native smoke updated. New CI pending; no provider registration claim. 99/115 until remaining acceptance.
+
 ## Installed adapter migration round
 
 ade056c native 49063523153 and core 49063523225 SUCCESS. Added exact-known previous adapter migration, local backup on update/remove, failed-update restoration, cooperating lock, unknown hash-matched entry refusal and migration tests. Pending exact commit CI. Original 115 IDs and P09 unchanged; 99/115 until scoped acceptance. No registry release.

@@ -49,7 +49,7 @@ jobs:
                   assert installed('hosts','remove',host,'--yes')['status']=='ABSENT'
               request = {'jsonrpc':'2.0','id':1,'method':'tools/list'}
               response = subprocess.run([str(exe),'mcp'],input=json.dumps(request)+'\n',env=env,check=True,capture_output=True,text=True,timeout=60)
-              assert len(json.loads(response.stdout)['result']['tools'])==3
+              assert len(json.loads(response.stdout)['result']['tools'])==4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

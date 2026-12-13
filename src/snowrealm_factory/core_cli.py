@@ -203,7 +203,7 @@ def main(argv=None, *, confirm=None):
         a=_parser().parse_args(argv)
         if a.cmd=='mcp':
             from .mcp_stdio import serve
-            return serve()
+            return serve(a.workspace)
         if a.cmd=='hosts':
             from .host_manager import manage
             try:
