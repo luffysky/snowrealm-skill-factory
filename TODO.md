@@ -411,3 +411,7 @@ Community 的單一 Skill 核心授權已放開，所有 DEVELOPMENT edition bui
 ### 2026-12-13 P03 CLI 入口驗收
 
 P03-T001 scoped PASS：4d4863c Core 49017518796、Native 49017518798；bc61610 Core 49017542665、Native 49017542640 全 SUCCESS。離線本地 tarball npx、全域 PATH、共用工作區回歸通過。P03 12/13，99/115（86.09%）。Registry 名稱、正式分發與簽章仍待 P08/P09；P03-T002 安裝管理及 P04 真實宿主仍未結案。
+
+## 2026-12-13 P03/P04 接續
+
+99/115（86.09%），P03 12/13，P04 9/11；P03-T001 scoped PASS（49017518796/49017518798/49017542665/49017542640）。d5286a9 新增 source host kit install-user candidate：Codex ~/.agents/skills、Claude Code ~/.claude/skills，明確 home、互動同意、create-only、拒絕覆寫；5ac864a 新增隔離測試。待 CI、現行宿主文件與實際 discovery 驗證；不是 npm 內建安裝器，未完成 remove/update/MCP。P03-T002/P04-T002/T003 保持開啟。原 P09 不變，無正式發布。
