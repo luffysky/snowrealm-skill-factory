@@ -1,4 +1,8 @@
 
+## P08 build-environment SBOM
+
+Confirmed d119659 core 49085426510 and native 49085426455 SUCCESS: same-input deterministic ZIP and aggregate inventory. Added CycloneDX 1.5 installed build-environment inventory for each native OS, sorted components and version identity, regression tests and inclusion in hashed aggregate archive. Scope is build environment, not complete embedded binary contents or CVE certification. New CI pending. P03/P04 stay closed (102/115); P08/P09 gates unchanged.
+
 ## 2026-12-13 P03/P04 engineering closeout
 
 P03-T002/P04-T002/P04-T003 scoped PASS; P03 13/13, P04 11/11, 102/115（88.70%）. Evidence: [closeout](docs/evidence/P03-P04-engineering-closeout.md). Real host/account acceptance and original P09 gates retained. P08-T006/T008 remain open. No public release.

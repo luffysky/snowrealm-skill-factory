@@ -7,6 +7,7 @@ on:
       - 'packaging/build_native.py'
       - 'packaging/build_npm_bridge.py'
       - 'packaging/release_assets.py'
+      - 'packaging/build_sbom.py'
       - 'packaging/requirements-build.txt'
       - 'pyproject.toml'
       - 'src/snowrealm_factory/**'
@@ -27,6 +28,7 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install . -r packaging/requirements-build.txt
       - run: python packaging/build_native.py --output native-output
+      - run: python packaging/build_sbom.py build-sbom.json
       - name: Smoke test bundled CLI
         shell: python
         run: |
@@ -94,6 +96,7 @@ jobs:
           path: |
             native-output/dist/
             npm-tarballs/*.tgz
+            build-sbom.json
           if-no-files-found: error
           retention-days: 7
 
@@ -133,6 +136,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          for candidate in candidates/srf-development-*; do
+            test -f "$candidate/build-sbom.json"
+            cp "$candidate/build-sbom.json" "aggregate-tarballs/$(basename "$candidate")-sbom.json"
+          done
           python packaging/release_assets.py aggregate-tarballs release-a.zip --commit "$GITHUB_SHA"
           python packaging/release_assets.py aggregate-tarballs release-b.zip --commit "$GITHUB_SHA"
           cmp release-a.zip release-b.zip
