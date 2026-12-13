@@ -1,4 +1,8 @@
 
+## P09 E01 completed compact pair
+
+Equal 800-token/210-second replay still had truncation and timeout. A separately scored five-line pair completed in both arms. Candidate retained the evidence limits and HOLD but omitted the explicit NOT_RUN label. Competitor inferred market preference from mismatched records. Evidence preserved; T009 remains open at 107/115.
+
 ## P09 E01 reference-excerpt timing diagnostic
 
 Two new E01 pairs with scoped competitor references produced no full pair. Both candidate outputs hit the token cap and both competitor outputs reached the 100-second limit. Partial outputs preserved. No score awarded; total remains 107/115.

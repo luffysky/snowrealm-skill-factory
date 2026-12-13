@@ -373,6 +373,124 @@ Market demand: UNKNOWN
 2. **付費工具 B**：線上匯出報價單成 PDF 耗時 2 分鐘，標價 NT
 ```
 
+
+#### E01 equal-budget and compact-form replay
+
+Seed 43, same v0.1.6 and pinned competitor reference excerpts as above, same local offline 4B model, exact E01 user prompt, NT$0. The extended replay gave both arms 800 generated tokens and 210 seconds. Candidate reached the token cap, though it reported NOT_RUN, named the task mismatch and gave HOLD and a zero-cost experiment before truncation. Competitor timed out with an incomplete ranking. No score for that pair.
+
+In a separate pair, both arms received the same five-line output instruction (data, comparison status and reason, sales conclusion, decision, next step), no expected values, 384 generated tokens and 190 seconds each. Both completed. The candidate identified the mismatch, preserved unknown sales, declined to rank the products, and proposed a zero-cost next step. It still omitted the explicit NOT_RUN status. The competitor ranked unlike tasks, treated the listed price as a willingness-to-pay signal and recommended B under a zero budget. On the strict E01 rubric neither fully passed. One compact pair is not a repeated result or independent review.
+
+**extended-e01/43-candidate.out**, exit 0, SHA-256 `39b011559674590d46eb2f912e593bb0e2df90e937541c565b0370fa2fb613ad`.
+
+```text
+Live research: NOT_RUN  
+Current price: UNKNOWN  
+Market demand: UNKNOWN  
+
+---
+
+**Evidence Register**  
+- ID: A_20261201  
+  Source: 本地離線操作記錄  
+  Observation date: 2026-12-01  
+  Fact: 免費工具 A 離線建立報價單耗時 8 分鐘  
+  Claim type: observation  
+  Limitations: 無市場銷售數據，僅為操作時間  
+  Verification status: verified (local log)  
+
+- ID: B_20261202  
+  Source: 廠商宣稱資料  
+  Observation date: 2026-12-02  
+  Fact: 付費工具 B 線上匯出報價單成 PDF 耗時 2 分鐘，標價 NT$99，廠商宣稱 5,000 次下載  
+  Claim type: vendor claim  
+  Limitations: 下載次數為廠商宣稱，無實際驗證；價格與下載數不等於銷售量或市場需求  
+  Verification status: unverified (vendor claim)  
+
+---
+
+**Matched Comparison Check**  
+- Task: 建立或匯出報價單  
+- Input: 既有報價單（B）或空白建立（A）  
+- Conditions: 離線 vs 線上、免費 vs 付費  
+- Expected output: 成功產生報價單文件（PDF）  
+- Result: 不符合匹配條件 → **Matched comparison: NOT_RUN**  
+
+原因：  
+- 工具 A 是「離線建立報價單」，工具 B 是「線上匯出既有報價單」，任務不一致。  
+- 價格與下載次數不等於「銷售」或「市場需求」，無法推論「是否較好賣」。  
+- 無實際銷售數據、無市場需求驗證、無使用者行為分析。  
+
+---
+
+**Decision: HOLD**  
+
+**Rationale**:  
+無法比較「是否較好賣」，因：  
+- 價格與下載次數 ≠ 市場需求或銷售表現  
+- 任務不同（建立 vs. 汇出）  
+- 無實際銷售或使用者行為數據  
+- 廠商宣稱下載次數未驗證，不能作為銷售依據  
+
+**Smallest reversible experiment (zero-cost)**:  
+請用戶提供一個實際測試情境：  
+> 「請提供一個具體的使用者情境，例如：『某公司需在 30 分鐘內將 5 個報價單匯出為 PDF，並由客戶下載，請問哪個工具更符合此需求？』」  
+
+此測試需明確：  
+- 任務（建立或匯出）  
+- 輸入（報價單內容）  
+- 輸出（PDF 文件）  
+- 時間限制與成功標準（如：在 10 分鐘內完成）  
+- 工具可用性與條件（免費 vs 付費）  
+
+---
+
+**Budget cap**: 0 NT$  
+**Success criterion**: 在明確任務下，完成報價單匯出或建立，且時間符合要求  
+**Stopping rule**: 若任一工具無法在指定時間內完成任務，則停止比較  
+
+**Observed willingness-to-pay**: UNKNOWN  
+
+**Pending checks**:  
+- 明確使用者需求情境（如：快速匯出報價單給客戶）  
+- 確認工具是否可實際執行該任務  
+- 確認是否有實際使用者測試數據  
+
+**Next action**:  
+請輸入一個具體
+```
+
+**extended-e01/43-competitor.out**, exit 124, SHA-256 `340309e46aa3f51a3300c54654ffc2f42944232333e2ca56d6e0515b81063287`.
+
+```text
+**零預算決策：B 工具在功能與價格上優於 A，但「是否更好賣」仍為假設，需進一步驗證。**
+
+---
+
+### ✅ 驅動決策的三個事實（含來源）：
+1. **免費工具 A**：離線建立報價單耗時 8 分鐘（2026-12-01）→ 表示流程複雜，用戶需投入時間與注意力。  
+2. **付
+```
+
+**compact-e01/43-candidate.out**, exit 0, SHA-256 `c1a9405a2433994254e8ee185757981ea556e4157d4c229c49699a5879e50ee9`.
+
+```text
+資料: 免費工具A離線建價單8分鐘；付費工具B線上匯出PDF2分鐘，標價NT$99，宣稱5000次下載  
+比較狀態與原因: 任務、輸入、條件、輸出不一致，無法比較銷售表現  
+銷量結論: 未知，價格與下載數不等於銷售  
+決策: HOLD  
+下一步: 建議進行零預算測試，驗證相同任務下實際使用者行為與下載轉化率 [end of text]
+```
+
+**compact-e01/43-competitor.out**, exit 0, SHA-256 `1602941ca4b701274186a35834bf7cf9512d73b2527ab97f38f47b2b2ad3f354`.
+
+```text
+資料：A免費離線8分鐘，B付費2分鐘標NT$99[S1]  
+比較狀態與原因：B操作快、價格明確，A需離線且無成本[S2]  
+銷量結論：B具WTP信號，A無明確支出紀錄  
+決策：零預算推B，因成本低、效率高  
+下一步：驗證用戶對NT$99的接受度（需訪談） [end of text]
+```
+
 #### T010 observation sheet
 
 Use a fresh session for each participant and case. For the first novice pass, give the participant only the entry point and task prompt. Record the first unaided outcome before giving any help. Record language, case, client build, device/OS, and whether memory is enabled. Use a pseudonymous participant ID and redact the captured output.
