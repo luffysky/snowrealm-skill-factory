@@ -1,4 +1,8 @@
 
+## P09 Market Intelligence Pro Owner-approved development draft
+
+The Owner approved the exact proposed scope on 2026-12-13. Factory generated the v0.1.0 development draft from that scope and verified a local reopen with all six product tasks pending. The draft and workspace checkpoint were delivered privately. Continue with hosted behavioral acceptance, a product-specific version update and legitimately entitled cross-host handover. Global completion remains 106/115.
+
 ## P09 verified CI draft and snapshot restore
 
 [Core regression 49097686698](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/49097686698) on `ea91753` completed successfully. The job log showed 657 executed tests and the signed fixture snapshot test passed. Downloaded [QA artifact 16668933027](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/49097686698/artifacts/16668933027) and verified both ZIPs, manifest and task digests, five product files and six pending tasks. T007/T008 remain open under their original acceptance criteria. Global progress stays 106/115.
