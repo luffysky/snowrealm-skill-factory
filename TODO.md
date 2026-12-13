@@ -511,3 +511,7 @@ Owner directed skipping T004/T006 real external acceptance for now and continuin
 ## P09 batch 2 product scope preview
 
 6e5ed48 core 49093493543 and locked runtime 49093493551 SUCCESS. Added proposed Market Intelligence Pro scope and actual Community Factory intake/review/checklist preview entry with isolated regression. No scope approval or production is asserted. Historical market scan remains partial; T007/T008 remain open pending owner-approved scope and generated artifacts. T004/T006 deferred. 106/115 unchanged.
+
+## P09 Market Intelligence Pro draft generator
+
+Preview regression 49093877420 SUCCESS on 020437c. Added original agent-authored five-file proposal and actual Community Factory approve/start/preview/write/verify/export pipeline, with explicit interactive exact-scope confirmation for real use. CI exercises an isolated draft and rejection of declined scope, not real owner approval. No paid handover bypass or release. Product behavioral tests and owner-approved persistent draft remain open. 106/115 unchanged.

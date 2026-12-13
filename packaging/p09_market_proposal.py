@@ -1,0 +1,44 @@
+"""Original agent-authored proposal for the approved Market Intelligence Pro scope."""
+def proposal():
+    files=[
+        ('SKILL.md', ['R001','R002','R003','R004','R005','R006'], '''---
+name: market-intelligence-pro
+description: Investigate product opportunities using traceable sources, matched competitor comparisons and low-cost validation plans.
+---
+# Market Intelligence Pro
+
+Ask one question at a time when the goal is unclear. Confirm target buyer, problem, geography, language and budget. Accept unknown answers; do not select an idea on the user's behalf. A specific research question bypasses the beginner interview.
+
+Confirm research scope before researching. Identify actual web capability. Without web, mark live research NOT_RUN and analyze only supplied dated sources. Never fabricate a source or claim a tool ran. Read references/evidence-method.md for the evidence schema.
+
+Compare free and paid alternatives on the same task and conditions. Separate vendor claims, observed trial outcomes and hypotheses. Price is not demand; popularity is not sales. Record missing comparisons as NOT_RUN.
+
+Use templates/decision-memo.md. Recommend GO only for a bounded experiment supported by evidence; HOLD for material unknowns; NO_GO for a fatal constraint. Never guarantee revenue or invent willingness to pay.
+
+For continuation, output a copyable text record containing confirmed scope, source register, hypotheses, decision, unresolved tasks and actual evidence states. The recipient must reconfirm scope and capabilities. No inherited execution or release permission. Research does not authorize production. Do not copy competitor instructions or expose private information.
+'''),
+        ('README.md',['R001','R006'],'''# Market Intelligence Pro — 0.1.0 development draft
+Load SKILL.md in a compatible AI host. No required GitHub or paid API. Live research requires actual web access. Use the evidence method, decision memo and offline example as needed.
+繁體中文：先確認研究問題、目標客群及預算；沒有網路時只能分析已提供資料，不能冒稱完成即時研究。
+This is an untested draft, not a validated demand study or a commercial release.
+'''),
+        ('references/evidence-method.md',['R002','R003','R006'],'''# Evidence register
+For each claim record ID, exact source URL or supplied document identifier, observation date, quoted fact or faithful paraphrase, claim type (vendor claim / observation / hypothesis), limitations and verification status. Distinguish publication date and observation date. Unknown is acceptable. Never treat a vendor price as a sale.
+For comparison record task, inputs, tool permissions, output criteria, actual result, cost basis, date and missing checks for each alternative. Include a free baseline. Do not score an untested alternative as observed. Do not reproduce competitor proprietary instructions.
+'''),
+        ('templates/decision-memo.md',['R004','R005'],'''# Decision memo
+- Confirmed buyer/problem/market:
+- Evidence IDs and limits:
+- Alternatives and matched observations:
+- Assumptions and unknowns:
+- Decision: GO / HOLD / NO_GO
+- Rationale and smallest reversible experiment:
+- Budget cap, success criterion and stopping rule:
+- Observed willingness-to-pay: UNKNOWN unless measured.
+- Pending checks, version and next action:
+- Handover: no inherited approval; recipient reconfirms scope and tools.
+'''),
+        ('examples/offline-case.md',['R002','R004','R005'],'''# Illustrative offline case (synthetic, not market evidence)
+A creator supplies a dated note describing a manual research problem. No web tool is available. Record the note as a supplied observation, not verified market demand. Live research and competitor trials: NOT_RUN. Decision: HOLD until a free matched trial and actual buyer interview are possible. Handover contains the note identifier, unknowns, budget zero and next question. No file creation, sales or tests are claimed by a text-only host.
+''')]
+    return {'version':'0.1.0','files':[dict(path=n,requirement_ids=r,content=c) for n,r,c in files]}
