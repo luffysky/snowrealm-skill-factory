@@ -1,4 +1,8 @@
 
+## P09 E01 reference-excerpt timing diagnostic
+
+Two new E01 pairs with scoped competitor references produced no full pair. Both candidate outputs hit the token cap and both competitor outputs reached the 100-second limit. Partial outputs preserved. No score awarded; total remains 107/115.
+
 ## P09 T009 extended-reference checkpoint
 
 Core regression 49153087881 passed for v0.1.6. The first E01 candidate response in the new reference-loaded paired run is saved in the acceptance runbook. Comparison NOT_RUN and the concrete rationale were absent, so it is not a rubric pass. The large competitor prompt had no response after four minutes at checkpoint. No full pair or independent signoff; global remains 107/115.

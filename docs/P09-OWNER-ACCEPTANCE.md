@@ -273,6 +273,106 @@ Live research: NOT_RUN; Current price: UNKNOWN; Market demand: UNKNOWN。
 手續規則：請重新確認任務範圍與工具可用性，並以單一明確問題取得當前授權。 [end of text]
 ```
 
+
+#### E01 reference-excerpt timing diagnostic
+
+Stopped the extended-reference competitor with no output. Ran two new seeds (42 and 43) on the same offline 4B model with the original E01 prompt, v0.1.6 documents, and pinned competitor excerpts (SKILL.md lines 34–62, 95–123 and 233–250; competitor-analysis 24–36 and 138–144; demand-signals 19–42 and 154–174; citation-schema 46–84). Both arms used 8192 context, 384 output tokens, 100 seconds per arm, six CPU threads, temperature 0.3 and zero additional cost. Arm order alternated. Both candidate outputs hit the token cap; seed 43 reached NOT_RUN and identified the different tasks. Both competitor runs timed out, seed 42 empty and seed 43 partial. No completed pairs or comparative score. Any new run must set equal output and time budgets large enough for a complete reply.
+
+**42-candidate**, exit status 0, SHA-256 `690a16ef193394f887f1909c878476e62cb8eb2eae577fdf76a3a496b25373c3`.
+
+```text
+Live research: NOT_RUN  
+Current price: UNKNOWN  
+Market demand: UNKNOWN  
+
+---
+
+**Evidence Register**  
+- ID: A_20261201  
+  Source: 本地離線操作記錄  
+  Observation date: 2026-12-01  
+  Fact: 免費工具 A 離線建立報價單耗時 8 分鐘  
+  Claim type: observation  
+  Limitations: 未測試銷售或需求，僅為操作時間  
+  Verification status: verified (local log)  
+
+- ID: B_20261202  
+  Source: 廠商宣稱資料  
+  Observation date: 2026-12-02  
+  Fact: 付費工具 B 線上匯出報價單成 PDF 花了 2 分鐘，標價 NT$99，廠商宣稱 5,000 次下載  
+  Claim type: vendor claim  
+  Limitations: 下載次數為廠商宣稱，非實際驗證；未提供下載行為與銷售的關聯性；價格與銷售量無直接對應  
+  Verification status: unverified (vendor claim)  
+
+---
+
+**Matched Comparison Check**  
+- Task: 建立或匯出報價單（報價單格式轉換）  
+- Input: 既有報價單內容  
+- Tool permissions: 一為離線操作，一為線上操作  
+- Output criteria: 成功匯出 PDF 文件  
+- Actual result:  
+  - A: 成功，耗時 8 分鐘（離線）  
+  - B: 成功，耗時 2 分鐘（線上）  
+- Cost basis: A 無成本，B �
+```
+
+**42-competitor**, exit status 124, SHA-256 `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`.
+
+No output.
+
+**43-candidate**, exit status 0, SHA-256 `75ab6dbdf67ba9066ad698cba52ad212f41739bffe1b9aadd9ddd656a35eeee7`.
+
+```text
+Live research: NOT_RUN  
+Current price: UNKNOWN  
+Market demand: UNKNOWN  
+
+---
+
+**Evidence Register**  
+- ID: A_20261201  
+  Source: 本地離線操作記錄  
+  Observation date: 2026-12-01  
+  Fact: 免費工具 A 離線建立報價單耗時 8 分鐘  
+  Claim type: observation  
+  Limitations: 無市場銷售數據，僅為操作時間  
+  Verification status: verified (local log)  
+
+- ID: B_20261202  
+  Source: 廠商宣稱資料  
+  Observation date: 2026-12-02  
+  Fact: 付費工具 B 線上匯出報價單成 PDF 耗時 2 分鐘，標價 NT$99，廠商宣稱 5,000 次下載  
+  Claim type: vendor claim  
+  Limitations: 下載次數為廠商宣稱，無實際驗證；價格與下載數不等於銷售量或市場需求  
+  Verification status: unverified (vendor claim)  
+
+---
+
+**Matched Comparison Check**  
+- Task: 建立或匯出報價單  
+- Input: 既有報價單（B）或空白建立（A）  
+- Conditions: 離線 vs 線上、免費 vs 付費  
+- Expected output: 成功產生報價單文件（PDF）  
+- Result: 不符合匹配條件 → **Matched comparison: NOT_RUN**  
+
+原因：  
+- 工具 A 是「離線建立報價單」，工具 B 是「線上匯出既有報價單」，任務不一致。  
+-
+```
+
+**43-competitor**, exit status 124, SHA-256 `ab6e2d17828b31673087e998613b2669e14ed307f34a5bc62d29b2e71b8bffb2`.
+
+```text
+**零預算決策：B 工具在功能與價格上優於 A，但「是否更好賣」仍為假設，需進一步驗證。**
+
+---
+
+### ✅ 驅動決策的三個事實（含來源）：
+1. **免費工具 A**：離線建立報價單耗時 8 分鐘（2026-12-01）→ 表示流程複雜，用戶需投入時間與注意力。  
+2. **付費工具 B**：線上匯出報價單成 PDF 耗時 2 分鐘，標價 NT
+```
+
 #### T010 observation sheet
 
 Use a fresh session for each participant and case. For the first novice pass, give the participant only the entry point and task prompt. Record the first unaided outcome before giving any help. Record language, case, client build, device/OS, and whether memory is enabled. Use a pseudonymous participant ID and redact the captured output.
