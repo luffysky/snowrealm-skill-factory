@@ -7,3 +7,12 @@ Core regression [49095954353](https://github.com/luffysky/snowrealm-skill-factor
 - Actual product tasks.json/TODO views, scope/version/manifest/archive/task digest binding, local reopen with six pending product tasks, altered archive refusal and Community paid-handover denial: engineering PASS.
 - Test approval callbacks are not actual owner scope approval. No model behavioral trials, customer demand validation, real cross-host acceptance or commercial publication. The product artifact was temporary in CI.
 - T007 and T008 remain open for their original full gates, including actual owner-approved product, eligible advanced handover, revision/update and restore. No new global task IDs.
+
+## Retained draft and fixture snapshot restore
+
+2026-12-13. Tested source `ea91753af7061124544458fddfc3743b86130b25`.
+[Core regression 49097686698](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/49097686698), job 151028363189, passed. The Python log reported 657 tests and `test_entitled_snapshot_restore_of_market_product` individually passed. The test exercised export/import under an ephemeral signed Creator fixture, checked the restored manifest and pending task IDs, and required fresh scope approval.
+
+Downloaded [QA artifact 16668933027](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/49097686698/artifacts/16668933027) and verified the outer SHA-256 against Actions metadata, both ZIP CRC checks, the six retained filenames, the inner archive and task ledger SHA-256 values, the canonical manifest digest and the size and SHA-256 of each of its five product files. Scope and version matched across the manifest, evidence and resume record. Six tasks remained pending, paid handover was blocked and release authorization was false.
+
+The inner QA draft SHA-256 was `5248086db264a8070013d86c3ce152965be033df7af46f83f646fc75b279c58a`. Owner scope approval, real AI behavior, actual product revision and commercial cross-host handover remain open.

@@ -1,4 +1,8 @@
 
+## P09 verified CI draft and snapshot restore
+
+[Core regression 49097686698](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/49097686698) on `ea91753` completed successfully. The job log showed 657 executed tests and the signed fixture snapshot test passed. Downloaded [QA artifact 16668933027](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/49097686698/artifacts/16668933027) and verified both ZIPs, manifest and task digests, five product files and six pending tasks. T007/T008 remain open under their original acceptance criteria. Global progress stays 106/115.
+
 ## P09 retained QA draft evidence and entitled restore exercise
 
 1c68d81 core 49097438065 SUCCESS; actual retained QA draft artifact 16668859538 confirmed present. Added actual product snapshot export/import regression using isolated ephemeral Creator signing key and real signature verification (no production key or paid feature bypass), restored artifact manifest, revoked approval and pending task checks. No real commercial license/host handover asserted. T007/T008 full gates retained. 106/115 unchanged.

@@ -528,6 +528,8 @@ Preview regression 49093877420 SUCCESS on 020437c. Added original agent-authored
 - [x] T008 engineering: product-specific TODO and tasks.json, version-bound evidence and local resume.
 - [x] T008 engineering: altered archive and unauthorized paid handover rejected.
 - [x] T007/T008 engineering: retained actual QA draft and evidence, CI 49097438065 artifact 16668859538.
+- [x] T008 engineering: signed Creator fixture snapshot export/import retained the artifact manifest and task IDs, with fresh scope approval required after restore. [Core regression 49097686698](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/49097686698) on `ea91753`.
+- [x] T007/T008 engineering: downloaded and independently checked all six files in [QA artifact 16668933027](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/49097686698/artifacts/16668933027), including the draft archive, manifest, tasks and resume state.
 - [ ] T008 actual product revision/update, entitled cross-host handover and restore.
 
 Evidence: [P09-T007/T008 scoped results](docs/evidence/P09-T007-T008-engineering.md), exact 7133f28. Global completion stays 106/115; T004/T006 deferred, not waived.
