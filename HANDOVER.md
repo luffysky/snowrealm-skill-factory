@@ -1,4 +1,8 @@
 
+## P09 Market v0.1.3 active workspace checkpoint
+
+The Owner-approved workspace was copied, updated to the T007-accepted v0.1.3 draft, archived and restored in a clean directory. Resume verified the original scope, v0.1.3, six pending product tasks and matching evidence. Rolled the restored copy back to v0.1.0 successfully. The updated checkpoint was delivered privately. Formally entitled cross-host transfer remains blocked; global remains 107/115.
+
 ## P09-T007 closed on Market Intelligence Pro v0.1.3
 
 The unchanged v0.1.3 draft passed the remaining default-format offline inference on network-isolated Qwen3-4B-Instruct-2507. Together with the prior owner approval, actual generated draft, hosted research and exact ZIP-to-text replay, this closes T007. P09 4/12, global 107/115. T004 low-capability Factory host tests, T008 commercial transfer, independent review and release gates stay open.

@@ -556,6 +556,7 @@ Preview regression 49093877420 SUCCESS on 020437c. Added original agent-authored
 - [x] T007/T008 engineering: downloaded and independently checked all six files in [QA artifact 16668933027](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/49097686698/artifacts/16668933027), including the draft archive, manifest, tasks and resume state.
 - [x] T008 product-specific revision smoke: v0.1.1 materialized and exported beside v0.1.0 in a copy of the Owner-approved workspace; old version still reopened and duplicate versions were rejected.
 - [x] T008 v0.1.1 activation and v0.1.0 rollback passed in a copy of the Owner-approved workspace; six pending tasks retained and mismatched archive rejected.
+- [x] T008 v0.1.3 Owner workspace checkpoint activated and restored locally; six pending tasks retained and rollback to v0.1.0 verified.
 - [ ] T008 formally entitled cross-host handover and restore.
 
 Evidence: [P09-T007/T008 scoped results](docs/evidence/P09-T007-T008-engineering.md), including the v0.1.3 closeout. Global completion is 107/115; T004/T006 remain deferred.
