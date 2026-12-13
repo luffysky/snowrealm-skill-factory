@@ -1,7 +1,9 @@
+import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
-from snowrealm_factory.host_manager import manage, HOSTS, NAME
+from snowrealm_factory.host_manager import manage, HOSTS, NAME, LEGACY_ENTRY, ENTRY
 from snowrealm_factory.mcp_stdio import dispatch
 
 class InstalledHostTests(unittest.TestCase):
@@ -29,3 +31,25 @@ class InstalledHostTests(unittest.TestCase):
         self.assertIn('content',req('tools/call',{'name':'language_options'})['result'])
         self.assertIn('error',req('tools/call',{'name':'release'}))
         self.assertIsNone(dispatch({'jsonrpc':'2.0','method':'notifications/initialized'}))
+
+    def test_known_migration_and_unknown_refusal(self):
+        for host,folder in HOSTS.items():
+            with tempfile.TemporaryDirectory() as tmp:
+                home=Path(tmp)
+                manage('add',host,home=home,approved=True)
+                target=home/folder/'skills'/NAME
+                def put(entry):
+                    raw=entry.encode()
+                    (target/'SKILL.md').write_bytes(raw)
+                    (target/'srf-managed.json').write_text(json.dumps({
+                        'protocol':'SRF-MANAGED/1','sha256':hashlib.sha256(raw).hexdigest()}))
+                put('unrecognized entry')
+                with self.assertRaises(ValueError):
+                    manage('update',host,home=home,approved=True)
+                self.assertEqual((target/'SKILL.md').read_text(),'unrecognized entry')
+                put(LEGACY_ENTRY)
+                result=manage('update',host,home=home,approved=True)
+                self.assertEqual((target/'SKILL.md').read_bytes(),ENTRY.encode())
+                self.assertEqual((Path(result['backup'])/'SKILL.md').read_bytes(),LEGACY_ENTRY.encode())
+                result=manage('remove',host,home=home,approved=True)
+                self.assertEqual((Path(result['backup'])/'SKILL.md').read_bytes(),ENTRY.encode())

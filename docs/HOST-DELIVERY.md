@@ -60,3 +60,5 @@ For ChatGPT use the documented editor route (Plugins > Skills > Add > Create wit
 
 ## Installed CLI candidate
 ` srf hosts list`, `srf hosts add codex --yes`, `srf hosts add claude-code --yes`, `srf hosts remove codex --yes`. Explicit consent; only a minimal CLI adapter is installed. Modified or older entries require manual review; no provider config mutation. `srf mcp` exposes read-only language, host matrix and advisory native-turn over stdio. Production and release remain gated. Actual provider discovery is NOT_RUN. Package updates remain with the package manager.
+
+Installed adapter updates: `srf hosts update codex --yes` (or `claude-code`) migrates only the exact known preceding entry. Unknown or modified bytes are rejected even when accompanied by a matching self-generated hash. Updates and removals preserve previous files in a sibling `srf-backups` directory; failed update restores the previous entry. Backups are local, not uploaded. Package binary upgrades use the package manager. Actual provider discovery remains NOT_RUN.

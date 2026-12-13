@@ -419,3 +419,7 @@ P03-T001 scoped PASS：4d4863c Core 49017518796、Native 49017518798；bc61610 C
 ## 2026-12-13 P03/P04 installed CLI evidence
 
 cf4b58e: installed hosts list/add/update/remove and MCP advisory transport, all five workflows SUCCESS (49063255689, 49063255415, 49063255295, 49063255290, 49063255373). Added native executable lifecycle smoke in isolated home, npm PATH hosts list, native MCP stdio smoke and tarball artifact retention. New exact commit CI pending. Older payload update deliberately refuses modification until trusted migration implemented. No actual host discovery or account claim; original P09 retained. Progress 99/115 until remaining acceptance.
+
+## Installed adapter migration round
+
+ade056c native 49063523153 and core 49063523225 SUCCESS. Added exact-known previous adapter migration, local backup on update/remove, failed-update restoration, cooperating lock, unknown hash-matched entry refusal and migration tests. Pending exact commit CI. Original 115 IDs and P09 unchanged; 99/115 until scoped acceptance. No registry release.
