@@ -95,3 +95,42 @@ jobs:
             npm-tarballs/*.tgz
           if-no-files-found: error
           retention-days: 7
+
+  aggregate:
+    needs: cli
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: srf-development-*
+          path: candidates
+      - name: Combine same-run native candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t packages < <(find candidates -name '*.tgz' | sort)
+          test "${#packages[@]}" -eq 3
+          python packaging/build_npm_bridge.py --merge "${packages[@]}" --output combined
+          mkdir aggregate-tarballs
+          npm pack ./combined --pack-destination aggregate-tarballs --offline --ignore-scripts
+          mkdir consumer
+          cd consumer
+          npm init -y
+          npm install ../aggregate-tarballs/*.tgz --offline --ignore-scripts --no-audit --no-fund
+          npm exec --offline -- srf --workspace "$PWD/workspace" entitlements > result.json
+          node -e "if(require('./result.json').edition!=='community')process.exit(1)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: srf-multiplatform-development
+          path: aggregate-tarballs/*.tgz
+          if-no-files-found: error
+          retention-days: 7

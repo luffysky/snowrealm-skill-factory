@@ -1,4 +1,8 @@
 
+## P08 multi-platform candidate
+
+E5faf57 core 49068917737 and native 49068917740 SUCCESS. Added same-run three-OS npm candidate aggregation with strict archive allowlist, platform/metadata/hash validation, no extraction, offline aggregate install smoke and private artifact. Pending exact new CI. Binary rebuild reproducibility, SBOM and approved release flow not yet certified. No registry publication.
+
 ## Claude MCP user-scope ownership
 
 6cdfe3d core 49068300922 and native 49068300869 SUCCESS. Implemented Claude user-scope JSON inventory, strict exact ownership, idempotent add/remove, conflict refusal, malformed/duplicate key rejection, unrelated/project scope preservation tests. Official configuration location reviewed. New CI pending; actual provider invocation and external concurrency not yet certified. Fixed IDs remain 99/115 pending acceptance.
