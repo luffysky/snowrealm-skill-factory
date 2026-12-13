@@ -1,4 +1,8 @@
 
+## P09 T009 unmatched comparison guard
+
+The first v0.1.3 local E01 pair completed. The Skill response avoided a sales claim and returned HOLD, but ranked unlike timings and was truncated. Workspace maintenance removed the raw outputs; further pairs are unverified and no score is claimed. Prepared v0.1.5 with a hard matching rule in the instructions and evidence reference. 22 engineering regressions passed; generated QA ZIP SHA-256 f492e5e2171d1dac600089e8520e15da7c493d87ae6602fd3aa92401132a4aa4. T007 remains closed on v0.1.3. Rerun scored comparisons on a newly frozen candidate; T009 remains open and progress 107/115.
+
 ## P09 Market v0.1.3 active workspace checkpoint
 
 The Owner-approved workspace was copied, updated to the T007-accepted v0.1.3 draft, archived and restored in a clean directory. Resume verified the original scope, v0.1.3, six pending product tasks and matching evidence. Rolled the restored copy back to v0.1.0 successfully. The updated checkpoint was delivered privately. Formally entitled cross-host transfer remains blocked; global remains 107/115.
