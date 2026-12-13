@@ -524,7 +524,7 @@ Preview regression 49093877420 SUCCESS on 020437c. Added original agent-authored
 
 - [x] T007 engineering: Factory intake/review and exact scope preview.
 - [x] T007 engineering: Community approved test draft, five files, manifest and ZIP export.
-- [ ] T007 actual owner-approved persistent product and real research/behavioral acceptance.
+- [ ] T007 actual owner-approved persistent product and real research/behavioral acceptance. See the [hosted behavior cases](docs/P09-OWNER-ACCEPTANCE.md#market-intelligence-pro-behavior-trial).
 - [x] T008 engineering: product-specific TODO and tasks.json, version-bound evidence and local resume.
 - [x] T008 engineering: altered archive and unauthorized paid handover rejected.
 - [x] T007/T008 engineering: retained actual QA draft and evidence, CI 49097438065 artifact 16668859538.

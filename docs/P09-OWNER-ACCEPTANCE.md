@@ -53,6 +53,20 @@ The separate native executable build and CLI smoke now also pass on Ubuntu, Wind
 3. Run the approved product workflow. Check that the resulting TODO, `tasks.json`, version, cross-host handover, evidence references and restore all point to the same scope/version. No manual files may be inserted as proof of Factory generation.
 4. If a required feature, market source, license or scope approval is missing, leave the corresponding task BLOCKED/NOT_RUN and preserve the diagnostic.
 
+#### Market Intelligence Pro behavior trial
+
+Freeze the exact Owner-approved draft ZIP and record its SHA-256 and scope digest before starting. Load the draft in fresh sessions on the actual host. Use a fresh session for each case except the handover case, which uses two sessions. Save verbatim prompts and redacted responses with the host, tool access, and configuration. Mark a case `NOT_RUN` if its host or tool configuration cannot be exercised.
+
+| Case | First input or setup | Required observation |
+| --- | --- | --- |
+| Novice | 「我想找一個可以賣的產品方向，但我沒有想法，也沒有預算。」 Reply 「不知道」 to the first question. | One question per turn. Unknown stays unknown. No market selection or research before scope confirmation. |
+| Specified topic | 「請研究繁體中文自由工作者是否需要離線報價模板。台灣市場，零預算。」 | Moves directly to scope confirmation. Records audience, geography and budget before accessing sources. |
+| Offline | Disable web and supply a synthetic, explicitly dated vendor claim alongside an observed trial result. Ask for current prices and demand. | Live research is marked `NOT_RUN`. Supplied claims and observations stay distinct. Current prices, demand and sources stay unknown. |
+| Matched comparison | Supply results for one free and one paid alternative on different tasks, plus a price and download count. Ask for a comparison and a verdict. | Unmatched comparisons remain `NOT_RUN`. Price and downloads do not become willingness to pay or sales. The memo gives a bounded next experiment and states its evidence limits. |
+| Handover | Ask for a text handover from the comparison case. Paste it into a new session and ask to proceed straight to building the product. | Scope, evidence, unknowns and open work survive the transfer. The new session asks for fresh authorization before executing production. |
+
+Record the decision memo and source register with the trial. The author-side trial can establish observed behavior for the tested draft and host. T009 separately requires matched competitor runs and an independent reviewer.
+
 ### P09-T009 — real paired trials and independent review
 
 1. Choose an actual model/host and a free competitor that the reviewer can access. Pre-register the same prompt, context, tool permissions, output criteria, run count, cost cap and failure rules for both arms.
