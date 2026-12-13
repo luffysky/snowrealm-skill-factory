@@ -1,4 +1,8 @@
 
+## P09 retained QA draft evidence and entitled restore exercise
+
+1c68d81 core 49097438065 SUCCESS; actual retained QA draft artifact 16668859538 confirmed present. Added actual product snapshot export/import regression using isolated ephemeral Creator signing key and real signature verification (no production key or paid feature bypass), restored artifact manifest, revoked approval and pending task checks. No real commercial license/host handover asserted. T007/T008 full gates retained. 106/115 unchanged.
+
 ## P09 batch 2 engineering evidence and retained candidate
 
 7133f28 core 49095954353 SUCCESS; job log verified 656 executed tests and all three named Market tests ok. Updated TODO with completed child checks immediately. Added candidate evidence retention path through existing test entry, preserving draft ZIP and ledger/evidence as explicitly QA-only CI artifacts; no owner approval or commercial release. T007/T008 full gates retained; 106/115 unchanged.

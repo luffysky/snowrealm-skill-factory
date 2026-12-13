@@ -53,3 +53,37 @@ class MarketDraftTests(unittest.TestCase):
                 (target/'QA-NOT-RELEASE.md').write_text('Isolated test approval only. Behavioral tests and actual owner approval NOT_RUN. No release authorization.\n',encoding='utf-8')
             output.write_bytes(b'changed')
             with self.assertRaises(ValueError):resume_preview(work,output)
+
+    def test_entitled_snapshot_restore_of_market_product(self):
+        import base64
+        from unittest.mock import patch
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        from cryptography.hazmat.primitives.serialization import Encoding,PublicFormat
+        from snowrealm_factory import licensing
+        from snowrealm_factory.intake_service import IntakeService
+        from snowrealm_factory.portable import export_snapshot,import_snapshot
+        from snowrealm_factory.planning_gate import scope_approved
+        from snowrealm_factory.product_artifacts import verify_artifacts
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);work=root/'workspace';out=root/'market-DRAFT.zip'
+            initial=preview(work)
+            result=generate(work,out,expected_scope=initial['scope_sha256'],confirm=lambda _:True)
+            service=IntakeService(work)
+            key=Ed25519PrivateKey.generate()
+            public=root/'fixture-public.pem'
+            public.write_bytes(key.public_key().public_bytes(Encoding.PEM,PublicFormat.SubjectPublicKeyInfo))
+            payload={'product':licensing.PRODUCT,'release_series':licensing.RELEASE_SERIES,'edition':'creator','license_id':'market-qa-only'}
+            license_file=root/'fixture-license.json'
+            license_file.write_text(json.dumps({'payload':payload,'signature':base64.b64encode(key.sign(licensing.canonical(payload))).decode()}),encoding='utf-8')
+            snapshot=root/'snapshot.zip'
+            verifier=licensing.verify
+            # Inject only the ephemeral trust anchor, not an authorization result.
+            with patch.object(licensing,'verify',side_effect=lambda path:verifier(path,key_path=public)):
+                self.assertEqual(licensing.require('handover',license_file)['edition'],'creator')
+                export_snapshot(service,'market-intelligence-pro',snapshot,license_path=license_file,confirm=lambda:True)
+                import_snapshot(service,snapshot,'market-restored',license_path=license_file)
+            restored=service._read(service.store.directory('market-restored'))
+            self.assertFalse(scope_approved(restored))
+            self.assertEqual([x['id'] for x in restored['tasks']],[x['id'] for x in service._read(service.store.directory('market-intelligence-pro'))['tasks']])
+            self.assertTrue(all(x['status'] in ('TODO','REVIEW') for x in restored['tasks']))
+            self.assertEqual(verify_artifacts(service,'market-restored','0.1.0')['manifest_sha256'],result['verification']['manifest_sha256'])

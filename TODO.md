@@ -527,6 +527,11 @@ Preview regression 49093877420 SUCCESS on 020437c. Added original agent-authored
 - [ ] T007 actual owner-approved persistent product and real research/behavioral acceptance.
 - [x] T008 engineering: product-specific TODO and tasks.json, version-bound evidence and local resume.
 - [x] T008 engineering: altered archive and unauthorized paid handover rejected.
+- [x] T007/T008 engineering: retained actual QA draft and evidence, CI 49097438065 artifact 16668859538.
 - [ ] T008 actual product revision/update, entitled cross-host handover and restore.
 
 Evidence: [P09-T007/T008 scoped results](docs/evidence/P09-T007-T008-engineering.md), exact 7133f28. Global completion stays 106/115; T004/T006 deferred, not waived.
+
+## P09 retained QA draft evidence and entitled restore exercise
+
+1c68d81 core 49097438065 SUCCESS; actual retained QA draft artifact 16668859538 confirmed present. Added actual product snapshot export/import regression using isolated ephemeral Creator signing key and real signature verification (no production key or paid feature bypass), restored artifact manifest, revoked approval and pending task checks. No real commercial license/host handover asserted. T007/T008 full gates retained. 106/115 unchanged.
