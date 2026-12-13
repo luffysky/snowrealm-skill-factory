@@ -1,4 +1,8 @@
 
+## P09 batch 2 initiated; external gates deferred, not waived
+
+Owner directed skipping T004/T006 real external acceptance for now and continuing T007/T008. Reviewed current production gate and artifact code: Community can run approved single-Skill production (advance/scaffold/package), so historic market scan's blanket paid-production claim is stale; paid commercial report and handover must retain actual entitlement checks. Prior core 49092935824 failed public tree audit after new owner helper, now added exact path to reviewed allowlist, no broad exception. Preparing Community single-product route using dated partial source dossier; no commercial report, paid entitlement bypass or publication. 106/115 unchanged.
+
 ## P09 T004/T006 owner execution preparation
 
 Added concise Traditional Chinese real-host test cards and owner-local issuer acceptance helper for five packaged ceilings, 25 actual signed combinations, tamper rejection and redacted evidence. The helper must run on a trusted owner machine with the real issuer; it does not replace remaining negative/update/rights checks or certify custody. No production secret created in CI/chat, no paid model call, no fabricated host transcript. T004/T006 NOT_RUN for actual external gates; 106/115 unchanged. New regression pending.

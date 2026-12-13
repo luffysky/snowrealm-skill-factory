@@ -17,6 +17,7 @@ PUBLIC_PATHS = tuple(re.compile(p) for p in (
     r'docs/evidence/P07-public-baseline\.json',
     r'interfaces/browser/[A-Za-z0-9_-]+\.(?:html|js)',
     r'owner-tools/issue_license\.py',
+    r'owner-tools/accept_issuer\.py',
     r'packaging/[A-Za-z0-9_-]+\.py',
     r'packaging/requirements-[A-Za-z0-9_-]+\.(?:txt|lock)',
     r'src/snowrealm_factory/[A-Za-z0-9_]+\.py',
