@@ -4,6 +4,7 @@ Default preview only. Explicit scope confirmation is required for a real local
 draft. CI uses an isolated test workspace, not owner approval.
 """
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -15,6 +16,8 @@ from snowrealm_factory.planning_gate import scope_digest, approve
 from snowrealm_factory.production_gate import begin
 from snowrealm_factory.product_artifacts import prepare_artifacts, verify_artifacts, export_draft
 from p09_market_proposal import proposal
+from snowrealm_factory.tasks import save, load, markdown
+from snowrealm_factory import licensing
 
 def preview(workspace):
     service=IntakeService(workspace)
@@ -48,7 +51,46 @@ def generate(workspace, output, *, expected_scope, confirm):
     result=prepare_artifacts(service,job,candidate,expected_scope=expected_scope,expected_revision=1,apply=True,expected_sha256=preview_result['proposal_sha256'])
     verified=verify_artifacts(service,job,candidate['version'])
     archive=export_draft(service,job,candidate['version'],output,expected_sha256=verified['manifest_sha256'])
-    return {'job':job,'scope_sha256':expected_scope,'artifact':result,'verification':verified,'archive':archive,'checklist':service.status(job)['checklist'],'release_authorized':False}
+    directory=service.store.directory(job)
+    plan=service._read(directory)
+    # Export views of the authoritative planning ledger; no PASS is awarded
+    # for merely generating the draft or checking its bytes.
+    ledger=directory/'tasks.json'
+    save(ledger,plan['tasks'])
+    checklist=markdown(load(ledger))
+    (directory/'TODO.md').write_text(checklist,encoding='utf-8')
+    evidence={'scope_sha256':expected_scope,'version':candidate['version'],
+              'manifest_sha256':verified['manifest_sha256'],
+              'archive_sha256':archive['archive_sha256'],
+              'tasks_sha256':hashlib.sha256(ledger.read_bytes()).hexdigest(),
+              'artifact_integrity':'MATCH','behavioral_tests':'NOT_RUN',
+              'release_authorized':False}
+    (directory/'draft-evidence.json').write_text(json.dumps(evidence,indent=2),encoding='utf-8')
+    return {'job':job,'scope_sha256':expected_scope,'artifact':result,'verification':verified,'archive':archive,'checklist':checklist,'evidence':evidence,'release_authorized':False}
+
+def resume_preview(workspace, output):
+    service=IntakeService(workspace)
+    job='market-intelligence-pro'
+    directory=service.store.directory(job)
+    plan=service._read(directory)
+    record=json.loads((directory/'draft-evidence.json').read_text(encoding='utf-8'))
+    verified=verify_artifacts(service,job,record['version'])
+    if (record['scope_sha256']!=scope_digest(plan) or
+            record['manifest_sha256']!=verified['manifest_sha256'] or
+            record['archive_sha256']!=hashlib.sha256(Path(output).read_bytes()).hexdigest() or
+            record['tasks_sha256']!=hashlib.sha256((directory/'tasks.json').read_bytes()).hexdigest() or
+            load(directory/'tasks.json')!=plan['tasks'] or
+            (directory/'TODO.md').read_text(encoding='utf-8')!=markdown(plan['tasks'])):
+        raise ValueError('draft evidence or task view changed')
+    try:
+        licensing.require('handover')
+    except PermissionError:
+        handover='BLOCKED_PAID_ENTITLEMENT'
+    else:
+        handover='AVAILABLE_NOT_RUN'
+    return {'job':job,'scope_sha256':record['scope_sha256'],'version':record['version'],
+            'integrity':'MATCH','pending_tasks':[x['id'] for x in plan['tasks'] if x['status']!='PASS'],
+            'handover':handover,'production_authorized':False,'release_authorized':False}
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)

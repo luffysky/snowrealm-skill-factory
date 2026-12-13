@@ -1,4 +1,8 @@
 
+## P09 product ledger and evidence continuation
+
+0b78f12 Core regression 49094132800 SUCCESS: actual Community draft production and scope refusal tests. Added persistent product tasks.json/TODO.md views of Factory planning, scope/version/manifest/archive/task hashes, read-only continuation verification, pending task recovery and tampered archive refusal. Paid handover explicitly remains BLOCKED_PAID_ENTITLEMENT without legitimate license. No behavioral or independent review PASS inferred. New CI pending; 106/115 unchanged.
+
 ## P09 Market Intelligence Pro draft generator
 
 Preview regression 49093877420 SUCCESS on 020437c. Added original agent-authored five-file proposal and actual Community Factory approve/start/preview/write/verify/export pipeline, with explicit interactive exact-scope confirmation for real use. CI exercises an isolated draft and rejection of declined scope, not real owner approval. No paid handover bypass or release. Product behavioral tests and owner-approved persistent draft remain open. 106/115 unchanged.
