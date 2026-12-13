@@ -1,4 +1,8 @@
 
+## P09 Codex project installation replay
+
+On source `a77870e`, Codex CLI 0.172.0-alpha.2 discovered the installed Factory skill through actual app-server skills/list in an isolated Git project. The entry was absent before installation and matched the repository after installation (SHA-256 ab42be0a45be422cf841b5634fe2732c1d9b141e54bc7cf6501e57c4d901a242). Local transport replay stopped before execution at the loopback-only namespace preflight because ip -j link failed. No model inference or Owner-account activation was verified. Claude and WorkBuddy live sessions remain open. Global completion stays 106/115.
+
 ## P09 low-capability engineering replay
 
 38 targeted onboarding, host setup, delivery and transfer tests passed locally. The real no-tools AI, disconnected model and second-host text handover still require a suitable host. Core regression [49109831565](https://github.com/luffysky/snowrealm-skill-factory/actions/runs/49109831565) on `4b92539` passed with 658 tests including draft activation and rollback. P09 remains 3/12 and global completion 106/115.

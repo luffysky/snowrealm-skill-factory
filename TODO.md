@@ -296,6 +296,8 @@ Added a rule that AI-inferred conveniences stay hypotheses until confirmed, plus
   - [x] 工程回歸 38/38：無 GitHub／工具降級、純文字交付、獨立程序 ZIP 離線續接、權限拒絕與回滾。
   - [ ] 真實無工具 AI、實際斷網模型及不同真實宿主的純文字續接。
 - [ ] P09-T005 真實 GPT/Codex、Claude、WorkBuddy 交接
+  - [x] Codex 隔離專案實際安裝與 app-server 發現，核對安裝前後及 SKILL.md 完整性。
+  - [ ] 三宿主真實帳戶下的啟用、固定提示輸出及跨宿主移轉。
 - [ ] P09-T006 各版本合法授權、拒絕偽造及功能隔離
 - [ ] P09-T007 Factory 生成 Market Intelligence Pro
 - [ ] P09-T008 生成商品專屬待辦、證據及接續驗收
