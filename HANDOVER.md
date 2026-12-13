@@ -1,4 +1,8 @@
 
+## MCP registration conflict review
+
+3c63dcd all five CI workflows SUCCESS (49066637444/49066637449/49066637502/49066637518/49066637460). Found previous add/remove delegated without inventory ownership check. Added Codex JSON pre/post inventory, exact command/workspace matching, idempotence, conflict refusal, scoped removal; Claude unverified text format fails closed. Added mock conflict tests. Exact new CI pending; Claude automated ownership verification and real provider acceptance not claimed. P03/P04 remain open; 99/115.
+
 ## Provider MCP registration integration
 
 Shared workspace CI 49065730347 and 49065730371 SUCCESS. Added installed CLI mcp-host add/remove/list with explicit approval, fixed server name, absolute workspace and provider CLI delegation, no direct configuration rewrite; candidate syntax and mock subprocess tests. Real provider discovery and config conflict handling remain P09; new CI pending. 99/115 until scoped acceptance.

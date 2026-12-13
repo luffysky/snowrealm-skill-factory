@@ -68,21 +68,35 @@ class InstalledHostTests(unittest.TestCase):
             self.assertIn('error',dispatch(request,workspace=tmp))
 
     def test_provider_registration(self):
-        from snowrealm_factory.mcp_registration import plan, register
+        from snowrealm_factory.mcp_registration import plan, register, NAME as MCP_NAME
         from types import SimpleNamespace
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
             def find(name): return str(root/(name+'.exe'))
             calls=[]
+            rows=[]
             def runner(args,**kwargs):
-                calls.append((args,kwargs))
-                return SimpleNamespace(returncode=0)
-            for host in ('codex','claude-code'):
-                with self.assertRaises(ValueError): register(host,'add',root,find=find,runner=runner)
-                self.assertTrue(register(host,'add',root,approved=True,find=find,runner=runner)['ok'])
-                self.assertEqual(calls[-1][0][-3:],['--workspace',str(root.resolve()),'mcp'])
-                self.assertTrue(register(host,'remove',approved=True,find=find,runner=runner)['ok'])
-                self.assertTrue(register(host,'list',find=find,runner=runner)['ok'])
-            self.assertEqual(len(calls),6)
+                calls.append(args)
+                if args[2]=='add':
+                    parts=args[args.index('--')+1:]
+                    rows.append({'name':MCP_NAME,'transport':{'command':parts[0],'args':parts[1:]}})
+                elif args[2]=='remove': rows.clear()
+                return SimpleNamespace(returncode=0,stdout=json.dumps(rows).encode())
+            with self.assertRaises(ValueError): register('codex','add',root,find=find,runner=runner)
+            self.assertEqual(calls,[])
+            self.assertTrue(register('codex','add',root,approved=True,find=find,runner=runner)['changed'])
+            self.assertFalse(register('codex','add',root,approved=True,find=find,runner=runner)['changed'])
+            self.assertEqual(sum(c[2]=='add' for c in calls),1)
+            with tempfile.TemporaryDirectory() as other:
+                self.assertFalse(register('codex','add',other,approved=True,find=find,runner=runner)['ok'])
+                self.assertFalse(register('codex','remove',other,approved=True,find=find,runner=runner)['ok'])
+            self.assertFalse(register('codex','remove',approved=True,find=find,runner=runner)['ok'])
+            self.assertTrue(register('codex','remove',root,approved=True,find=find,runner=runner)['ok'])
+            self.assertEqual(rows,[])
+            self.assertIn('--scope',plan('claude-code','add',root,find=find))
+            def unknown(args,**kwargs):
+                return SimpleNamespace(returncode=0,stdout=b'unrecognized provider output')
+            with self.assertRaises(ValueError):
+                register('claude-code','add',root,approved=True,find=find,runner=unknown)
             with self.assertRaises(ValueError): plan('codex','add','relative',find=find)
             with self.assertRaises(ValueError): plan('codex','list',find=lambda _:None)
